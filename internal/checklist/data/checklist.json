@@ -2976,7 +2976,8 @@
           "iconId": "boss_key",
           "detect": null
         }
-      ]
+      ],
+      "note": "Maps and compasses: the ten dungeons that have them. Ganon's Castle (only its Boss Key), the Gerudo Training Ground and the final battle have no map or compass (confirmed playing the remake to the end)."
     },
     {
       "id": "room_keys",

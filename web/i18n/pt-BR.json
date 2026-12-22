@@ -177,7 +177,8 @@
    "label": "Feijões Mágicos plantados"
   },
   "dungeon_items": {
-   "label": "Mapas, Bússolas e Chaves-Mestras"
+   "label": "Mapas, Bússolas e Chaves-Mestras",
+   "note": "Mapas e bússolas: as dez masmorras que têm. O Castelo de Ganon (só a Chave-Mestra), o Campo de Treinamento Gerudo e a batalha final não têm mapa nem bússola (confirmado jogando o remake até o fim)."
   },
   "room_keys": {
    "label": "Chaves pequenas"
