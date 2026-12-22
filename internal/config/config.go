@@ -1,4 +1,5 @@
-package main
+// Package config is ~/.config/oot-companion/config.json.
+package config
 
 import (
 	"encoding/json"
@@ -60,13 +61,13 @@ func ParseEvery(s string) (time.Duration, error) {
 	return d, nil
 }
 
-type ConfigStore struct {
+type Store struct {
 	mu   sync.Mutex
 	c    Config
 	path string
 }
 
-func configDir() string {
+func Dir() string {
 	if d := os.Getenv("XDG_CONFIG_HOME"); d != "" {
 		return filepath.Join(d, "oot-companion")
 	}
@@ -74,8 +75,8 @@ func configDir() string {
 	return filepath.Join(home, ".config", "oot-companion")
 }
 
-func LoadConfig(path string) *ConfigStore {
-	s := &ConfigStore{c: Config{Listen: "127.0.0.1:8787"}, path: path}
+func Load(path string) *Store {
+	s := &Store{c: Config{Listen: "127.0.0.1:8787"}, path: path}
 	if b, err := os.ReadFile(path); err == nil {
 		_ = json.Unmarshal(b, &s.c)
 	}
@@ -83,7 +84,7 @@ func LoadConfig(path string) *ConfigStore {
 }
 
 // Get: a copy, safe to read anywhere.
-func (s *ConfigStore) Get() Config {
+func (s *Store) Get() Config {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	c := s.c
@@ -91,13 +92,13 @@ func (s *ConfigStore) Get() Config {
 	return c
 }
 
-func (s *ConfigStore) Update(f func(*Config)) {
+func (s *Store) Update(f func(*Config)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	f(&s.c)
 }
 
-func (s *ConfigStore) Save() error {
+func (s *Store) Save() error {
 	s.mu.Lock()
 	b, err := json.MarshalIndent(s.c, "", "  ")
 	s.mu.Unlock()

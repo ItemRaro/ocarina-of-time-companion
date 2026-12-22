@@ -1,4 +1,6 @@
-package main
+// Package checklist turns a save (or the live tables) into the 100% checklist
+// and builds the static catalog the page shows (ages, areas, routes).
+package checklist
 
 // Turns a save (or the live tables) into the checklist the page shows.
 // The checklist, the save mapping and the "where" texts come from Boomerang
@@ -9,14 +11,19 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
-	"sync"
+
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/gamedata"
 )
 
 //go:embed data/checklist.json data/save-mapping.json data/descriptions.json data/extra.json data/logic.json data/area-colors.json
 var dataFS embed.FS
+
+// AreaColors: data/area-colors.json (a color per region, for the page).
+func AreaColors() []byte {
+	b, _ := dataFS.ReadFile("data/area-colors.json")
+	return b
+}
 
 type checklistItem struct {
 	ID              string `json:"id"`
@@ -42,25 +49,26 @@ type checklistCategory struct {
 }
 
 type mappingEntry struct {
-	Detect     *Rule  `json:"detect"`
-	Confidence string `json:"confidence"`
+	Detect     *gamedata.Rule `json:"detect"`
+	Confidence string         `json:"confidence"`
 }
 
 type Checklist struct {
 	Categories []checklistCategory
 	Entries    map[string]mappingEntry
-	Counters   map[string]CounterRule
+	Counters   map[string]gamedata.CounterRule
 	Where      map[string]string
-	MaxHearts  Rule
-	HeartsHeld Rule
-	Tokens     Rule
+	MaxHearts  gamedata.Rule
+	HeartsHeld gamedata.Rule
+	Tokens     gamedata.Rule
 	// static, for the page
 	Catalog     []CatalogCategory
 	CatalogJSON []byte
 	LabelsJSON  []byte // requirement ids -> English names
 }
 
-func LoadChecklist() (*Checklist, error) {
+// Load: the checklist, the save mapping and the logic, embedded.
+func Load() (*Checklist, error) {
 	var cl struct {
 		Categories []checklistCategory `json:"categories"`
 	}
@@ -68,12 +76,12 @@ func LoadChecklist() (*Checklist, error) {
 		Categories []checklistCategory `json:"categories"`
 	}
 	var mapping struct {
-		Entries  map[string]mappingEntry `json:"entries"`
-		Counters map[string]CounterRule  `json:"counters"`
+		Entries  map[string]mappingEntry         `json:"entries"`
+		Counters map[string]gamedata.CounterRule `json:"counters"`
 		Derived  struct {
-			MaxHearts       Rule `json:"maxHearts"`
-			HeartPiecesHeld Rule `json:"heartPiecesHeld"`
-			Tokens          Rule `json:"goldSkulltulaTokens"`
+			MaxHearts       gamedata.Rule `json:"maxHearts"`
+			HeartPiecesHeld gamedata.Rule `json:"heartPiecesHeld"`
+			Tokens          gamedata.Rule `json:"goldSkulltulaTokens"`
 		} `json:"derived"`
 	}
 	var desc struct {
@@ -156,16 +164,16 @@ type Summary struct {
 	Percent    float64 `json:"percent"`
 }
 
-func (c *Checklist) Evaluate(g *GameData, manual map[string]bool) ([]CategoryView, Summary) {
+func (c *Checklist) Evaluate(g *gamedata.GameData, manual map[string]bool) ([]CategoryView, Summary) {
 	var cats []CategoryView
 	done100, total100 := 0, 0
-	state := func(id string) (State, bool, bool) {
+	state := func(id string) (gamedata.State, bool, bool) {
 		e, ok := c.Entries[id]
 		if !ok || e.Detect == nil {
 			return "", false, false
 		}
 		if g == nil {
-			return Unknown, true, e.Confidence == "guess"
+			return gamedata.Unknown, true, e.Confidence == "guess"
 		}
 		return e.Detect.Evaluate(g), true, e.Confidence == "guess"
 	}
@@ -180,11 +188,11 @@ func (c *Checklist) Evaluate(g *GameData, manual map[string]bool) ([]CategoryVie
 			if mapped && g != nil {
 				iv.State = string(s)
 			} else if mapped {
-				iv.State = string(Unknown)
+				iv.State = string(gamedata.Unknown)
 			}
 			iv.Guess = guess
-			iv.Manual = manual[it.ID] && iv.State != string(Yes)
-			iv.Done = iv.State == string(Yes) || iv.Manual
+			iv.Manual = manual[it.ID] && iv.State != string(gamedata.Yes)
+			iv.Done = iv.State == string(gamedata.Yes) || iv.Manual
 			v.Items = append(v.Items, iv)
 		}
 		if cat.Kind == "counter" {
@@ -221,16 +229,16 @@ func (c *Checklist) Evaluate(g *GameData, manual map[string]bool) ([]CategoryVie
 	}
 	var sum Summary
 	if g != nil {
-		if v, ok := g.read(c.MaxHearts); ok {
-			f, _ := number(v)
+		if v, ok := g.Read(c.MaxHearts); ok {
+			f, _ := gamedata.Number(v)
 			sum.Hearts = f / 4
 		}
-		if v, ok := g.read(c.HeartsHeld); ok {
-			f, _ := number(v)
+		if v, ok := g.Read(c.HeartsHeld); ok {
+			f, _ := gamedata.Number(v)
 			sum.PiecesHeld = int(f)
 		}
-		if v, ok := g.read(c.Tokens); ok {
-			f, _ := number(v)
+		if v, ok := g.Read(c.Tokens); ok {
+			f, _ := gamedata.Number(v)
 			sum.Tokens = int(f)
 		}
 	}
@@ -238,49 +246,4 @@ func (c *Checklist) Evaluate(g *GameData, manual map[string]bool) ([]CategoryVie
 		sum.Percent = float64(done100) * 100 / float64(total100)
 	}
 	return cats, sum
-}
-
-// ---------- hand ticks (unmapped rows), shared by every browser ----------
-
-type ManualStore struct {
-	mu   sync.Mutex
-	path string
-	data map[string]bool
-}
-
-func OpenManual(path string) *ManualStore {
-	m := &ManualStore{path: path, data: map[string]bool{}}
-	if b, err := os.ReadFile(path); err == nil {
-		_ = json.Unmarshal(b, &m.data)
-	}
-	return m
-}
-
-func (m *ManualStore) Snapshot() map[string]bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	out := make(map[string]bool, len(m.data))
-	for k, v := range m.data {
-		out[k] = v
-	}
-	return out
-}
-
-func (m *ManualStore) Set(id string, on bool) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if on {
-		m.data[id] = true
-	} else {
-		delete(m.data, id)
-	}
-	b, _ := json.MarshalIndent(m.data, "", "  ")
-	if err := os.MkdirAll(filepath.Dir(m.path), 0o755); err != nil {
-		return err
-	}
-	tmp := m.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, m.path)
 }

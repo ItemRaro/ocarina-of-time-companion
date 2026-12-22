@@ -1,11 +1,10 @@
-package main
+// Package server serves the page and its JSON/SSE API.
+package server
 
 import (
-	"embed"
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -14,26 +13,30 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/checklist"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/config"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/engine"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/launcher"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/store"
+	"shiva.ddns.net/aerona-bot/oot-companion/web"
 )
 
-//go:embed web
-var webFS embed.FS
-
+// Server: the page and its API.
 type Server struct {
-	engine        *Engine
-	cfg           *ConfigStore
-	launcher      *Launcher
-	manual        *ManualStore
-	media         *MediaStore
-	checklist     *Checklist
-	stateDir      string // the player's own translation fixes live here too
-	remoteControl bool   // let other machines launch the game and change settings
+	Engine        *engine.Engine
+	Config        *config.Store
+	Launcher      *launcher.Launcher
+	Manual        *store.ManualStore
+	Media         *store.MediaStore
+	Checklist     *checklist.Checklist
+	StateDir      string // the player's own translation fixes live here too
+	RemoteControl bool   // let other machines launch the game and change settings
 }
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	web, _ := fs.Sub(webFS, "web")
-	mux.Handle("GET /", http.FileServerFS(web))
+	mux.Handle("GET /", http.FileServerFS(web.FS))
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/events", s.events)
 	mux.HandleFunc("POST /api/manual", s.setManual)
@@ -60,7 +63,7 @@ func sendJSON(w http.ResponseWriter, b []byte) {
 func (s *Server) local(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		host, _, _ := net.SplitHostPort(r.RemoteAddr)
-		if ip := net.ParseIP(host); !s.remoteControl && (ip == nil || !ip.IsLoopback()) {
+		if ip := net.ParseIP(host); !s.RemoteControl && (ip == nil || !ip.IsLoopback()) {
 			http.Error(w, "only from the computer running the companion (start it with -remote-control to allow it)", http.StatusForbidden)
 			return
 		}
@@ -69,7 +72,7 @@ func (s *Server) local(h http.HandlerFunc) http.HandlerFunc {
 }
 
 func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
-	sendJSON(w, s.engine.Current())
+	sendJSON(w, s.Engine.Current())
 }
 
 // events: Server-Sent Events, one "state" message per change.
@@ -81,8 +84,8 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
-	ch, first := s.engine.Subscribe()
-	defer s.engine.Unsubscribe(ch)
+	ch, first := s.Engine.Subscribe()
+	defer s.Engine.Unsubscribe(ch)
 	send := func(b []byte) bool {
 		if _, err := fmt.Fprintf(w, "data: %s\n\n", b); err != nil {
 			return false
@@ -121,37 +124,37 @@ func (s *Server) setManual(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	if err := s.manual.Set(req.ID, req.Done); err != nil {
+	if err := s.Manual.Set(req.ID, req.Done); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	s.engine.Poke()
+	s.Engine.Poke()
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) launch(w http.ResponseWriter, _ *http.Request) {
-	if err := s.launcher.Launch(s.cfg.Get().GamePath, s.cfg.Get().GamePrefix); err != nil {
+	if err := s.Launcher.Launch(s.Config.Get().GamePath, s.Config.Get().GamePrefix); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	log.Printf("game started")
-	s.engine.Poke()
+	s.Engine.Poke()
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) catalog(w http.ResponseWriter, _ *http.Request) {
-	colors, _ := dataFS.ReadFile("data/area-colors.json")
-	sendJSON(w, fmt.Appendf(nil, `{"categories":%s,"labels":%s,"areaColors":%s,"version":%q}`, s.checklist.CatalogJSON, s.checklist.LabelsJSON, colors, version))
+	colors := checklist.AreaColors()
+	sendJSON(w, fmt.Appendf(nil, `{"categories":%s,"labels":%s,"areaColors":%s,"version":%q}`, s.Checklist.CatalogJSON, s.Checklist.LabelsJSON, colors, engine.Version))
 }
 
 // refresh: read the game's memory now (read-only, so any page may ask).
 func (s *Server) refresh(w http.ResponseWriter, _ *http.Request) {
-	s.engine.ReadNow()
+	s.Engine.ReadNow()
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) getMedia(w http.ResponseWriter, _ *http.Request) {
-	sendJSON(w, s.media.JSON())
+	sendJSON(w, s.Media.JSON())
 }
 
 func (s *Server) setMedia(w http.ResponseWriter, r *http.Request) {
@@ -166,11 +169,11 @@ func (s *Server) setMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	var err error
 	if req.Remove {
-		err = s.media.Remove(req.ID, req.URL)
+		err = s.Media.Remove(req.ID, req.URL)
 	} else {
 		var link string
-		if link, err = CleanMediaURL(req.URL); err == nil {
-			err = s.media.Add(req.ID, link)
+		if link, err = store.CleanMediaURL(req.URL); err == nil {
+			err = s.Media.Add(req.ID, link)
 		}
 	}
 	if err != nil {
@@ -189,18 +192,18 @@ func (s *Server) translation(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	base, err := webFS.ReadFile("web/i18n/" + file)
+	base, err := web.FS.ReadFile("i18n/" + file)
 	if err != nil {
 		http.NotFound(w, r)
 		return
 	}
 	out := base
-	if own, err := os.ReadFile(filepath.Join(s.stateDir, file)); err == nil && s.stateDir != "" {
+	if own, err := os.ReadFile(filepath.Join(s.StateDir, file)); err == nil && s.StateDir != "" {
 		var a, b map[string]any
 		if json.Unmarshal(base, &a) == nil && json.Unmarshal(own, &b) == nil {
 			out, _ = json.Marshal(mergeJSON(a, b))
 		} else {
-			log.Printf("%s: not valid JSON, ignored", filepath.Join(s.stateDir, file))
+			log.Printf("%s: not valid JSON, ignored", filepath.Join(s.StateDir, file))
 		}
 	}
 	w.Header().Set("Cache-Control", "no-cache")
@@ -234,11 +237,11 @@ type configView struct {
 }
 
 func (s *Server) getConfig(w http.ResponseWriter, r *http.Request) {
-	c := s.cfg.Get()
-	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix, FoundSaves: autoSaveDir(c.GamePath)}
-	if p, err := ResolveGame(c.GamePath); err == nil {
+	c := s.Config.Get()
+	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix, FoundSaves: engine.AutoSaveDir(c.GamePath)}
+	if p, err := launcher.ResolveGame(c.GamePath); err == nil {
 		v.Program = p
-		if _, err := GameCommand(p, c.GamePrefix); err != nil {
+		if _, err := launcher.GameCommand(p, c.GamePrefix); err != nil {
 			v.ProgramErr = err.Error()
 		} else if c.GamePrefix != "" {
 			v.Program = c.GamePrefix + " " + p
@@ -248,7 +251,7 @@ func (s *Server) getConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	host, _, _ := net.SplitHostPort(r.RemoteAddr)
 	ip := net.ParseIP(host)
-	v.CanControl = s.remoteControl || (ip != nil && ip.IsLoopback())
+	v.CanControl = s.RemoteControl || (ip != nil && ip.IsLoopback())
 	b, err := json.Marshal(v)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -269,24 +272,24 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.GamePath != nil && *req.GamePath != "" {
-		if _, err := ResolveGame(strings.TrimSpace(*req.GamePath)); err != nil {
+		if _, err := launcher.ResolveGame(strings.TrimSpace(*req.GamePath)); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 	}
 	if req.GamePrefix != nil {
-		if _, err := GameCommand("/bin/true", *req.GamePrefix); err != nil {
+		if _, err := launcher.GameCommand("/bin/true", *req.GamePrefix); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 	}
 	if req.LiveEvery != nil {
-		if _, err := ParseEvery(*req.LiveEvery); err != nil {
+		if _, err := config.ParseEvery(*req.LiveEvery); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 	}
-	s.cfg.Update(func(c *Config) {
+	s.Config.Update(func(c *config.Config) {
 		if req.LiveEvery != nil {
 			c.LiveEvery = strings.TrimSpace(*req.LiveEvery)
 		}
@@ -300,14 +303,14 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 			c.SaveDir = strings.TrimSpace(*req.SaveDir)
 		}
 	})
-	if err := s.cfg.Save(); err != nil {
+	if err := s.Config.Save(); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 	if req.LiveEvery != nil {
-		s.engine.ReadNow() // read now, then at the new pace
+		s.Engine.ReadNow() // read now, then at the new pace
 	} else {
-		s.engine.Poke()
+		s.Engine.Poke()
 	}
 	s.getConfig(w, r)
 }

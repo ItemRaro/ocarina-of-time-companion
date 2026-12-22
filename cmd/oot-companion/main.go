@@ -1,7 +1,7 @@
-// oot-companion: a second-screen 100% tracker for the Ocarina of Time remake
-// (Switch 2) played through Hookshot, in the browser. Reads the save files,
-// and the running game's memory when the companion started the game. Never
-// writes to the game or its saves.
+// Command oot-companion is a second-screen 100% tracker for the Ocarina of
+// Time remake (Switch 2) played through Hookshot, in the browser. It reads
+// the save files, and the running game's memory when it started the game.
+// It never writes to the game or its saves.
 package main
 
 import (
@@ -15,12 +15,20 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/checklist"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/config"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/engine"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/launcher"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/server"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/store"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/tray"
 )
 
 var version = "0.2.0"
 
 func main() {
-	configPath := flag.String("config", filepath.Join(configDir(), "config.json"), "config file")
+	configPath := flag.String("config", filepath.Join(config.Dir(), "config.json"), "config file")
 	game := flag.String("game", "", "Hookshot's game folder or binary (saved for next time)")
 	saves := flag.String("saves", "", "save folder holding slot_* (default: found automatically)")
 	listen := flag.String("listen", "", "address to serve the page on (default 127.0.0.1:8787; 0.0.0.0:8787 for the local network)")
@@ -37,11 +45,11 @@ func main() {
 		return
 	}
 
-	if _, err := ParseEvery(*every); err != nil {
+	if _, err := config.ParseEvery(*every); err != nil {
 		log.Fatal(err)
 	}
-	cfg := LoadConfig(*configPath)
-	cfg.Update(func(c *Config) {
+	cfg := config.Load(*configPath)
+	cfg.Update(func(c *config.Config) {
 		if *every != "" {
 			c.LiveEvery = *every
 		}
@@ -74,25 +82,26 @@ func main() {
 		addr = net.JoinHostPort("0.0.0.0", port)
 	}
 
-	checklist, err := LoadChecklist()
+	cl, err := checklist.Load()
 	if err != nil {
 		log.Fatal(err)
 	}
 	stateDir := filepath.Dir(*configPath)
-	manual := OpenManual(filepath.Join(stateDir, "manual.json"))
-	media := OpenMedia(filepath.Join(stateDir, "media.json"))
-	launcher := &Launcher{logPath: filepath.Join(stateDir, "game.log")}
-	engine := NewEngine(cfg, checklist, manual, launcher)
-	go engine.Run()
+	manual := store.OpenManual(filepath.Join(stateDir, "manual.json"))
+	media := store.OpenMedia(filepath.Join(stateDir, "media.json"))
+	lnc := launcher.New(filepath.Join(stateDir, "game.log"))
+	engine.Version = version
+	eng := engine.New(cfg, cl, manual, lnc)
+	go eng.Run()
 
 	if *launch {
-		if err := launcher.Launch(cfg.Get().GamePath, cfg.Get().GamePrefix); err != nil {
+		if err := lnc.Launch(cfg.Get().GamePath, cfg.Get().GamePrefix); err != nil {
 			log.Printf("can't start the game: %v", err)
 		}
 	}
 
-	srv := &Server{engine: engine, cfg: cfg, launcher: launcher, manual: manual, media: media,
-		checklist: checklist, stateDir: stateDir, remoteControl: *remoteControl}
+	srv := &server.Server{Engine: eng, Config: cfg, Launcher: lnc, Manual: manual, Media: media,
+		Checklist: cl, StateDir: stateDir, RemoteControl: *remoteControl}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Fatal(err)
@@ -105,7 +114,7 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	if *noTray || !trayAvailable() {
+	if *noTray || !tray.Available() {
 		if !*noTray {
 			log.Printf("no desktop session bus: running without the tray icon")
 		}
@@ -113,15 +122,15 @@ func main() {
 		return
 	}
 	go serve()
-	tray := &Tray{url: localURL(ln.Addr().String()), engine: engine, launcher: launcher, cfg: cfg,
-		stop: func() {
+	t := &tray.Tray{URL: tray.LocalURL(ln.Addr().String()), Engine: eng, Launcher: lnc, Config: cfg,
+		Stop: func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()
 			if err := httpServer.Shutdown(ctx); err != nil {
 				log.Printf("stopping the page: %v", err)
 			}
 		}}
-	tray.Run()
+	t.Run()
 	log.Printf("stopped from the tray")
 }
 

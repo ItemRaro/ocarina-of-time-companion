@@ -1,4 +1,4 @@
-module oot-companion
+module shiva.ddns.net/aerona-bot/oot-companion
 
 go 1.24
 

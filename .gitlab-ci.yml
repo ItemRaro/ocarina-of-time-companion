@@ -68,7 +68,8 @@ test:
   stage: test
   needs: []
   script:
-    - go test -race -covermode=atomic -coverprofile=coverage.out ./...
+    # -coverpkg: the end-to-end test in internal/server also covers engine, live, launcher...
+    - go test -race -covermode=atomic -coverpkg=./... -coverprofile=coverage.out ./...
     - go tool cover -func=coverage.out | tail -1
   coverage: /total:\s+\(statements\)\s+(\d+\.\d+%)/
   artifacts:
@@ -88,13 +89,13 @@ build:
   script:
     - |
       set -eu
-      VERSION="$(sed -n 's/^var version = "\(.*\)"$/\1/p' main.go)"
+      VERSION="$(sed -n 's/^var version = "\(.*\)"$/\1/p' cmd/oot-companion/main.go)"
       if [ -z "${CI_COMMIT_TAG:-}" ]; then VERSION="$VERSION-dev+$CI_COMMIT_SHORT_SHA"; fi
       NAME="oot-companion-${VERSION%%+*}"
       mkdir -p "dist/$NAME"
-      go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o "dist/$NAME/oot-companion" .
+      go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o "dist/$NAME/oot-companion" ./cmd/oot-companion
       if [ "$GOARCH" = amd64 ]; then "dist/$NAME/oot-companion" -version; fi # the runner is amd64
-      cp README.md data/BOOMERANG-LICENSE "dist/$NAME/"
+      cp README.md internal/checklist/data/BOOMERANG-LICENSE "dist/$NAME/"
       tar -C dist -czf "dist/$NAME-linux-$GOARCH.tar.gz" "$NAME"
       rm -rf "dist/$NAME"
       ls -l dist
@@ -113,9 +114,9 @@ release:
     - |
       set -eu
       VERSION="${CI_COMMIT_TAG#v}"
-      CODE="$(sed -n 's/^var version = "\(.*\)"$/\1/p' main.go)"
+      CODE="$(sed -n 's/^var version = "\(.*\)"$/\1/p' cmd/oot-companion/main.go)"
       if [ "$VERSION" != "$CODE" ]; then
-        echo "tag $CI_COMMIT_TAG does not match the version in main.go ($CODE)"; exit 1
+        echo "tag $CI_COMMIT_TAG does not match the version in cmd/oot-companion/main.go ($CODE)"; exit 1
       fi
       (cd dist && sha256sum oot-companion-* > SHA256SUMS && cat SHA256SUMS)
       set --

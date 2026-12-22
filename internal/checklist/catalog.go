@@ -1,4 +1,4 @@
-package main
+package checklist
 
 // The catalog: everything about each checklist row that doesn't change while
 // playing (age, area, how to get there, what it needs). The page loads it

@@ -1,4 +1,6 @@
-package main
+// Package gamedata reads the Switch 2 remake's GameData saves (progress.sav)
+// and evaluates the save-mapping rules on them.
+package gamedata
 
 // GameData save containers (progress.sav), as written by the Switch 2 Ocarina
 // of Time remake. Port of Boomerang Tracker's src/gamedata/parser.ts; the
@@ -20,7 +22,11 @@ import (
 	"unicode/utf16"
 )
 
-const saveMagic = 0x01020304
+// SaveMagic starts every progress.sav.
+const SaveMagic = 0x01020304
+
+// StageKey: the String64 holding the current stage, e.g. "LostWood_Child".
+const StageKey = 0x1d6189da
 
 var typeNames = []string{
 	"Bool", "BoolArray", "Int", "IntArray", "Float", "FloatArray", "Enum", "EnumArray",
@@ -82,7 +88,7 @@ func ParseGameData(b []byte) (*GameData, error) {
 		return nil, fmt.Errorf("file too small (%d bytes)", len(b))
 	}
 	le := binary.LittleEndian
-	if le.Uint32(b) != saveMagic {
+	if le.Uint32(b) != SaveMagic {
 		return nil, errors.New("not a GameData file")
 	}
 	dataStart := int(le.Uint32(b[8:]))

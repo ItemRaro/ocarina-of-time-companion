@@ -1,4 +1,6 @@
-package main
+// Package launcher finds and starts the game (with an optional launch
+// prefix) as a child of the companion, so its memory can be read.
+package launcher
 
 // Starts the game as a child of the companion, so the companion may read its
 // memory (Yama ptrace_scope 1 only allows that for descendants). The game is
@@ -18,6 +20,9 @@ import (
 	"syscall"
 	"time"
 )
+
+// New: a launcher writing the game's output to logPath ("" = discard).
+func New(logPath string) *Launcher { return &Launcher{logPath: logPath} }
 
 type Launcher struct {
 	mu      sync.Mutex
