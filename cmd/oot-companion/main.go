@@ -25,7 +25,8 @@ import (
 	"shiva.ddns.net/aerona-bot/oot-companion/internal/tray"
 )
 
-var version = "0.2.0"
+// version: set at build time from VERSION (build.sh, -X main.version).
+var version = "dev"
 
 func main() {
 	configPath := flag.String("config", filepath.Join(config.Dir(), "config.json"), "config file")

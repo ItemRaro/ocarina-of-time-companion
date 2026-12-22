@@ -2,13 +2,13 @@
 # GitLab CI for oot-companion
 #
 # Stages:
-#   check   - gofmt, go vet, golangci-lint
+#   check   - gofmt, go vet, golangci-lint, shellcheck
 #   test    - unit tests + the end-to-end test (a fake game whose memory is
 #             read through /proc/<pid>/mem), with the race detector
-#   build   - static linux/amd64 and linux/arm64 binaries (CGO off, page
-#             and data embedded), as tar.gz
-#   release - on a vX.Y.Z tag: SHA256SUMS, upload to the package registry,
-#             create the GitLab release
+#   build   - static linux/amd64 and linux/arm64 tarballs with
+#             ./build-release.sh (CGO off, page and data embedded)
+#   release - on a vX.Y.Z tag (must equal VERSION): SHA256SUMS, upload to
+#             the package registry, create the GitLab release
 #
 # Pipelines run for merge requests, the default branch and release tags.
 # Newer pushes cancel older running pipelines (interruptible).
@@ -64,6 +64,15 @@ lint:
   script:
     - golangci-lint run --timeout=10m ./...
 
+# build.sh, run.sh, build-release.sh on the shared shell runner.
+shellcheck:
+  stage: check
+  image: koalaman/shellcheck-alpine:v0.10.0
+  tags: [docker, linux, amd64, shellscript]
+  cache: []
+  script:
+    - shellcheck build.sh run.sh build-release.sh
+
 test:
   stage: test
   needs: []
@@ -77,30 +86,23 @@ test:
     paths: [coverage.out]
     expire_in: 1 week
 
+# The tarballs, made with the same ./build-release.sh used by hand. On a tag
+# the version is the tag's; elsewhere VERSION-dev+<commit>.
 build:
   stage: build
   needs: []
   parallel:
     matrix:
       - GOARCH: [amd64, arm64]
-  variables:
-    CGO_ENABLED: "0"
-    GOOS: linux
   script:
     - |
       set -eu
-      VERSION="$(sed -n 's/^var version = "\(.*\)"$/\1/p' cmd/oot-companion/main.go)"
-      if [ -z "${CI_COMMIT_TAG:-}" ]; then VERSION="$VERSION-dev+$CI_COMMIT_SHORT_SHA"; fi
-      NAME="oot-companion-${VERSION%%+*}"
-      mkdir -p "dist/$NAME"
-      go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o "dist/$NAME/oot-companion" ./cmd/oot-companion
-      if [ "$GOARCH" = amd64 ]; then "dist/$NAME/oot-companion" -version; fi # the runner is amd64
-      cp README.md internal/checklist/data/BOOMERANG-LICENSE "dist/$NAME/"
-      tar -C dist -czf "dist/$NAME-linux-$GOARCH.tar.gz" "$NAME"
-      rm -rf "dist/$NAME"
-      ls -l dist
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then export OOTC_VERSION="${CI_COMMIT_TAG#v}"
+      else export OOTC_VERSION="$(cat VERSION)-dev+$CI_COMMIT_SHORT_SHA"; fi
+      ./build-release.sh "$GOARCH"
+      if [ "$GOARCH" = amd64 ]; then "dist/oot-companion-linux-amd64" -version; fi # the runner is amd64
   artifacts:
-    paths: [dist/]
+    paths: [dist/release/]
     expire_in: 7 days
 
 release:
@@ -114,13 +116,13 @@ release:
     - |
       set -eu
       VERSION="${CI_COMMIT_TAG#v}"
-      CODE="$(sed -n 's/^var version = "\(.*\)"$/\1/p' cmd/oot-companion/main.go)"
-      if [ "$VERSION" != "$CODE" ]; then
-        echo "tag $CI_COMMIT_TAG does not match the version in cmd/oot-companion/main.go ($CODE)"; exit 1
+      if [ "$VERSION" != "$(cat VERSION)" ]; then
+        echo "tag $CI_COMMIT_TAG does not match the VERSION file ($(cat VERSION))"; exit 1
       fi
-      (cd dist && sha256sum oot-companion-* > SHA256SUMS && cat SHA256SUMS)
+      # both build jobs' tarballs are here; one SHA256SUMS for all of them
+      (cd dist/release && sha256sum oot-companion-*.tar.gz > SHA256SUMS && cat SHA256SUMS)
       set --
-      for f in dist/*; do
+      for f in dist/release/*; do
         name="$(basename "$f")"
         curl --fail -sS --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$f" \
           "$PACKAGE_URL/$VERSION/$name" >/dev/null

@@ -17,6 +17,16 @@ A memória só é usada quando concorda com o save mais novo (mesmo jogo, mesmo 
 
 ## Uso
 
+Do código, com Go instalado (`sudo pacman -S --needed go`):
+
+```bash
+./run.sh -game ~/Games/Hookshot     # compila se o código mudou e abre; as opções vão para o companion
+./build.sh                          # só compila: dist/oot-companion
+./build-release.sh                  # os pacotes da release: dist/release/*.tar.gz + SHA256SUMS
+```
+
+Com o binário (pacote da release):
+
 ```bash
 ./oot-companion -game ~/Games/Hookshot            # pasta do jogo (ou o binário/AppImage)
 # abra http://127.0.0.1:8787 e clique em ⚙ > "Abrir o jogo"
@@ -78,13 +88,19 @@ Com uma sessão gráfica (D-Bus de sessão), o companion põe um ícone de ocari
 
 ```bash
 go vet ./... && go test ./...      # inclui o teste de ponta a ponta com o jogo falso
-CGO_ENABLED=0 GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/oot-companion ./cmd/oot-companion
+./build.sh                         # dist/oot-companion para este PC; --arch amd64|arm64 para outro
+./build-release.sh [amd64 arm64]   # dist/release/oot-companion-<versão>-linux-<arch>.tar.gz + SHA256SUMS
 OOTC_DEMO_DIR=/tmp/demo go test -run TestWriteDemoSave ./internal/checklist   # um save de exemplo para olhar a página
 ```
+
+A versão fica em `VERSION`. Os binários de desenvolvimento dizem `<VERSION>-dev+<commit>`; `OOTC_VERSION=x.y.z` força outra. Release: atualize `VERSION`, faça o merge na `main` e crie a tag `vX.Y.Z` (o CI confere que bate com `VERSION`, gera os pacotes com o mesmo `build-release.sh` e publica a release).
 
 ### Estrutura
 
 ```
+build.sh, run.sh       compilar / compilar e rodar
+build-release.sh       pacotes da release (o CI usa o mesmo)
+VERSION                versão
 cmd/oot-companion/     main: flags, liga tudo, servidor web e bandeja
 internal/
   gamedata/            leitura do progress.sav (GameData) e as regras do mapeamento
