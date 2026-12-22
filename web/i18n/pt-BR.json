@@ -63,9 +63,9 @@
   "found": "Pegou!",
   "gamePath": "Pasta ou binário do Hookshot",
   "saveDir": "Pasta dos saves (com slot_00, slot_01…; vazio = encontrar sozinho)",
-  "liveEvery": "Ler a memória do jogo a cada",
+  "liveEvery": "Ler o jogo a cada (tempo de sincronização)",
   "liveEveryHint": "1s (tempo real, o padrão), 30s, 5m… Só leitura: o jogo nunca é pausado. Os saves são lidos sempre, assim que o jogo grava.",
-  "launch": "Abrir o jogo",
+  "launch": "Iniciar o jogo",
   "moreCards": "Categorias na barra lateral",
   "starts": "Abre: {p}",
   "notSet": "Não configurado: a página segue só os saves.",
@@ -79,7 +79,7 @@
    "adult": "adulto"
   },
   "code": {
-   "off": "Abra o jogo pela ⚙ para acompanhar ao vivo; até lá a página segue os saves.",
+   "off": "Clique em \"Iniciar o jogo\" para acompanhar ao vivo; até lá a página segue os saves.",
    "exited": "O jogo foi fechado: voltando para os saves.",
    "no-access": "Não consegui ler a memória do jogo: {d}",
    "no-save": "Ainda sem save: salve uma vez no jogo (o save diz ao companion onde procurar).",
@@ -96,7 +96,21 @@
   "liveRealtime": "tempo real",
   "gamePrefix": "Prefixo ao abrir (wrappers e variáveis)",
   "gamePrefixHint": "Como a opção de inicialização da Steam: game-performance, gamemoderun mangohud, DXVK_HUD=1 game-performance… %command% marca onde entra o jogo, se não for no fim.",
-  "srcSave": "Pelo save"
+  "srcSave": "Pelo save",
+  "launchSub": "acompanha ao vivo",
+  "gameOpen": "Jogo aberto",
+  "gameOpenSub": "lendo ao vivo",
+  "setGame": "Configurar o jogo",
+  "setGameSub": "escolha a pasta do Hookshot",
+  "launchOnly": "Só no computador onde o companion roda",
+  "welcomeTitle": "Bem-vindo!",
+  "welcomeText": "Configure o companion uma vez: onde está o jogo, onde a página fica disponível e de quanto em quanto tempo ler o jogo. Dá para mudar depois na ⚙ ou pelo ícone na bandeja.",
+  "listenHost": "IP",
+  "listenPort": "Porta",
+  "hostLocal": "127.0.0.1 (só este computador)",
+  "hostLan": "0.0.0.0 (também na rede local: celular, tablet)",
+  "advanced": "Mais opções",
+  "moved": "A página mudou para {url}…"
  },
  "categories": {
   "heart_pieces": {

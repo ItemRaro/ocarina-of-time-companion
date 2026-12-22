@@ -35,6 +35,10 @@
     <div class="search-box">
       <input id="search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder">
     </div>
+    <button id="launchBtn" type="button" class="launch-btn" hidden>
+      <img src="icons/ocarina_of_time.svg" alt="">
+      <span class="launch-text"><b id="launchLabel">…</b><small id="launchSub"></small></span>
+    </button>
   </header>
   <div id="detail" class="detail-line"></div>
   <main id="view" class="view"></main>
@@ -57,31 +61,48 @@
 <dialog id="settings" class="modal settings">
   <form method="dialog" class="modal-inner">
     <button type="button" class="close" data-close aria-label="Close">✕</button>
-    <h2 data-i18n="settings">Settings</h2>
+    <div id="welcome" class="welcome" hidden>
+      <img src="icons/triforce.svg" alt="">
+      <div><h2 data-i18n="welcomeTitle">Welcome!</h2><p data-i18n="welcomeText"></p></div>
+    </div>
+    <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
     <label><span data-i18n="gamePath">Hookshot game folder or binary</span>
       <input id="gamePath" placeholder="/home/you/Games/Hookshot/hookshot">
     </label>
-    <label><span data-i18n="gamePrefix">Launch prefix (wrappers and variables)</span>
-      <input id="gamePrefix" placeholder="game-performance">
-    </label>
-    <p class="hint" data-i18n="gamePrefixHint"></p>
     <p id="program" class="hint"></p>
-    <label><span data-i18n="saveDir">Save folder (holds slot_00, slot_01…; empty = find it)</span>
-      <input id="saveDir" placeholder="~/.local/share/hookshot/save/&lt;id&gt;">
-    </label>
-    <p id="foundSaves" class="hint"></p>
+    <div class="row2">
+      <label><span data-i18n="listenHost">IP</span>
+        <select id="listenHost">
+          <option value="127.0.0.1" data-i18n="hostLocal">127.0.0.1 (this computer only)</option>
+          <option value="0.0.0.0" data-i18n="hostLan">0.0.0.0 (local network too)</option>
+        </select>
+      </label>
+      <label><span data-i18n="listenPort">Port</span>
+        <input id="listenPort" type="number" min="1" max="65535" placeholder="8787">
+      </label>
+    </div>
     <label><span data-i18n="liveEvery">Read the game's memory every</span>
       <input id="liveEvery" placeholder="1s">
     </label>
     <p class="hint" data-i18n="liveEveryHint"></p>
+    <details class="advanced">
+      <summary data-i18n="advanced">More options</summary>
+      <label><span data-i18n="gamePrefix">Launch prefix (wrappers and variables)</span>
+        <input id="gamePrefix" placeholder="game-performance">
+      </label>
+      <p class="hint" data-i18n="gamePrefixHint"></p>
+      <label><span data-i18n="saveDir">Save folder (holds slot_00, slot_01…; empty = find it)</span>
+        <input id="saveDir" placeholder="~/.local/share/hookshot/save">
+      </label>
+      <p id="foundSaves" class="hint"></p>
+      <h3 data-i18n="moreCards">Cards in the sidebar</h3>
+      <div id="catToggles" class="cat-toggles"></div>
+    </details>
     <p id="controlNote" class="hint"></p>
+    <p id="settingsError" class="error"></p>
     <div class="row">
       <button id="saveSettings" type="button" class="primary" data-i18n="save">Save</button>
-      <button id="launch" type="button" data-i18n="launch">Start the game</button>
     </div>
-    <h3 data-i18n="moreCards">Cards in the sidebar</h3>
-    <div id="catToggles" class="cat-toggles"></div>
-    <p id="settingsError" class="error"></p>
   </form>
 </dialog>
 <script src="app.js"></script>

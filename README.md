@@ -29,7 +29,7 @@ Com o binário (pacote da release):
 
 ```bash
 ./oot-companion -game ~/Games/Hookshot            # pasta do jogo (ou o binário/AppImage)
-# abra http://127.0.0.1:8787 e clique em ⚙ > "Abrir o jogo"
+# abra http://127.0.0.1:8787 e clique em "Iniciar o jogo" (o botão dourado do cabeçalho)
 ./oot-companion -launch                           # ou já abre o jogo ao iniciar
 ./oot-companion -prefix game-performance         # abre o jogo por um wrapper (como a opção da Steam)
 ./oot-companion -every 2m                         # lê a memória a cada 2 minutos em vez de 1 s
@@ -50,9 +50,22 @@ Com o binário (pacote da release):
 
 Configuração em `~/.config/oot-companion/`: `config.json`, `manual.json` (o que foi marcado à mão), `media.json` (vídeos e imagens anexados), `game.log` (saída do jogo) e, se quiser, `pt-BR.json` (veja abaixo).
 
+## Primeira execução e configurações
+
+O companion roda sozinho, com ou sem o jogo aberto. Na primeira execução (sem `~/.config/oot-companion/config.json`) ele abre o navegador direto nas configurações, com o básico:
+
+- **Pasta ou binário do Hookshot**
+- **IP**: `127.0.0.1` (só este computador) ou `0.0.0.0` (também na rede local: celular, tablet)
+- **Porta** (padrão 8787)
+- **Ler o jogo a cada** (tempo de sincronização; padrão `1s`)
+
+Em "Mais opções": prefixo de inicialização, pasta dos saves e as categorias da barra lateral. Mudar o IP ou a porta move a página na hora (sem reiniciar) e o navegador vai para o endereço novo. Depois, as configurações abrem pela ⚙ da página ou por **Configurações** no ícone da bandeja. Sem sessão gráfica, o endereço das configurações aparece no terminal.
+
+O botão **Iniciar o jogo** fica no cabeçalho, à direita da busca. Sem o jogo configurado ele vira **Configurar o jogo**; com o jogo aberto, **Jogo aberto**. Em outro aparelho da rede ele aparece desativado (abrir o jogo só no computador do companion, a não ser com `-remote-control`).
+
 ## Ícone na bandeja
 
-Com uma sessão gráfica (D-Bus de sessão), o companion põe um ícone de ocarina na bandeja do sistema (StatusNotifierItem: KDE/Plasma, XFCE, Cinnamon e outros; no GNOME precisa da extensão AppIndicator). Clique esquerdo abre a página. Menu: **Abrir o companion**, **Abrir o jogo**, **Ler a memória agora**, uma linha de status (ao vivo/save, corações, Skulltulas, %) e **Parar o companion** (o jogo continua aberto). Sem sessão gráfica (ssh, servidor) ele roda sem o ícone.
+Com uma sessão gráfica (D-Bus de sessão), o companion põe um ícone de ocarina na bandeja do sistema (StatusNotifierItem: KDE/Plasma, XFCE, Cinnamon e outros; no GNOME precisa da extensão AppIndicator). Clique esquerdo abre a página. Menu: **Abrir o companion**, **Iniciar o jogo**, **Configurações**, **Ler a memória agora**, uma linha de status (ao vivo/save, corações, Skulltulas, %) e **Parar o companion** (o jogo continua aberto). Sem sessão gráfica (ssh, servidor) ele roda sem o ícone.
 
 ## Na página
 

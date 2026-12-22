@@ -5,16 +5,11 @@
 package main
 
 import (
-	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"net"
-	"net/http"
-	"os"
 	"path/filepath"
-	"time"
 
 	"shiva.ddns.net/aerona-bot/oot-companion/internal/checklist"
 	"shiva.ddns.net/aerona-bot/oot-companion/internal/config"
@@ -50,6 +45,7 @@ func main() {
 		log.Fatal(err)
 	}
 	cfg := config.Load(*configPath)
+	firstRun := !cfg.Existed()
 	cfg.Update(func(c *config.Config) {
 		if *every != "" {
 			c.LiveEvery = *every
@@ -103,34 +99,30 @@ func main() {
 
 	srv := &server.Server{Engine: eng, Config: cfg, Launcher: lnc, Manual: manual, Media: media,
 		Checklist: cl, StateDir: stateDir, RemoteControl: *remoteControl}
-	ln, err := net.Listen("tcp", addr)
-	if err != nil {
+	front := &server.Front{Handler: srv.Handler()}
+	srv.Front = front
+	srv.SetFirstRun(firstRun)
+	if err := front.Start(addr); err != nil {
 		log.Fatal(err)
 	}
-	log.Printf("oot-companion %s: open http://%s", version, browseAddr(ln.Addr().String()))
-	httpServer := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
-	serve := func() {
-		if err := httpServer.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+	page := func() string { return tray.LocalURL(front.Addr()) }
+	log.Printf("oot-companion %s: open http://%s", version, browseAddr(front.Addr()))
+	desktop := !*noTray && tray.Available()
+	if firstRun {
+		// first run: the settings before anything else
+		log.Printf("first run: set the companion up at %s/#settings", page())
+		if desktop {
+			tray.OpenBrowser(page() + "/#settings")
 		}
 	}
-	if *noTray || !tray.Available() {
+	if !desktop {
 		if !*noTray {
 			log.Printf("no desktop session bus: running without the tray icon")
 		}
-		serve()
+		front.Wait() // serves until killed
 		return
 	}
-	go serve()
-	t := &tray.Tray{URL: tray.LocalURL(ln.Addr().String()), Engine: eng, Launcher: lnc, Config: cfg,
-		Stop: func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-			defer cancel()
-			if err := httpServer.Shutdown(ctx); err != nil {
-				log.Printf("stopping the page: %v", err)
-			}
-		}}
+	t := &tray.Tray{URL: page, Engine: eng, Launcher: lnc, Config: cfg, Stop: front.Stop}
 	t.Run()
 	log.Printf("stopped from the tray")
 }

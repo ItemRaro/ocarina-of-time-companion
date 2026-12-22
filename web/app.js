@@ -27,11 +27,16 @@ const EN = {
   liveEvery: "Read the game's memory every", liveEveryHint: "1s (real time, default), 30s, 5m… Read-only: the game is never paused. The saves are always followed the moment the game writes them.",
   gamePrefix: "Launch prefix (wrappers and variables)", gamePrefixHint: "Like a Steam launch option: game-performance, gamemoderun mangohud, DXVK_HUD=1 game-performance… %command% stands for the game if it isn't last.",
   save: "Save", launch: "Start the game", moreCards: "Cards in the sidebar",
+  launchSub: "follows it live", gameOpen: "Game running", gameOpenSub: "read live", setGame: "Set the game up",
+  setGameSub: "pick Hookshot's folder", launchOnly: "Only on the computer running the companion",
+  welcomeTitle: "Welcome!", welcomeText: "Set the companion up once: where the game is, where the page is served, and how often to read the game. You can change it later in ⚙ or from the tray icon.",
+  listenHost: "IP", listenPort: "Port", hostLocal: "127.0.0.1 (this computer only)", hostLan: "0.0.0.0 (local network too: phone, tablet)",
+  advanced: "More options", moved: "The page moved to {url}…",
   starts: "Starts: {p}", notSet: "Not set: the page follows the saves only.", foundSaves: "Found: {p}", noSaves: "No save folder found yet.",
   controlOnly: "Settings and starting the game work only on the computer running the companion.",
   areaOther: "Elsewhere", slotSaved: "{slot}, saved {at}", ageStart: { child: "child", adult: "adult" },
   code: {
-    off: "Start the game from ⚙ to follow it live; until then the page follows your saves.",
+    off: "Press \"Start the game\" to follow it live; until then the page follows your saves.",
     exited: "The game closed: back to the saves.", "no-access": "Can't read the game's memory: {d}",
     "no-save": "No save yet: save once in the game (the save tells the companion where to look).",
     "no-tables": "Progress tables not found yet. Load your file in the game.",
@@ -512,17 +517,56 @@ function toast(id) {
   setTimeout(() => n.remove(), 5600);
 }
 
+// ---------- the start button ----------
+let control = null; // the last /api/config: can this page start the game, is it set up
+async function loadControl() {
+  try { control = await (await fetch("api/config")).json(); } catch { control = null; }
+  renderLaunch();
+  return control;
+}
+function renderLaunch() {
+  const b = $("launchBtn");
+  if (!control) { b.hidden = true; return; }
+  b.hidden = false;
+  const running = !!(state && state.live.pid);
+  let label = t("launch"), sub = t("launchSub"), cls = "launch-btn";
+  if (running) { label = t("gameOpen"); sub = t("gameOpenSub"); cls += " running"; }
+  else if (!control.program) { label = t("setGame"); sub = t("setGameSub"); cls += " setup"; }
+  $("launchLabel").textContent = label; $("launchSub").textContent = sub;
+  b.className = cls;
+  b.disabled = running || !control.canControl;
+  b.title = control.canControl ? "" : t("launchOnly");
+}
+$("launchBtn").addEventListener("click", async () => {
+  if (!control?.program) return openSettings();
+  const b = $("launchBtn");
+  b.disabled = true;
+  try { await post("api/launch"); }
+  catch (e) { toastText(e.message); b.disabled = false; }
+});
+function toastText(text) {
+  const n = el("div", { class: "toast warn" }, el("div", {}, el("b", {}, text)));
+  $("toasts").append(n);
+  setTimeout(() => n.classList.add("out"), 6000);
+  setTimeout(() => n.remove(), 6600);
+}
+
 // ---------- settings ----------
 async function openSettings() {
   $("settingsError").textContent = "";
-  const c = await (await fetch("api/config")).json();
+  const c = await loadControl();
+  if (!c) return;
+  $("welcome").hidden = !c.firstRun; $("settingsTitle").hidden = c.firstRun;
+  const host = $("listenHost");
+  if (![...host.options].some(o => o.value === c.listenHost)) host.append(el("option", { value: c.listenHost }, c.listenHost));
+  host.value = c.listenHost || "127.0.0.1";
+  $("listenPort").value = c.listenPort || 8787;
   $("gamePath").value = c.gamePath; $("saveDir").value = c.saveDir; $("gamePrefix").value = c.gamePrefix || "";
   $("liveEvery").value = c.liveEvery.replace(/(\D)0s$/, "$1").replace(/(\D)0m$/, "$1") || "1s";
   $("program").textContent = c.program ? t("starts", { p: c.program }) : (c.programError || t("notSet"));
   $("foundSaves").textContent = c.foundSaves ? t("foundSaves", { p: c.foundSaves }) : t("noSaves");
   $("controlNote").textContent = c.canControl ? "" : t("controlOnly");
-  for (const id of ["gamePath", "gamePrefix", "saveDir", "liveEvery", "saveSettings"]) $(id).disabled = !c.canControl;
-  $("launch").disabled = !c.canControl || !c.program || !!(state && state.live.pid);
+  for (const id of ["gamePath", "gamePrefix", "saveDir", "liveEvery", "listenHost", "listenPort", "saveSettings"]) $(id).disabled = !c.canControl;
   $("catToggles").replaceChildren(...catalog.categories.filter(c => !c.important).map(cat => {
     const box = el("input", { type: "checkbox", checked: !prefs.hidden.includes(cat.id) });
     box.addEventListener("change", () => {
@@ -548,9 +592,11 @@ function go(view) {
   document.querySelector(".main").scrollTo?.(0, 0);
   window.scrollTo(0, 0);
 }
-// #<card> or #<card>/<row id>: a card, or a row's window (shareable links)
+// #<card> or #<card>/<row id>: a card, or a row's window (shareable links);
+// #settings opens the settings (the tray's "Configurações")
 function fromHash() {
   const [v, item] = decodeURIComponent(location.hash.slice(1)).split("/");
+  if (v === "settings") { history.replaceState(null, "", location.pathname + "#" + prefs.view); openSettings(); return; }
   if (v && v !== prefs.view && (v === "overview" || catalog.categories.some(c => c.id === v))) go(v);
   if (item && itemIndex.has(item)) {
     if (!state) { pendingItem = item; return; }
@@ -580,12 +626,23 @@ $("readNow").addEventListener("click", () => fetch("api/refresh", { method: "POS
 $("search").addEventListener("input", () => { renderNav(); renderView(); });
 $("openSettings").addEventListener("click", openSettings);
 $("saveSettings").addEventListener("click", async () => {
-  try { await post("api/config", { gamePath: $("gamePath").value, gamePrefix: $("gamePrefix").value, saveDir: $("saveDir").value, liveEvery: $("liveEvery").value }); await openSettings(); }
-  catch (e) { $("settingsError").textContent = e.message; }
-});
-$("launch").addEventListener("click", async () => {
-  try { await post("api/launch"); $("settings").close(); }
-  catch (e) { $("settingsError").textContent = e.message; }
+  const before = control || {};
+  const body = { gamePath: $("gamePath").value, gamePrefix: $("gamePrefix").value, saveDir: $("saveDir").value,
+    liveEvery: $("liveEvery").value, listenHost: $("listenHost").value, listenPort: Number($("listenPort").value) };
+  try {
+    const r = await post("api/config", body);
+    const c = await r.json();
+    if (c.listenPort !== before.listenPort || c.listenHost !== before.listenHost) {
+      // served somewhere else now: go there
+      const host = c.listenHost === "0.0.0.0" || c.listenHost === "::" ? location.hostname : c.listenHost;
+      const url = `${location.protocol}//${host.includes(":") ? "[" + host + "]" : host}:${c.listenPort}/`;
+      $("settingsError").textContent = t("moved", { url });
+      setTimeout(() => { location.href = url; }, 1200);
+      return;
+    }
+    $("settings").close();
+    await loadControl();
+  } catch (e) { $("settingsError").textContent = e.message; }
 });
 setInterval(updateTimes, 1000);
 
@@ -597,7 +654,7 @@ function onState(s) {
   requestAnimationFrame(() => {
     renderQueued = false;
     // keep the open window's list and scroll: re-render the view only when the window is closed
-    renderNav(); renderTop();
+    renderNav(); renderTop(); renderLaunch();
     if ($("itemModal").open) renderModal(); else renderView();
     if (pendingItem) { const i = modalList.indexOf(pendingItem); pendingItem = null; if (i >= 0) openItem(i); }
   });
@@ -610,6 +667,8 @@ async function start() {
   const v = decodeURIComponent(location.hash.slice(1)).split("/")[0];
   if (v && (v === "overview" || catalog.categories.some(c => c.id === v))) prefs.view = v;
   await setLang(prefs.lang);
+  const c = await loadControl();
+  if (c?.firstRun && c.canControl) openSettings(); // first run: the settings before anything else
   fromHash();
   const es = new EventSource("api/events");
   es.onmessage = ev => onState(JSON.parse(ev.data));

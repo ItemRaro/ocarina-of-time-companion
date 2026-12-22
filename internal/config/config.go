@@ -62,9 +62,10 @@ func ParseEvery(s string) (time.Duration, error) {
 }
 
 type Store struct {
-	mu   sync.Mutex
-	c    Config
-	path string
+	mu      sync.Mutex
+	c       Config
+	path    string
+	existed bool
 }
 
 func Dir() string {
@@ -78,10 +79,14 @@ func Dir() string {
 func Load(path string) *Store {
 	s := &Store{c: Config{Listen: "127.0.0.1:8787"}, path: path}
 	if b, err := os.ReadFile(path); err == nil {
+		s.existed = true
 		_ = json.Unmarshal(b, &s.c)
 	}
 	return s
 }
+
+// Existed: the config file was there when loaded (false on the first run).
+func (s *Store) Existed() bool { return s.existed }
 
 // Get: a copy, safe to read anywhere.
 func (s *Store) Get() Config {
