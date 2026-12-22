@@ -1,0 +1,134 @@
+---
+# GitLab CI for oot-companion
+#
+# Stages:
+#   check   - gofmt, go vet, golangci-lint
+#   test    - unit tests + the end-to-end test (a fake game whose memory is
+#             read through /proc/<pid>/mem), with the race detector
+#   build   - static linux/amd64 and linux/arm64 binaries (CGO off, page
+#             and data embedded), as tar.gz
+#   release - on a vX.Y.Z tag: SHA256SUMS, upload to the package registry,
+#             create the GitLab release
+#
+# Pipelines run for merge requests, the default branch and release tags.
+# Newer pushes cancel older running pipelines (interruptible).
+image: golang:1.27.1-bookworm
+
+variables:
+  GOPATH: $CI_PROJECT_DIR/.go
+  GOMODCACHE: $CI_PROJECT_DIR/.go/pkg/mod
+  GOCACHE: $CI_PROJECT_DIR/.cache/go-build
+  GOFLAGS: -mod=readonly
+  PACKAGE_URL: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/oot-companion
+
+stages: [check, test, build, release]
+
+default:
+  tags: [docker, linux, amd64, golang]
+  interruptible: true
+
+cache:
+  key: go-$CI_COMMIT_REF_SLUG
+  paths: [.cache/go-build/]
+
+workflow:
+  # No duplicate branch + MR pipelines for the same push.
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+
+fmt:
+  stage: check
+  script:
+    - test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+vet:
+  stage: check
+  script:
+    - go vet ./...
+
+lint:
+  stage: check
+  image: golangci/golangci-lint:v2.14.0-alpine
+  variables:
+    GOLANGCI_LINT_CACHE: $CI_PROJECT_DIR/.cache/golangci-lint
+  # Own cache: the alpine (musl) build cache is useless to the glibc jobs.
+  cache:
+    key: lint-$CI_COMMIT_REF_SLUG
+    paths: [.cache/go-build/, .cache/golangci-lint/]
+  script:
+    - golangci-lint run --timeout=10m ./...
+
+test:
+  stage: test
+  needs: []
+  script:
+    - go test -race -covermode=atomic -coverprofile=coverage.out ./...
+    - go tool cover -func=coverage.out | tail -1
+  coverage: /total:\s+\(statements\)\s+(\d+\.\d+%)/
+  artifacts:
+    when: always
+    paths: [coverage.out]
+    expire_in: 1 week
+
+build:
+  stage: build
+  needs: []
+  parallel:
+    matrix:
+      - GOARCH: [amd64, arm64]
+  variables:
+    CGO_ENABLED: "0"
+    GOOS: linux
+  script:
+    - |
+      set -eu
+      VERSION="$(sed -n 's/^var version = "\(.*\)"$/\1/p' main.go)"
+      if [ -z "${CI_COMMIT_TAG:-}" ]; then VERSION="$VERSION-dev+$CI_COMMIT_SHORT_SHA"; fi
+      NAME="oot-companion-${VERSION%%+*}"
+      mkdir -p "dist/$NAME"
+      go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o "dist/$NAME/oot-companion" .
+      if [ "$GOARCH" = amd64 ]; then "dist/$NAME/oot-companion" -version; fi # the runner is amd64
+      cp README.md data/BOOMERANG-LICENSE "dist/$NAME/"
+      tar -C dist -czf "dist/$NAME-linux-$GOARCH.tar.gz" "$NAME"
+      rm -rf "dist/$NAME"
+      ls -l dist
+  artifacts:
+    paths: [dist/]
+    expire_in: 7 days
+
+release:
+  stage: release
+  needs: [build]
+  cache: []
+  interruptible: false
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  script:
+    - |
+      set -eu
+      VERSION="${CI_COMMIT_TAG#v}"
+      CODE="$(sed -n 's/^var version = "\(.*\)"$/\1/p' main.go)"
+      if [ "$VERSION" != "$CODE" ]; then
+        echo "tag $CI_COMMIT_TAG does not match the version in main.go ($CODE)"; exit 1
+      fi
+      (cd dist && sha256sum oot-companion-* > SHA256SUMS && cat SHA256SUMS)
+      set --
+      for f in dist/*; do
+        name="$(basename "$f")"
+        curl --fail -sS --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$f" \
+          "$PACKAGE_URL/$VERSION/$name" >/dev/null
+        set -- "$@" --data-urlencode "assets[links][][name]=$name" \
+          --data-urlencode "assets[links][][url]=$PACKAGE_URL/$VERSION/$name" \
+          --data-urlencode "assets[links][][link_type]=package"
+      done
+      curl --fail -sS --header "JOB-TOKEN: $CI_JOB_TOKEN" -X POST \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases" \
+        --data-urlencode "tag_name=$CI_COMMIT_TAG" --data-urlencode "name=oot-companion $VERSION" \
+        --data-urlencode "description=oot-companion $VERSION (linux amd64/arm64). See README.md." "$@" >/dev/null
+      echo "released $VERSION"
