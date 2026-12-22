@@ -238,7 +238,15 @@ type configView struct {
 
 func (s *Server) getConfig(w http.ResponseWriter, r *http.Request) {
 	c := s.Config.Get()
-	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix, FoundSaves: engine.AutoSaveDir(c.GamePath)}
+	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix}
+	// the folder actually followed, and only if it has saves in it
+	found := engine.AutoSaveDir(c.GamePath)
+	if c.SaveDir != "" {
+		found = engine.ResolveSaveDir(c.SaveDir)
+	}
+	if engine.HasSaves(found) {
+		v.FoundSaves = found
+	}
 	if p, err := launcher.ResolveGame(c.GamePath); err == nil {
 		v.Program = p
 		if _, err := launcher.GameCommand(p, c.GamePrefix); err != nil {
