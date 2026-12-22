@@ -140,3 +140,22 @@ func TestCatalog(t *testing.T) {
 		}
 	}
 }
+
+// The remake has no map or compass in Ganon's Castle, the Gerudo Training
+// Ground or the final battle (confirmed in game): no such rows may appear.
+func TestNoMapCompassWhereTheGameHasNone(t *testing.T) {
+	cl, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cl.Catalog {
+		for _, it := range c.Items {
+			id := strings.ToLower(it.ID + " " + it.Title)
+			for _, place := range []string{"ganon", "gerudo", "final"} {
+				if strings.Contains(id, place) && (strings.Contains(id, "map") || strings.Contains(id, "compass")) {
+					t.Errorf("%s: %s has no map or compass", it.ID, place)
+				}
+			}
+		}
+	}
+}

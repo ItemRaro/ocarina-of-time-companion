@@ -3,8 +3,9 @@
 package launcher
 
 // Starts the game as a child of the companion, so the companion may read its
-// memory (Yama ptrace_scope 1 only allows that for descendants). The game is
-// put in its own process group: stopping the companion doesn't stop the game.
+// memory (on Linux, Yama ptrace_scope 1 only allows that for descendants).
+// The game gets its own process group: stopping the companion doesn't stop
+// the game.
 
 import (
 	"errors"
@@ -17,7 +18,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -31,7 +31,19 @@ type Launcher struct {
 	logPath string
 }
 
-var gameNamePattern = regexp.MustCompile(`(?i)^(hookshot|longshot)`)
+var (
+	gameNamePattern = regexp.MustCompile(`(?i)^(hookshot|longshot)`)
+	builderPattern  = regexp.MustCompile(`(?i)builder`) // HookshotBuilder.exe makes the game, it isn't it
+)
+
+// gameRank: 0 for the game itself (hookshot, hookshot.exe), 1 otherwise.
+func gameRank(name string) int {
+	n := strings.ToLower(strings.TrimSuffix(strings.ToLower(name), ".exe"))
+	if n == "hookshot" || n == "longshot" {
+		return 0
+	}
+	return 1
+}
 
 // ResolveGame: the program to start. path may be the program itself (the
 // game binary or its AppImage) or the folder it is in.
@@ -44,8 +56,8 @@ func ResolveGame(path string) (string, error) {
 		return "", err
 	}
 	if !st.IsDir() {
-		if st.Mode()&0o111 == 0 {
-			return "", fmt.Errorf("%s isn't executable (chmod +x it)", path)
+		if !isProgram(path, st.Mode()) {
+			return "", notProgram(path)
 		}
 		return path, nil
 	}
@@ -56,44 +68,20 @@ func ResolveGame(path string) (string, error) {
 	var found []string
 	for _, e := range entries {
 		n := e.Name()
-		if e.IsDir() || !gameNamePattern.MatchString(n) || strings.Contains(n, ".") && !strings.HasSuffix(strings.ToLower(n), ".appimage") {
+		if e.IsDir() || !gameNamePattern.MatchString(n) || builderPattern.MatchString(n) {
 			continue
 		}
-		if info, err := e.Info(); err == nil && info.Mode()&0o111 != 0 {
+		if info, err := e.Info(); err == nil && isProgram(n, info.Mode()) {
 			found = append(found, n)
 		}
 	}
 	if len(found) == 0 {
 		return "", fmt.Errorf("no hookshot/longshot program in %s", path)
 	}
-	// The built game (no extension) before an AppImage of the builder
-	sort.Slice(found, func(i, j int) bool { return !strings.Contains(found[i], ".") && strings.Contains(found[j], ".") })
+	// The built game (hookshot, hookshot.exe) before anything else that
+	// matches (an AppImage of the builder)
+	sort.SliceStable(found, func(i, j int) bool { return gameRank(found[i]) < gameRank(found[j]) })
 	return filepath.Join(path, found[0]), nil
-}
-
-// GameCommand: how the game is started. prefix goes in front of the program,
-// like a Steam launch option: wrappers and variables ("game-performance",
-// "gamemoderun mangohud", "DXVK_HUD=1 game-performance"), shell-parsed, with
-// %command% standing for the program when it isn't at the end.
-func GameCommand(program, prefix string) (*exec.Cmd, error) {
-	prefix = strings.TrimSpace(prefix)
-	if prefix == "" {
-		return exec.Command(program), nil
-	}
-	if strings.ContainsAny(prefix, "\n\r") {
-		return nil, errors.New("the launch prefix must be one line")
-	}
-	line := prefix + ` "$@"`
-	if strings.Contains(prefix, "%command%") {
-		line = strings.ReplaceAll(prefix, "%command%", `"$@"`)
-	}
-	// env runs the first word (a variable is set, a wrapper is started), and
-	// exec keeps the game a descendant without an extra shell around it.
-	script := "exec env " + line
-	if err := exec.Command("/bin/sh", "-n", "-c", script).Run(); err != nil {
-		return nil, fmt.Errorf("the launch prefix isn't valid shell: %s", prefix)
-	}
-	return exec.Command("/bin/sh", "-c", script, "oot-game", program), nil
 }
 
 func (l *Launcher) Launch(gamePath, prefix string) error {
@@ -111,7 +99,7 @@ func (l *Launcher) Launch(gamePath, prefix string) error {
 		return errors.New("the game is already running")
 	}
 	cmd.Dir = filepath.Dir(program)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.SysProcAttr = ownGroup()
 	if l.logPath != "" {
 		if f, err := os.OpenFile(l.logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); err == nil {
 			cmd.Stdout, cmd.Stderr = f, f

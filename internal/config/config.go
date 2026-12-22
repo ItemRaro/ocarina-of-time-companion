@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -71,6 +72,11 @@ type Store struct {
 func Dir() string {
 	if d := os.Getenv("XDG_CONFIG_HOME"); d != "" {
 		return filepath.Join(d, "oot-companion")
+	}
+	if runtime.GOOS == "windows" {
+		if d, err := os.UserConfigDir(); err == nil { // %AppData%
+			return filepath.Join(d, "oot-companion")
+		}
 	}
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".config", "oot-companion")

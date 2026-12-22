@@ -12,9 +12,6 @@ import (
 	_ "image/png" // the tray decodes the icon
 	"log"
 	"net"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"time"
 
 	"fyne.io/systray"
@@ -36,19 +33,6 @@ type Tray struct {
 	Stop     func() // stops the web server before the process ends
 }
 
-// Available: a desktop session bus to put an icon on.
-func Available() bool {
-	if os.Getenv("DBUS_SESSION_BUS_ADDRESS") != "" {
-		return true
-	}
-	if dir := os.Getenv("XDG_RUNTIME_DIR"); dir != "" {
-		if _, err := os.Stat(filepath.Join(dir, "bus")); err == nil {
-			return true
-		}
-	}
-	return false
-}
-
 // LocalURL: the page's address on this machine.
 func LocalURL(listenAddr string) string {
 	_, port, err := net.SplitHostPort(listenAddr)
@@ -68,7 +52,7 @@ func (t *Tray) Run() {
 }
 
 func (t *Tray) ready() {
-	systray.SetIcon(trayIcon)
+	systray.SetIcon(icon())
 	systray.SetTitle("OoT Companion")
 	systray.SetTooltip("OoT Companion")
 	open := systray.AddMenuItem("Abrir o companion", "Abre a página no navegador")
@@ -134,13 +118,3 @@ func trayStatus(s engine.Snapshot) string {
 }
 
 func (t *Tray) openPage() { OpenBrowser(t.URL()) }
-
-// OpenBrowser: url in the desktop's browser (xdg-open).
-func OpenBrowser(url string) {
-	cmd := exec.Command("xdg-open", url)
-	if err := cmd.Start(); err != nil {
-		log.Printf("opening %s: %v", url, err)
-		return
-	}
-	go func() { _ = cmd.Wait() }() // xdg-open's own exit status says nothing useful
-}

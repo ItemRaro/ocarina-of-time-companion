@@ -5,8 +5,9 @@
 #   check   - gofmt, go vet, golangci-lint, shellcheck
 #   test    - unit tests + the end-to-end test (a fake game whose memory is
 #             read through /proc/<pid>/mem), with the race detector
-#   build   - static linux/amd64 and linux/arm64 tarballs with
-#             ./build-release.sh (CGO off, page and data embedded)
+#   build   - static linux/amd64 and linux/arm64 tarballs and a
+#             windows/amd64 zip with ./build-release.sh (CGO off, page and
+#             data embedded)
 #   release - on a vX.Y.Z tag (must equal VERSION): SHA256SUMS, upload to
 #             the package registry, create the GitLab release
 #
@@ -51,6 +52,7 @@ vet:
   stage: check
   script:
     - go vet ./...
+    - GOOS=windows go vet ./...
 
 lint:
   stage: check
@@ -63,6 +65,7 @@ lint:
     paths: [.cache/go-build/, .cache/golangci-lint/]
   script:
     - golangci-lint run --timeout=10m ./...
+    - GOOS=windows golangci-lint run --timeout=10m ./...
 
 # build.sh, run.sh, build-release.sh on the shared shell runner.
 shellcheck:
@@ -93,14 +96,14 @@ build:
   needs: []
   parallel:
     matrix:
-      - GOARCH: [amd64, arm64]
+      - TARGET: [linux-amd64, linux-arm64, windows-amd64]
   script:
     - |
       set -eu
       if [ -n "${CI_COMMIT_TAG:-}" ]; then export OOTC_VERSION="${CI_COMMIT_TAG#v}"
       else export OOTC_VERSION="$(cat VERSION)-dev+$CI_COMMIT_SHORT_SHA"; fi
-      ./build-release.sh "$GOARCH"
-      if [ "$GOARCH" = amd64 ]; then "dist/oot-companion-linux-amd64" -version; fi # the runner is amd64
+      ./build-release.sh "$TARGET"
+      if [ "$TARGET" = linux-amd64 ]; then dist/oot-companion-linux-amd64 -version; fi # the runner is linux/amd64
   artifacts:
     paths: [dist/release/]
     expire_in: 7 days
@@ -119,8 +122,8 @@ release:
       if [ "$VERSION" != "$(cat VERSION)" ]; then
         echo "tag $CI_COMMIT_TAG does not match the VERSION file ($(cat VERSION))"; exit 1
       fi
-      # both build jobs' tarballs are here; one SHA256SUMS for all of them
-      (cd dist/release && sha256sum oot-companion-*.tar.gz > SHA256SUMS && cat SHA256SUMS)
+      # every build job's package is here; one SHA256SUMS for all of them
+      (cd dist/release && rm -f SHA256SUMS && sha256sum oot-companion-* > SHA256SUMS && cat SHA256SUMS)
       set --
       for f in dist/release/*; do
         name="$(basename "$f")"
@@ -133,5 +136,5 @@ release:
       curl --fail -sS --header "JOB-TOKEN: $CI_JOB_TOKEN" -X POST \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases" \
         --data-urlencode "tag_name=$CI_COMMIT_TAG" --data-urlencode "name=oot-companion $VERSION" \
-        --data-urlencode "description=oot-companion $VERSION (linux amd64/arm64). See README.md." "$@" >/dev/null
+        --data-urlencode "description=oot-companion $VERSION for Linux (amd64, arm64) and Windows (amd64). See README.md." "$@" >/dev/null
       echo "released $VERSION"

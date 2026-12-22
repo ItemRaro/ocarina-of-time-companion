@@ -7,9 +7,12 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net"
+	"os"
 	"path/filepath"
+	"runtime"
 
 	"shiva.ddns.net/aerona-bot/oot-companion/internal/checklist"
 	"shiva.ddns.net/aerona-bot/oot-companion/internal/config"
@@ -41,6 +44,10 @@ func main() {
 		return
 	}
 
+	if runtime.GOOS == "windows" {
+		// built as a GUI program there (no console window): keep a log file
+		logToFile(filepath.Join(filepath.Dir(*configPath), "companion.log"))
+	}
 	if _, err := config.ParseEvery(*every); err != nil {
 		log.Fatal(err)
 	}
@@ -141,4 +148,20 @@ func browseAddr(a string) string {
 		}
 	}
 	return net.JoinHostPort("localhost", port)
+}
+
+// logToFile: the log also goes to path (truncated when it passes 1 MB).
+func logToFile(path string) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return
+	}
+	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if st, err := os.Stat(path); err == nil && st.Size() > 1<<20 {
+		flags = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+	}
+	f, err := os.OpenFile(path, flags, 0o644)
+	if err != nil {
+		return
+	}
+	log.SetOutput(io.MultiWriter(os.Stderr, f))
 }
