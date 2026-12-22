@@ -1,0 +1,4524 @@
+{
+  "version": 2,
+  "notes": "Keyed by data/checklist.json ids. confidence: confirmed = seen changing in a diff at the right moment; likely = the flag name says what it is (or an MIT editor maps it the same way) and all six slots agree; guess = indirect inference, needs a diff. Clawshot (MIT, github.com/hiKareeem/Clawshot) re-verified against tag v0.2.2 (commit 8c1682b, 2026-11-17) on 2026-11-18: all 100 object ids cited in this file are present in their data/locations.toml unchanged (0 dropped, 0 changed), and their save-reader key model (IsGet / PouchData / DungeonInfo.IsGet* / Bool64bitKey) matches ours 1:1. Per the maintainer's ruling, the 105 entries with Clawshot evidence are treated as accurate locations pending an in-game diff to promote them to confirmed. 2026-11-18 live-key-catalog cross-check (6688 keys from local/the key name list): 6 named detects are absent - DungeonInfo.WaterTemple.IsGetBossKey (entry downgraded to guess; 12 of 16 dungeons have the flag), Step_SubEvent_GetStormSong (dry-well windmill quest), and 4 IsTreasureBoxOpen.<hash> heart-piece flags (016/030/033/035). Also confirmed: bean-soil flags are 12 area-named Gimmick_MagicBeanSoil_<area> plots, and no small-key count field (DungeonInfo.<D>.SmallKeyNum) exists in the live table - a key grant needs a diff to find the real field.\" Lazy-materialization caveat (2026-11-18): the GameData key table only materializes keys that have been touched (the 12 present IsGetBossKey flags track visited dungeons), so \"absent from the live catalog\" is NOT the same as \"removed in the remake\" - for WaterTemple.IsGetBossKey, the 4 IsTreasureBoxOpen chest flags, and Step_SubEvent_GetStormSong the flag may simply not have materialized yet. The in-game diff (docs/t12-diff-checklist.md rows 1 and 5) is decisive. 2026-11-21 zootr-nx cross-reference (MIT, docs/zootr-crossref.md): the save has TWO key spaces - u32 entries key=Murmur3 x86_32(seed 0) of the field name, u64 Bool64bitKey flags key=FNV-1a64 (offset 0xcbf29ce484222325) of the field name; FNV-1a64 verified both ways for the 32 shared names and 508 zootr-only flags. Our 122 observed raw b64 values are not FNV-1a64 of any of our 227 referenced names and have 0 overlap with zootr's 1480 FNV constants - the two projects track disjoint u64 flag sets, and no name->key function is known for our 122 yet. Four zootr u32 constants are hash-only even in the game dump (0x008d7f0c tunic, 0x1ea93bd8 Link yaw, 0xe573f564 play time, 0xf80f8077 bombchu CAPS); four more u32 names zootr uses are hash-verified but absent from local/the key name list (PlayerStatus.EquipOcarina, PlayerStatus.EquipBoot, PlayerStatus.EquipHeadArmor, PouchData) - likely a harvest gap or lazy materialization. Extract: local/zootr-extract.json. hyrule-tracker (MIT, github.com/jv-prado/hyrule-tracker @ 5aa4239, v1.5.0, fork of this data) cross-referenced 2026-11-21: all 122 b64 values are raw actor Hash values from romfs Banc actor files (100 GS + 14 HP + 8 boss HCs resolved), their placement-ID XOR 0x2 dual-flag (GS seen vs collected) is documented and consistent with this file, and all 16 named heart-piece anchors from the romfs are present here; open in-game verification leads in docs/hyrule-crossref.md. Extract: local/hyrule-tracker/crossref.json. 2026-11-21 Links-Toolbox cross-reference (MIT, github.com/losava/Links-Toolbox @ b8c635c, v1.6.1, docs/links-toolbox-crossref.md): a fourth independent source. Their 104 item ids resolve in the game key table (101/104 as IsGet.<id> / PouchData.<id>.StockNum / HavePlayedGetEvent.<id>); the 3 exceptions (Pouch_Range_BowAndArrow_Fire/Ice/Light) are UI composites, not save fields. Named fields verified in the table: PlayerStatus.Life/MaxLife/MP/MPMax, CaptionData.Life/MPMax/CurrentRupee, PlayerStatus.CurrentRupee, Sequence_CurrentBanc, PlayerStatus.EquipWeapon/EquipShield/AnotherEraEquipWeapon/AnotherEraEquipShield, all 5 bag + 5 bottle StockNums, and the 5 BottleInfo.Bottle<X>.BottleItem fields. NOT in the table (their save-diff labels, treat as guess): DungeonInfo.<D>.SmallKeyNum x9 (concrete candidates for the small-key field open since 2026-11-18), PlayerStatus.RupeeLimit, PouchData.SUAx, CaptionData.MaxLife/MP (caption.sav, not progress), plus ~20 hash-only runtime fields (bag holds x8, bottles-in-use x5, wallet current item, rupee cap, is-child, caption map, picture, progress id) - so 'absent from the live catalog' can mean unnamed-in-key-table as well as not-yet-materialized. 13 of 14 bottle-content values re-hash to the name (the Ruto's Letter value is murmur3('Letter') = 0x0F24E808); Milk 0x73356827 unresolved. New items present in the game schema but untracked here (in-game verification leads): Armor_Child_Mask_Goron (Goron Mask), Weapon_Sword_BrokenGiant (Broken Giant's Knife), Item_ScrubBusinessSeed (Business Scrub Seed, cap 30). Extract: local/links-toolbox/crossref.json. Longshot Mod API cross-reference (2026-11-21, docs/longshot-modapi-crossref.md; draft PR #1958, branch mod-api): a fifth independent source whose flag names come from the game's own recompiled code, with function addresses. It names the small-key field DungeonInfo.<D>.SmallKeyNum (held now) + DungeonInfo.<D>.SmallKeyTotalNum (got ever), reader QueryDungeonGetSmallKeyNum (f_82a0bb10) - the Links-Toolbox candidate confirmed in shape, still pending a diff - and the age flag Sequence_IsChildhood (in the key table; supersedes Links-Toolbox's PlayerStatus.IsChild guess). All 14 other named flags (PlayerStatus.Life/MaxLife/CurrentRupee, Sequence_CurrentBanc/IsLoadingBanc, the open-forest/Door-of-Time/Kakariko-gate/Gerudo-card/castle-gate/trial-barrier/boss-key world-state flags) resolve in the key table; OptionData.VoiceLanguage is the only one absent (options.sav side). Its dungeon list adds GerudoTrainingGround to the 13 known. Also documents the in-memory GameDataMgr layout (container table headers at fixed offsets; Bool64bitKey table at +0xc58) and the game's own write rules (rupee cap 999; Life 0..MaxLife; five write-dangerous flags; Bool writes queue the save copy via the game's setter; Int writes in place, save persistence unverified). Extract: local/longshot-modapi/.",
+  "entries": {
+    "heart_pieces.001": {
+      "label": "Kakariko Village",
+      "detect": {
+        "name": "Npc_Hylia_001_IsGetHeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in KakarikoVillage) names this flag: Npc_Hylia_001_IsGetHeartPiece"
+    },
+    "heart_pieces.002": {
+      "label": "Graveyard",
+      "detect": {
+        "name": "GraveYard_DiggingHoleTour_Drop_HeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in Graveyard) names this flag: GraveYard_DiggingHoleTour_Drop_HeartPiece"
+    },
+    "heart_pieces.006": {
+      "label": "Lake Hylia",
+      "detect": {
+        "name": "MiniGame_Fishing_GetHeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in HyruleField) names this flag: MiniGame_Fishing_GetHeartPiece"
+    },
+    "heart_pieces.007": {
+      "label": "Hyrule Castle Town",
+      "detect": {
+        "name": "SubEvent_FindRichard_GetHeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in Market) names this flag: SubEvent_FindRichard_GetHeartPiece"
+    },
+    "heart_pieces.008": {
+      "label": "Lost Woods",
+      "detect": {
+        "name": "Minigame_SkullKidSession_IsGetHeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in LostWood) names this flag: Minigame_SkullKidSession_IsGetHeartPiece"
+    },
+    "heart_pieces.009": {
+      "label": "Lost Woods",
+      "detect": {
+        "name": "Npc_SkullKid_Child_IsGetHeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in LostWood) names this flag: Npc_SkullKid_Child_IsGetHeartPiece"
+    },
+    "heart_pieces.010": {
+      "label": "Goron City",
+      "detect": {
+        "name": "GoronLargePot_IsGetHeartPiece"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in GoronCity) names this flag: GoronLargePot_IsGetHeartPiece"
+    },
+    "heart_pieces.019": {
+      "label": "Graveyard",
+      "detect": {
+        "name": "UnderTheGrave_DampeRace_HeartGeted"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: UnderTheGrave_DampeRace_HeartGeted"
+    },
+    "heart_pieces.020": {
+      "label": "Kakariko Village",
+      "detect": {
+        "any": [
+          {
+            "name": "KakarikoVillage_IsAfterSave_Npc_Hylia_025"
+          },
+          {
+            "name": "KakarikoVillage_GatheringTokenGold_GetReward50"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in KakarikoVillage) names this flag: KakarikoVillage_IsAfterSave_Npc_Hylia_025; also accepts the 50-token reward flag"
+    },
+    "heart_pieces.028": {
+      "label": "Zora's River",
+      "detect": {
+        "name": "MiniGame_FrogTenors_InsectRepellent"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in ZoraRiver) names this flag: MiniGame_FrogTenors_InsectRepellent"
+    },
+    "heart_pieces.029": {
+      "label": "Hyrule Castle Town",
+      "detect": {
+        "name": "MiniGame_ChoiceTreasure_IsClear"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in Market) names this flag: MiniGame_ChoiceTreasure_IsClear"
+    },
+    "heart_pieces.031": {
+      "label": "Gerudo Fortress",
+      "detect": {
+        "name": "MiniGame_HorsebackArchery_GotaHeart"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in GerudoFortress) names this flag: MiniGame_HorsebackArchery_GotaHeart"
+    },
+    "heart_pieces.034": {
+      "label": "Hyrule Field",
+      "detect": {
+        "name": "HyruleField_Enemy_Scrub_Business_HeartPiece_01"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in HyruleField) names this flag: HyruleField_Enemy_Scrub_Business_HeartPiece_01"
+    },
+    "heart_pieces.036": {
+      "label": "Death Mountain Crater",
+      "detect": {
+        "name": "DeathMountain_Enemy_Scrub_Business_HeartPiece_01"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in DeathMountainCrater) names this flag: DeathMountain_Enemy_Scrub_Business_HeartPiece_01"
+    },
+    "heart_containers.heart_container_gohma": {
+      "label": "Heart Container (Gohma)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0xF914FA367471A3E3"
+          },
+          {
+            "name": "InsideTheDekuTree_Heart_Container_Obtained"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Deku Tree Queen Gohma Heart\" has object id 17948245526767051747; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_king_dodongo": {
+      "label": "Heart Container (King Dodongo)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0x5262CEA56C53554D"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Dodongo",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Dodongos Cavern King Dodongo Heart\" has object id 5936534468710061389; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_barinade": {
+      "label": "Heart Container (Barinade)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0xF45F5319D88E7AC7"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Barinade",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Jabu Jabus Belly Barinade Heart\" has object id 17608884438514432711; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_phantom_ganon": {
+      "label": "Heart Container (Phantom Ganon)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0xFF11593A22778E7E"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_PhantomGanon",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Forest Temple Phantom Ganon Heart\" has object id 18379569660496940670; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_volvagia": {
+      "label": "Heart Container (Volvagia)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0x8389CAFB1277D318"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Volvagia",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Fire Temple Volvagia Heart\" has object id 9478330070473364248; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_morpha": {
+      "label": "Heart Container (Morpha)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0xC835E1D03656BF46"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Morpha",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Water Temple Morpha Heart\" has object id 14426685265732353862; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_bongo": {
+      "label": "Heart Container (Bongo)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0xF43CCB260F5576DC"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_BongoBongo",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Shadow Temple Bongo Bongo Heart\" has object id 17599164808183510748; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "heart_containers.heart_container_twinrova": {
+      "label": "Heart Container (Twinrova)",
+      "detect": {
+        "any": [
+          {
+            "b64": "0x41811F125B1EEDD5"
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Twinrova",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Spirit Temple Twinrova Heart\" has object id 4720088048159616469; boss hearts are saved under their object id (Clawshot saw Gohma's in real saves). The earlier rule is kept as a fallback."
+    },
+    "songs.zeldas_lullaby": {
+      "label": "Zelda's Lullaby",
+      "detect": {
+        "name": "IsGet.Item_Melody_ZeldaLullaby"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_ZeldaLullaby"
+    },
+    "songs.suns_song": {
+      "label": "Sun's Song",
+      "detect": {
+        "name": "IsGet.Item_Melody_SunSong"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_SunSong"
+    },
+    "songs.eponas_song": {
+      "label": "Epona's Song",
+      "detect": {
+        "name": "IsGet.Item_Melody_EponaSong"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_EponaSong"
+    },
+    "songs.sarias_song": {
+      "label": "Saria's Song",
+      "detect": {
+        "name": "IsGet.Item_Melody_SariaSong"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_SariaSong"
+    },
+    "songs.song_of_time": {
+      "label": "Song of Time",
+      "detect": {
+        "name": "IsGet.Item_Melody_TimeSong"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_TimeSong"
+    },
+    "songs.song_of_storms": {
+      "label": "Song of Storms",
+      "detect": {
+        "name": "IsGet.Item_Melody_StormSong"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_StormSong"
+    },
+    "songs.minuet_of_forest": {
+      "label": "Minuet of Forest",
+      "detect": {
+        "name": "IsGet.Item_Melody_ForestMinuet"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_ForestMinuet"
+    },
+    "songs.prelude_of_light": {
+      "label": "Prelude of Light",
+      "detect": {
+        "name": "IsGet.Item_Melody_LightPrelude"
+      },
+      "confidence": "confirmed",
+      "evidence": "slot_02 → slot_03 diff: set together with Market_Adult_GetLightPrelude and AllSage_MeetSheikCount 1→2"
+    },
+    "songs.bolero_of_fire": {
+      "label": "Bolero of Fire",
+      "detect": {
+        "name": "IsGet.Item_Melody_FireBolero"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_FireBolero"
+    },
+    "songs.serenade_of_water": {
+      "label": "Serenade of Water",
+      "detect": {
+        "name": "IsGet.Item_Melody_WaterSerenade"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_WaterSerenade"
+    },
+    "songs.nocturne_of_shadow": {
+      "label": "Nocturne of Shadow",
+      "detect": {
+        "name": "IsGet.Item_Melody_ShadowNocturne"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_ShadowNocturne"
+    },
+    "songs.requiem_of_spirit": {
+      "label": "Requiem of Spirit",
+      "detect": {
+        "name": "IsGet.Item_Melody_SpiritRequiem"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_SpiritRequiem"
+    },
+    "songs.scarecrows_song": {
+      "label": "Scarecrow's Song",
+      "detect": {
+        "name": "IsGet.Item_Melody_ScarecrowSong"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Melody_ScarecrowSong"
+    },
+    "equipment.kokiri_sword": {
+      "label": "Kokiri Sword",
+      "detect": {
+        "name": "IsGet.Weapon_Sword_Kokiri"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-Kokiri-Sword\" snapshot and nowhere else. Flag name from game files: IsGet.Weapon_Sword_Kokiri"
+    },
+    "equipment.master_sword": {
+      "label": "Master Sword",
+      "detect": {
+        "name": "IsGet.Weapon_Sword_Master"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Weapon_Sword_Master"
+    },
+    "equipment.giants_knife": {
+      "label": "Giant's Knife",
+      "detect": {
+        "name": "IsGet.Weapon_Sword_Giant"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Weapon_Sword_Giant"
+    },
+    "equipment.biggorons_sword": {
+      "label": "Biggoron's Sword",
+      "detect": {
+        "name": "IsGet.Weapon_Sword_Biggoron"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Weapon_Sword_Biggoron"
+    },
+    "equipment.deku_shield": {
+      "label": "Deku Shield",
+      "detect": {
+        "name": "IsGet.Weapon_Shield_Deku"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-Deku-Shield\" snapshot and nowhere else. Flag name from game files: IsGet.Weapon_Shield_Deku"
+    },
+    "equipment.hylian_shield": {
+      "label": "Hylian Shield",
+      "detect": {
+        "name": "IsGet.Weapon_Shield_Hylian"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Weapon_Shield_Hylian"
+    },
+    "equipment.mirror_shield": {
+      "label": "Mirror Shield",
+      "detect": {
+        "name": "IsGet.Weapon_Shield_Mirror"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Weapon_Shield_Mirror"
+    },
+    "equipment.kokiri_tunic_heros_clothes": {
+      "label": "Kokiri Tunic (Hero's Clothes)",
+      "detect": {
+        "always": true
+      },
+      "confidence": "likely",
+      "evidence": "Starting gear (IsGet.Obj_Armor_Child_Normal is true in every slot)"
+    },
+    "equipment.goron_tunic": {
+      "label": "Goron Tunic",
+      "detect": {
+        "name": "IsGet.Armor_Adult_Goron"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Adult_Goron"
+    },
+    "equipment.zora_tunic": {
+      "label": "Zora Tunic",
+      "detect": {
+        "name": "IsGet.Armor_Adult_Zora"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Adult_Zora"
+    },
+    "equipment.iron_boots": {
+      "label": "Iron Boots",
+      "detect": {
+        "name": "IsGet.Armor_Adult_HeavyBoot"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Adult_HeavyBoot"
+    },
+    "equipment.hover_boots": {
+      "label": "Hover Boots",
+      "detect": {
+        "name": "IsGet.Armor_Adult_HoverBoot"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Adult_HoverBoot"
+    },
+    "items.fairy_slingshot": {
+      "label": "Fairy Slingshot",
+      "detect": {
+        "name": "IsGet.Weapon_Range_SlingShot"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-Slingshot\" snapshot and nowhere else. Flag name from game files: IsGet.Weapon_Range_SlingShot"
+    },
+    "items.fairy_bow": {
+      "label": "Fairy Bow",
+      "detect": {
+        "name": "IsGet.Weapon_Range_Bow"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Weapon_Range_Bow"
+    },
+    "items.fire_arrow": {
+      "label": "Fire Arrow",
+      "detect": {
+        "name": "IsGet.Item_Arrow_Fire"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Arrow_Fire"
+    },
+    "items.ice_arrow": {
+      "label": "Ice Arrow",
+      "detect": {
+        "name": "IsGet.Item_Arrow_Ice"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Arrow_Ice"
+    },
+    "items.light_arrow": {
+      "label": "Light Arrow",
+      "detect": {
+        "name": "IsGet.Item_Arrow_Light"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Arrow_Light"
+    },
+    "items.boomerang": {
+      "label": "Boomerang",
+      "detect": {
+        "name": "IsGet.Item_Boomerang"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Boomerang"
+    },
+    "items.hookshot": {
+      "label": "Hookshot",
+      "detect": {
+        "name": "IsGet.Item_Hookshot"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Hookshot"
+    },
+    "items.longshot": {
+      "label": "Longshot",
+      "detect": {
+        "name": "IsGet.Item_Longshot"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Longshot"
+    },
+    "items.megaton_hammer": {
+      "label": "Megaton Hammer",
+      "detect": {
+        "name": "IsGet.Item_Hammer"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Hammer"
+    },
+    "items.gorons_bracelet": {
+      "label": "Goron's Bracelet",
+      "detect": {
+        "name": "IsGet.Armor_Child_Gauntlet_Goron"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Child_Gauntlet_Goron"
+    },
+    "items.silver_gauntlets": {
+      "label": "Silver Gauntlets",
+      "detect": {
+        "name": "IsGet.Armor_Adult_Gauntlet_Silver"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Adult_Gauntlet_Silver"
+    },
+    "items.golden_gauntlets": {
+      "label": "Golden Gauntlets",
+      "detect": {
+        "name": "IsGet.Armor_Adult_Gauntlet_Gold"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Adult_Gauntlet_Gold"
+    },
+    "items.bomb_bag": {
+      "label": "Bomb Bag",
+      "detect": {
+        "name": "IsGet.Item_BombBag_Small"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_BombBag_Small"
+    },
+    "items.bombchus": {
+      "label": "Bombchus",
+      "detect": {
+        "name": "IsGet.Item_Bombchu"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Bombchu"
+    },
+    "items.deku_sticks": {
+      "label": "Deku Sticks",
+      "detect": {
+        "name": "IsGet.Item_DekuStick"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-deku-stick\" snapshot and nowhere else. Flag name from game files: IsGet.Item_DekuStick"
+    },
+    "items.deku_nuts": {
+      "label": "Deku Nuts",
+      "detect": {
+        "name": "IsGet.Item_DekuNut"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-Deku-Nuts\" snapshot and nowhere else. Flag name from game files: IsGet.Item_DekuNut"
+    },
+    "items.dins_fire": {
+      "label": "Din's Fire",
+      "detect": {
+        "name": "IsGet.Item_DinFire"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_DinFire"
+    },
+    "items.farores_wind": {
+      "label": "Farore's Wind",
+      "detect": {
+        "name": "IsGet.Item_FaroreWind"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_FaroreWind"
+    },
+    "items.nayrus_love": {
+      "label": "Nayru's Love",
+      "detect": {
+        "name": "IsGet.Item_NayruLove"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_NayruLove"
+    },
+    "items.double_magic": {
+      "label": "Double Magic",
+      "detect": {
+        "name": "IsGet.Item_FairyBless_MPDouble"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) plans/03-game-data.md: the Death Mountain Crater fountain runs Dm_FairyFountain_Wisdom and gives Item_FairyBless_MPDouble (double magic)."
+    },
+    "items.lenses_of_truth": {
+      "label": "Lenses of Truth",
+      "detect": {
+        "name": "IsGet.Armor_GlassTruth"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_GlassTruth (\"glass of truth\"); Step_SageOfShadow has GetGlassTruth / GotGlassTruth steps"
+    },
+    "items.silver_scale": {
+      "label": "Silver Scale",
+      "detect": {
+        "name": "IsGet.Item_Scale_Silver"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Scale_Silver"
+    },
+    "items.golden_scale": {
+      "label": "Golden Scale",
+      "detect": {
+        "name": "IsGet.Item_Scale_Gold"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Scale_Gold"
+    },
+    "items.echo_gem": {
+      "label": "Echo Gem",
+      "detect": {
+        "name": "IsGet.Item_AgonyStone"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_AgonyStone. The checklist says the Echo Gem replaces the Stone of Agony, and the game also has KakarikoVillage_GatheringTokenGold_ActionGuide_AgonyStone_True"
+    },
+    "items.fairy_ocarina": {
+      "label": "Fairy Ocarina",
+      "detect": {
+        "name": "IsGet.Item_Ocarina_Fairy"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Ocarina_Fairy"
+    },
+    "items.ocarina_of_time": {
+      "label": "Ocarina of Time",
+      "detect": {
+        "name": "IsGet.Item_Ocarina_Time"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Ocarina_Time"
+    },
+    "items.magic_bean": {
+      "label": "Magic Bean",
+      "detect": {
+        "name": "IsGet.Item_MagicBean"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_MagicBean"
+    },
+    "magic_beans_planted.001": {
+      "label": "Zora's River (by the bean seller)",
+      "detect": {
+        "key": "0x5EEA40A6",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-20 17:20 at Zora's River (bean count 1->0). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.002": {
+      "label": "Kokiri Forest (by the shop)",
+      "detect": {
+        "key": "0xB55ACADD",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-20 19:29 in Kokiri Forest (bean count 1->0). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.003": {
+      "label": "Graveyard (northwest corner)",
+      "detect": {
+        "key": "0x274B7E3D",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-20 18:48 in the Graveyard (bean count 2->1). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.004": {
+      "label": "Death Mountain Trail (Dodongo's rock)",
+      "detect": {
+        "key": "0xF2CEBA92",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-21 01:04 on Death Mountain Trail (bean count 2->1). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.005": {
+      "label": "Lost Woods (first path)",
+      "detect": {
+        "key": "0x610EB13C",
+        "eq": true
+      },
+      "confidence": "likely",
+      "evidence": "Rekarina change log: planted 2026-11-21 01:00:57 in the Lost Woods (bean count 4->3); the maintainer recalls this was the patch by the Skull Kid. Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.006": {
+      "label": "Lost Woods (second path)",
+      "detect": {
+        "key": "0x5EBF7C8B",
+        "eq": true
+      },
+      "confidence": "likely",
+      "evidence": "Rekarina change log: planted 2026-11-21 01:03:09 in the Lost Woods (bean count 3->2); the maintainer recalls this was the patch by the Deku Theater. Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.007": {
+      "label": "Lake Hylia (by the laboratory)",
+      "detect": {
+        "key": "0xB0377637",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-20 18:22 at Lake Hylia (bean count 4->3). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.008": {
+      "label": "Gerudo Valley (below the second bridge)",
+      "detect": {
+        "key": "0x50A1775E",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-20 18:30 in Gerudo Valley (bean count 3->2). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.009": {
+      "label": "Death Mountain Crater (Bolero of Fire)",
+      "detect": {
+        "key": "0x562FAB76",
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina change log: planted 2026-11-21 00:50 in Death Mountain Crater (bean count 5->4). Each patch has its own unnamed Bool that turns true when a bean is planted there and stays true (true in all six of her current slots, false in a fresh save). The Gimmick_MagicBeanSoil_<area> flags are NOT planted state: they turn on when you enter the area and off when you leave."
+    },
+    "magic_beans_planted.010": {
+      "label": "Desert Colossus (Spirit Temple)",
+      "detect": {
+        "key": "0x2A1C58CE",
+        "eq": true
+      },
+      "confidence": "likely",
+      "evidence": "Change log 2026-11-28T20:28:33Z in DesertColossus_Child: Bool 0x2A1C58CE turned true at the same moment PouchData.Item_MagicBean.StockNum went 1 -> 0, matching the pattern of the other nine patches. True in all six current slots."
+    },
+    "key_items.gerudo_membership_card": {
+      "label": "Gerudo Membership Card",
+      "detect": {
+        "name": "IsGet.Item_Token_Gerudo"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Token_Gerudo"
+    },
+    "masks.keaton_mask": {
+      "label": "Keaton Mask",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Keaton"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Child_Mask_Keaton"
+    },
+    "masks.keaton_mask_sold": {
+      "label": "Keaton Mask sold",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Keaton"
+          },
+          {
+            "name": "PouchData.Armor_Child_Mask_Keaton.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-19 in-game diff: StockNum went 1->0 at the moment of the sale to the guard at Kakariko's gate (02:11:42)."
+    },
+    "masks.skull_mask": {
+      "label": "Skull Mask",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Skull"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Child_Mask_Skull"
+    },
+    "masks.skull_mask_sold": {
+      "label": "Skull Mask sold",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Skull"
+          },
+          {
+            "name": "PouchData.Armor_Child_Mask_Skull.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-19 in-game diff: StockNum went 1->0 at the moment of the sale to the Skull Kid in the Lost Woods (02:41:21)."
+    },
+    "masks.spooky_mask": {
+      "label": "Spooky Mask",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Spooky"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Child_Mask_Spooky"
+    },
+    "masks.spooky_mask_sold": {
+      "label": "Spooky Mask sold",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Spooky"
+          },
+          {
+            "name": "PouchData.Armor_Child_Mask_Spooky.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-19 in-game diff: StockNum went 1->0 at the moment of the sale to the boy in the graveyard (02:48:30)."
+    },
+    "masks.bunny_hood": {
+      "label": "Bunny Hood",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Bunny"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Child_Mask_Bunny"
+    },
+    "masks.bunny_hood_sold": {
+      "label": "Bunny Hood sold",
+      "detect": {
+        "name": "IsAfterSell_Mask_Bunny"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from the game files (IsAfterSell_Mask_Bunny = after the Bunny Hood was sold). 2026-11-23 saves: true together with Bunny StockNum 0, Mask of Truth held and Step_SubEvent_MaskSalesman == Complete; the sale moment was not in a diff at hand."
+    },
+    "masks.mask_of_truth": {
+      "label": "Mask of Truth",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Truth"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Armor_Child_Mask_Truth"
+    },
+    "bottles.potion_shop_bottle": {
+      "label": "Potion Shop bottle",
+      "detect": {
+        "name": "Market_Item_Bottle_TutorialEvent_Cleared"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: the Market bottle \"tutorial\" event (catch the escaped bug) cleared"
+    },
+    "bottles.cucco_lady_bottle": {
+      "label": "Cucco Lady bottle",
+      "detect": {
+        "name": "MiniGame_CatchCucco_IsCompleted"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: MiniGame_CatchCucco_IsCompleted (the Kakariko Cucco-pen game; MiniGame_CatchCucco_PutsInFence tracks the 7 Cuccos). Fixed 2026-11-11: this row used IsClear_Minigame_FindOutCucco, which is Talon's game at Lon Lon Ranch."
+    },
+    "bottles.seven_cuccos_returned": {
+      "label": "Seven Cuccos returned",
+      "detect": {
+        "any": [
+          {
+            "name": "MiniGame_CatchCucco_IsCompleted"
+          },
+          {
+            "count": [
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 0
+              },
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 1
+              },
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 2
+              },
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 3
+              },
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 4
+              },
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 5
+              },
+              {
+                "name": "MiniGame_CatchCucco_PutsInFence",
+                "index": 6
+              }
+            ],
+            "gte": 7
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "MiniGame_CatchCucco_PutsInFence is the 7-element Cucco fence array (names from the game files): all 7 set while the Cuccos are in the pen. The array resets after the bottle is granted (2026-11-23 saves: IsCompleted true, array all false), so the row also accepts the persistent MiniGame_CatchCucco_IsCompleted flag, which the game sets when all seven are back."
+    },
+    "bottles.lon_lon_milk_bottle_talon": {
+      "label": "Lon Lon Milk bottle (Talon)",
+      "detect": {
+        "name": "IsClear_Minigame_FindOutCucco"
+      },
+      "confidence": "confirmed",
+      "evidence": "Confirmed in play 2026-11-11: became true when the Lon Lon bottle was won from Talon (its dialogue flags are Minigame_FindOutCucco_Ready_Npc_Hylia_Talon_*). Replaces IsGet.Item_Bottle_Milk, which a cow could also set."
+    },
+    "bottles.rutos_letter_bottle": {
+      "label": "Ruto's Letter bottle",
+      "detect": {
+        "name": "IsGet.Item_Bottle_Letter"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Bottle_Letter. Slot_05 has it and one bottle slot in use"
+    },
+    "bottles.rutos_letter_shown": {
+      "label": "Ruto's Letter shown",
+      "detect": {
+        "any": [
+          {
+            "name": "Get_StoneOfWater_TalkedZoraAboutRutoLetter"
+          },
+          {
+            "name": "HavePlayedEvent.Get_StoneOfWater_JabuJabuEat"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from the game files (talked to the Zora about the Ruto letter). 2026-11-23 saves: the letter already picked up (Get_StoneOfWater_GetRutoLetter true) while this flag was still false, so it was not yet watched flipping. 2026-11-26 review: the talk flag reads false on the real Rekarina saves although Jabu-Jabu is done (all six slots: HavePlayedEvent.Get_StoneOfWater_JabuJabuEat true while Get_StoneOfWater_TalkedZoraAboutRutoLetter, Get_StoneOfWater_ReadRutoLetter and Get_StoneOfWater_TalkedKingZora are all false), so the row also accepts the Jabu-Jabu completion flag."
+    },
+    "bottles.poe_collector_bottle": {
+      "label": "Poe Collector bottle",
+      "detect": {
+        "name": "Step_SubEvent_GhostShop",
+        "eq": "Complete"
+      },
+      "confidence": "confirmed",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot): the Poe Collector's bottle is tied to quest SubEvent_GhostShop; its saved step is Step_SubEvent_GhostShop. 2026-11-20 in-game diff: Step_SubEvent_GhostShop stayed \"Playing\" while Poes were sold and flipped to \"Complete\" in the snapshot after the 10th sale; the bottle was already held before the first snapshot, so the sale count that grants it was not separately observed."
+    },
+    "bottles.five_poes_sold": {
+      "label": "Five Poes sold",
+      "detect": {
+        "name": "GhostShop_CouponNum",
+        "gte": 500
+      },
+      "confidence": "likely",
+      "evidence": "GhostShop_CouponNum is the Poe Collector's sale-points counter: 1000 in the 2026-11-23 saves with all 10 Poes sold (100 per Poe, the per-Poe sold flags confirmed one by one in the 2026-11-20 diff session); 500 = the five Poes the bottle row's quest needs (route sheet)."
+    },
+    "great_fairies.death_mountain_summit_magic_meter_dins_fire": {
+      "label": "Death Mountain summit: Magic Meter + Din's Fire",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Din"
+          },
+          {
+            "name": "IsGet.Item_DinFire"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "HavePlayedEvent.Dm_FairyFountain_Din or Din's Fire owned. Slot_05: the only fountain event played is Din's, and it has Din's Fire + a magic meter (MPMax 240), matching the checklist"
+    },
+    "great_fairies.hyrule_castle_grounds_child_enhanced_charged_spin_attack": {
+      "label": "Hyrule Castle grounds (child): Enhanced (charged) Spin Attack",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Power"
+          },
+          {
+            "name": "IsGet.Item_FairyBless_MP"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) plans/03-game-data.md: the Hyrule Castle fountain runs Dm_FairyFountain_Power and gives Item_FairyBless_MP (the stronger spin attack)."
+    },
+    "great_fairies.zoras_fountain_farores_wind": {
+      "label": "Zora's Fountain: Farore's Wind",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Frore"
+          },
+          {
+            "name": "IsGet.Item_FaroreWind"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Fountain event Dm_FairyFountain_Frore (Farore) or Farore's Wind owned"
+    },
+    "great_fairies.death_mountain_crater_double_magic": {
+      "label": "Death Mountain Crater: Double Magic",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Wisdom"
+          },
+          {
+            "name": "IsGet.Item_FairyBless_MPDouble"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) plans/03-game-data.md: the Death Mountain Crater fountain runs Dm_FairyFountain_Wisdom and gives Item_FairyBless_MPDouble (double magic)."
+    },
+    "great_fairies.desert_colossus_nayrus_love": {
+      "label": "Desert Colossus: Nayru's Love",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Nayru"
+          },
+          {
+            "name": "IsGet.Item_NayruLove"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Fountain event Dm_FairyFountain_Nayru or Nayru's Love owned"
+    },
+    "great_fairies.outside_ganons_castle_adult_double_defense_halved_damage": {
+      "label": "Outside Ganon's Castle (adult): Double Defense (halved damage)",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Courage"
+          },
+          {
+            "name": "IsGet.Item_FairyBless_DefenseDouble"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) plans/03-game-data.md: the Ganon's Castle fountain runs Dm_FairyFountain_Courage and gives Item_FairyBless_DefenseDouble (damage halved)."
+    },
+    "capacity.kokiri_wallet": {
+      "label": "Kokiri Wallet",
+      "detect": {
+        "always": true
+      },
+      "confidence": "likely",
+      "evidence": "Starting wallet"
+    },
+    "capacity.adults_wallet": {
+      "label": "Adult's Wallet",
+      "detect": {
+        "name": "IsGet.Item_Wallet_Medium"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Wallet_Medium (detected by capacity level, as the checklist asks)"
+    },
+    "capacity.giants_wallet": {
+      "label": "Giant's Wallet",
+      "detect": {
+        "name": "IsGet.Item_Wallet_Large"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Wallet_Large (detected by capacity level, as the checklist asks)"
+    },
+    "capacity.bomb_bag": {
+      "label": "Bomb Bag",
+      "detect": {
+        "name": "IsGet.Item_BombBag_Small"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Dodongo's Cavern 2026-11-20 03:36)."
+    },
+    "capacity.bigger_bomb_bag": {
+      "label": "Bigger Bomb Bag",
+      "detect": {
+        "name": "IsGet.Item_BombBag_Medium"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Goron City 2026-11-20 04:12)."
+    },
+    "capacity.biggest_bomb_bag": {
+      "label": "Biggest Bomb Bag",
+      "detect": {
+        "name": "IsGet.Item_BombBag_Large"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Market (Bombchu Bowling) 2026-11-20 04:18)."
+    },
+    "capacity.bigger_deku_seed_bag": {
+      "label": "Bigger Deku Seed Bag",
+      "detect": {
+        "name": "IsGet.Item_BulletBag_Medium"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Lost Woods 2026-11-20 00:55)."
+    },
+    "capacity.biggest_deku_seed_bag": {
+      "label": "Biggest Deku Seed Bag",
+      "detect": {
+        "name": "IsGet.Item_BulletBag_Large"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Market shooting gallery 2026-11-20 01:06)."
+    },
+    "capacity.bigger_quiver": {
+      "label": "Bigger Quiver",
+      "detect": {
+        "name": "IsGet.Item_Quiver_Medium"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Kakariko shooting gallery 2026-11-21 00:24)."
+    },
+    "capacity.biggest_quiver": {
+      "label": "Biggest Quiver",
+      "detect": {
+        "name": "IsGet.Item_Quiver_Large"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Gerudo Fortress horseback archery 2026-11-21 01:29)."
+    },
+    "capacity.deku_stick_capacity_20": {
+      "label": "Deku Stick capacity 20",
+      "detect": {
+        "name": "IsGet.Item_StickBag_Medium"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Lost Woods scrub 2026-11-20 00:19)."
+    },
+    "capacity.deku_stick_capacity_30": {
+      "label": "Deku Stick capacity 30",
+      "detect": {
+        "name": "IsGet.Item_StickBag_Large"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Deku Theater 2026-11-20 02:33)."
+    },
+    "capacity.deku_nut_capacity_30": {
+      "label": "Deku Nut capacity 30",
+      "detect": {
+        "name": "IsGet.Item_NutBag_Medium"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Deku Theater 2026-11-20 19:27)."
+    },
+    "capacity.deku_nut_capacity_40": {
+      "label": "Deku Nut capacity 40",
+      "detect": {
+        "name": "IsGet.Item_NutBag_Large"
+      },
+      "confidence": "confirmed",
+      "evidence": "Seen flipping at the pickup in the Rekarina change log (Lost Woods 2026-11-21 01:02)."
+    },
+    "stones_medallions.kokiris_emerald": {
+      "label": "Kokiri's Emerald",
+      "detect": {
+        "name": "IsGet.Item_Stone_Forest"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Stone_Forest"
+    },
+    "stones_medallions.gorons_ruby": {
+      "label": "Goron's Ruby",
+      "detect": {
+        "name": "IsGet.Item_Stone_Fire"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Stone_Fire"
+    },
+    "stones_medallions.zoras_sapphire": {
+      "label": "Zora's Sapphire",
+      "detect": {
+        "name": "IsGet.Item_Stone_Water"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Stone_Water"
+    },
+    "stones_medallions.light_medallion": {
+      "label": "Light Medallion",
+      "detect": {
+        "name": "IsGet.Item_Medal_Light"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Medal_Light"
+    },
+    "stones_medallions.forest_medallion": {
+      "label": "Forest Medallion",
+      "detect": {
+        "name": "IsGet.Item_Medal_Forest"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Medal_Forest"
+    },
+    "stones_medallions.fire_medallion": {
+      "label": "Fire Medallion",
+      "detect": {
+        "name": "IsGet.Item_Medal_Fire"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Medal_Fire"
+    },
+    "stones_medallions.water_medallion": {
+      "label": "Water Medallion",
+      "detect": {
+        "name": "IsGet.Item_Medal_Water"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Medal_Water"
+    },
+    "stones_medallions.shadow_medallion": {
+      "label": "Shadow Medallion",
+      "detect": {
+        "name": "IsGet.Item_Medal_Shadow"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Medal_Shadow"
+    },
+    "stones_medallions.spirit_medallion": {
+      "label": "Spirit Medallion",
+      "detect": {
+        "name": "IsGet.Item_Medal_Spirit"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Medal_Spirit"
+    },
+    "dungeons.great_deku_tree": {
+      "label": "Great Deku Tree",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_Deku_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.dodongos_cavern": {
+      "label": "Dodongo's Cavern",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_DodongoCave_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.lord_jabu_jabus_belly": {
+      "label": "Lord Jabu-Jabu's Belly",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_InsideJabu_Jabu_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.forest_temple": {
+      "label": "Forest Temple",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_ForestTemple_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.fire_temple": {
+      "label": "Fire Temple",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_FireTemple_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.ice_cavern": {
+      "label": "Ice Cavern",
+      "detect": {
+        "name": "IsGet.Armor_Adult_HeavyBoot"
+      },
+      "confidence": "likely",
+      "evidence": "No boss: done once you have its prize, the Iron Boots"
+    },
+    "dungeons.water_temple": {
+      "label": "Water Temple",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_WaterTemple_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.bottom_of_the_well": {
+      "label": "Bottom of the Well",
+      "detect": {
+        "name": "IsGet.Armor_GlassTruth"
+      },
+      "confidence": "likely",
+      "evidence": "No boss: done once you have its prize, the Lenses of Truth"
+    },
+    "dungeons.shadow_temple": {
+      "label": "Shadow Temple",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_ShadowTemple_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.spirit_temple": {
+      "label": "Spirit Temple",
+      "detect": {
+        "name": "HavePlayedEvent.Dm_SpiritTemple_BossOut"
+      },
+      "confidence": "likely",
+      "evidence": "Boss-exit cutscene flag. In slot_05 it is true exactly for the dungeons whose bosses the kill counters show beaten"
+    },
+    "dungeons.gerudo_training_ground": {
+      "label": "Gerudo Training Ground",
+      "detect": {
+        "name": "IsGet.Item_Arrow_Ice"
+      },
+      "confidence": "likely",
+      "evidence": "No boss: done once you have its prize, the Ice Arrows"
+    },
+    "dungeons.ganons_castle": {
+      "label": "Ganon's Castle",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Ganon",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Ganon beaten (kill counter). Dm_FinalBattle_BossOut probably means the same"
+    },
+    "bosses.gohma": {
+      "label": "Gohma",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Gohma",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Gohma ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.king_dodongo": {
+      "label": "King Dodongo",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Dodongo",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Dodongo ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.barinade": {
+      "label": "Barinade",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Barinade",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Barinade ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.phantom_ganon": {
+      "label": "Phantom Ganon",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_PhantomGanon",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_PhantomGanon ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.volvagia": {
+      "label": "Volvagia",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Volvagia",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Volvagia ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.morpha": {
+      "label": "Morpha",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Morpha",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Morpha ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.bongo": {
+      "label": "Bongo",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_BongoBongo",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_BongoBongo ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.twinrova": {
+      "label": "Twinrova",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Twinrova",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Twinrova ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.ganondorf": {
+      "label": "Ganondorf",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Ganondorf",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Ganondorf ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "bosses.ganon": {
+      "label": "Ganon",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Ganon",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter DefeatedEnemyNum.Enemy_DungeonBoss_Ganon ≥ 1 (the HaveDefeatedEnemy_* bools stay false after a kill)"
+    },
+    "mini_bosses.big_octo": {
+      "label": "Big Octo",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_BigOcto",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter"
+    },
+    "mini_bosses.great_moblin": {
+      "label": "Great Moblin",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Moblin_Club",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter for the club-wielding Moblin (the Sacred Forest Meadow giant)"
+    },
+    "mini_bosses.poe_sisters": {
+      "label": "Poe Sisters",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_Poe_Meg",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter for Meg, the last Poe Sister"
+    },
+    "mini_bosses.flare_dancer": {
+      "label": "Flare Dancer",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_FlareDancer",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter"
+    },
+    "mini_bosses.white_wolfos": {
+      "label": "White Wolfos",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Wolfos_White",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter (IceCavern_Room04_WhiteWolfos_Appear also exists)"
+    },
+    "mini_bosses.dark_link": {
+      "label": "Dark Link",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_DarkLink",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter"
+    },
+    "mini_bosses.dead_hand": {
+      "label": "Dead Hand",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DeadHand",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter"
+    },
+    "mini_bosses.gerudo_guards_carpenter_cells": {
+      "label": "Gerudo guards (carpenter cells)",
+      "detect": {
+        "any": [
+          {
+            "name": "DefeatedEnemyNum.Enemy_MiddleBoss_GerudoThief",
+            "gte": 4
+          },
+          {
+            "name": "GerudoFortress_Meet_FourCarpenter_NumOfCarpenterHelped",
+            "gte": 4
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "Rekarina save 2026-11-20 (all four guards beaten, Gerudo Membership Card received): DefeatedEnemyNum.Enemy_MiddleBoss_GerudoThief = 4 and GerudoFortress_Meet_FourCarpenter_NumOfCarpenterHelped = 4, while the per-cell counters _02/_03/_04 stay 0 (the game counts all four guards on the first counter). The old rule needed all four per-cell counters, so it never ticked."
+    },
+    "mini_bosses.iron_knuckle": {
+      "label": "Iron Knuckle",
+      "detect": {
+        "any": [
+          {
+            "name": "DefeatedEnemyNum.Enemy_IronKnuckle_Silver",
+            "gte": 1
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_IronKnuckle_Black",
+            "gte": 1
+          },
+          {
+            "name": "DefeatedEnemyNum.Enemy_IronKnuckle_White",
+            "gte": 1
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Any of the game's three plain Iron Knuckle kill counters (Silver, Black, White); Nabooru's has its own. Whichever colour the Spirit Temple's is, defeating one counts."
+    },
+    "mini_bosses.iron_knuckle_nabooru": {
+      "label": "Iron Knuckle (Nabooru)",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_IronKnuckle_Nabooru",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "Kill counter"
+    },
+    "side_quests.malons_friend": {
+      "label": "Malon's Friend",
+      "detect": {
+        "name": "Step_Get_Epona",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "Quest step enum Step_Get_Epona = Complete (the game's own Get_Epona_IsCompleted_Exp expression is exactly this test)"
+    },
+    "side_quests.happy_mask_shopkeeper": {
+      "label": "Happy Mask Shopkeeper",
+      "detect": {
+        "name": "Step_SubEvent_MaskSalesman",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "Quest step enum Step_SubEvent_MaskSalesman = Complete (the game's own SubEvent_MaskSalesman_IsCompleted_Exp expression is exactly this test)"
+    },
+    "side_quests.to_the_great_fairy": {
+      "label": "To the Great Fairy",
+      "detect": {
+        "any": [
+          {
+            "name": "HavePlayedEvent.Dm_FairyFountain_Din"
+          },
+          {
+            "name": "Step_Meet_GreatFairy",
+            "eq": "GoToHyruleCastle"
+          },
+          {
+            "name": "Step_Meet_GreatFairy",
+            "eq": "Complete"
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "Change log 2026-11-20 (Rekarina): at the Death Mountain summit fountain Step_Meet_GreatFairy went GoToTopOfMountain → GoToFountain → GetFairyBreath → GoToHyruleCastle together with HavePlayedEvent.Dm_FairyFountain_Din (magic + Din's Fire). It then stays GoToHyruleCastle: all six slots still read it after four fountains, so the old 'eq Complete' rule never ticked."
+    },
+    "side_quests.stir_the_scarecrows_soul": {
+      "label": "Stir the Scarecrow's Soul!",
+      "detect": {
+        "name": "Step_SubEvent_GetScarecrow",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "Quest step enum Step_SubEvent_GetScarecrow = Complete (the game's own SubEvent_GetScarecrow_IsCompleted_Exp expression is exactly this test)"
+    },
+    "side_quests.from_a_pocket_egg_comes": {
+      "label": "From a Pocket Egg Comes…",
+      "detect": {
+        "name": "Step_SubEvent_GetSwordBigGoron",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "Quest step enum Step_SubEvent_GetSwordBigGoron = Complete (the game's own SubEvent_GetSwordBigGoron_IsCompleted_Exp expression is exactly this test)"
+    },
+    "side_quests.broken_windmill_dry_well": {
+      "label": "Broken Windmill, Dry Well",
+      "detect": {
+        "name": "Step_SubEvent_GetStormSong",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "The quest step enum 0x7A5B9537 is Step_SubEvent_GetStormSong (name found by hashing; its first step is ReadyForGetStormSong). Quests end at Complete."
+    },
+    "skulltula_rewards.10_tokens_adults_wallet": {
+      "label": "10 tokens: Adult's Wallet",
+      "detect": {
+        "name": "KakarikoVillage_GatheringTokenGold_GetReward10"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: KakarikoVillage_GatheringTokenGold_GetReward10 (reward claimed)"
+    },
+    "skulltula_rewards.20_tokens_echo_gem": {
+      "label": "20 tokens: Echo Gem",
+      "detect": {
+        "name": "KakarikoVillage_GatheringTokenGold_GetReward20"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: KakarikoVillage_GatheringTokenGold_GetReward20 (reward claimed)"
+    },
+    "skulltula_rewards.30_tokens_giants_wallet": {
+      "label": "30 tokens: Giant's Wallet",
+      "detect": {
+        "name": "KakarikoVillage_GatheringTokenGold_GetReward30"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: KakarikoVillage_GatheringTokenGold_GetReward30 (reward claimed)"
+    },
+    "skulltula_rewards.40_tokens_bombchus_20": {
+      "label": "40 tokens: Bombchus (20)",
+      "detect": {
+        "name": "KakarikoVillage_GatheringTokenGold_GetReward40"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: KakarikoVillage_GatheringTokenGold_GetReward40 (reward claimed)"
+    },
+    "skulltula_rewards.50_tokens_piece_of_heart": {
+      "label": "50 tokens: Piece of Heart",
+      "detect": {
+        "name": "KakarikoVillage_GatheringTokenGold_GetReward50"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: KakarikoVillage_GatheringTokenGold_GetReward50 (reward claimed)"
+    },
+    "skulltula_rewards.100_tokens_gold_rupee_200_rupees_repeatable": {
+      "label": "100 tokens: Gold Rupee (200 Rupees, repeatable)",
+      "detect": {
+        "name": "Step_GatheringTokenGold",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "Quest step Step_GatheringTokenGold = Complete (steps: CollectToken → Finish → Complete); no separate 100-token flag in the save"
+    },
+    "child_trade.weird_egg": {
+      "label": "Weird Egg",
+      "detect": {
+        "name": "IsGet.Item_WeirdEgg"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_WeirdEgg (\"AlarmCucco\" = the Wake-up Cucco)"
+    },
+    "child_trade.weird_egg_hatched": {
+      "label": "Weird Egg hatched",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_WeirdEgg"
+          },
+          {
+            "name": "PouchData.Item_WeirdEgg.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-19 in-game diff (the maintainer's session): the egg's StockNum went 1->0 the moment it hatched into the Wake-up Cucco (01:09:44, Hyrule Castle, AlarmCucco StockNum 0->1 in the same step); 2026-11-23 saves keep IsGet true with StockNum 0."
+    },
+    "child_trade.wake_up_cucco": {
+      "label": "Wake-up Cucco",
+      "detect": {
+        "name": "IsGet.Item_AlarmCucco"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_AlarmCucco (\"AlarmCucco\" = the Wake-up Cucco)"
+    },
+    "child_trade.wake_up_cucco_turned_in": {
+      "label": "Wake-up Cucco turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_AlarmCucco"
+          },
+          {
+            "name": "PouchData.Item_AlarmCucco.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-19 in-game diff: StockNum went 1->0 at the moment the cucco woke Talon by the castle (01:11:23, Talon_AfterWakeUp set the same step)."
+    },
+    "child_trade.zeldas_letter": {
+      "label": "Zelda's Letter",
+      "detect": {
+        "name": "IsGet.Item_ZeldaLetter"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_ZeldaLetter (\"AlarmCucco\" = the Wake-up Cucco)"
+    },
+    "child_trade.zeldas_letter_turned_in": {
+      "label": "Zelda's Letter turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_ZeldaLetter"
+          },
+          {
+            "name": "PouchData.Item_ZeldaLetter.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-19 in-game diff: StockNum went 1->0 at the moment the letter was shown to the Kakariko gate guard (01:52:24, gate cutscene flag HavePlayedEvent.Dm_Kakariko_0010 set the same step; Npc_Hylia_Soldier_003_GateOpen true in the later saves)."
+    },
+    "adult_trade.pocket_egg": {
+      "label": "Pocket Egg",
+      "detect": {
+        "name": "IsGet.Item_PocketEgg"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_PocketEgg"
+    },
+    "adult_trade.pocket_egg_hatched": {
+      "label": "Pocket Egg hatched",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_PocketEgg"
+          },
+          {
+            "name": "PouchData.Item_PocketEgg.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_PocketEgg from the game files; hatches overnight into the Pocket Cucco, the same owned-and-gone pattern the Weird Egg was confirmed with on 2026-11-19. Hand-in not yet watched in a diff."
+    },
+    "adult_trade.pocket_cucco": {
+      "label": "Pocket Cucco",
+      "detect": {
+        "name": "IsGet.Item_PocketCucco"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_PocketCucco"
+    },
+    "adult_trade.pocket_cucco_turned_in": {
+      "label": "Pocket Cucco turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_PocketCucco"
+          },
+          {
+            "name": "PouchData.Item_PocketCucco.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_PocketCucco from the game files; returned to the Cucco Lady. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.cojiro": {
+      "label": "Cojiro",
+      "detect": {
+        "name": "IsGet.Item_CojiroCucco"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_CojiroCucco"
+    },
+    "adult_trade.cojiro_turned_in": {
+      "label": "Cojiro turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_CojiroCucco"
+          },
+          {
+            "name": "PouchData.Item_CojiroCucco.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_CojiroCucco from the game files; given to the man in the Lost Woods. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.odd_mushroom": {
+      "label": "Odd Mushroom",
+      "detect": {
+        "name": "IsGet.Item_OddMushroom"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_OddMushroom"
+    },
+    "adult_trade.odd_mushroom_turned_in": {
+      "label": "Odd Mushroom turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_OddMushroom"
+          },
+          {
+            "name": "PouchData.Item_OddMushroom.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_OddMushroom from the game files; given to the old woman at the Kakariko Potion Shop. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.odd_potion": {
+      "label": "Odd Potion",
+      "detect": {
+        "name": "IsGet.Item_OddPowder"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_OddPowder"
+    },
+    "adult_trade.odd_potion_turned_in": {
+      "label": "Odd Potion turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_OddPowder"
+          },
+          {
+            "name": "PouchData.Item_OddPowder.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_OddPowder from the game files (the Odd Potion); given to the girl in the Lost Woods. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.poachers_saw": {
+      "label": "Poacher's Saw",
+      "detect": {
+        "name": "IsGet.Item_PoacherSaw"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_PoacherSaw"
+    },
+    "adult_trade.poachers_saw_turned_in": {
+      "label": "Poacher's Saw turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_PoacherSaw"
+          },
+          {
+            "name": "PouchData.Item_PoacherSaw.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_PoacherSaw from the game files; given to the head carpenter in Gerudo Valley. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.broken_gorons_sword": {
+      "label": "Broken Goron's Sword",
+      "detect": {
+        "name": "IsGet.Item_BrokenSword"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_BrokenSword"
+    },
+    "adult_trade.broken_gorons_sword_turned_in": {
+      "label": "Broken Goron's Sword turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_BrokenSword"
+          },
+          {
+            "name": "PouchData.Item_BrokenSword.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_BrokenSword from the game files; given to Biggoron. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.prescription": {
+      "label": "Prescription",
+      "detect": {
+        "name": "IsGet.Item_Prescription"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_Prescription"
+    },
+    "adult_trade.prescription_turned_in": {
+      "label": "Prescription turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_Prescription"
+          },
+          {
+            "name": "PouchData.Item_Prescription.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_Prescription from the game files; given to King Zora. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.eyeball_frog": {
+      "label": "Eyeball Frog",
+      "detect": {
+        "name": "IsGet.Item_EyeballFrog"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_EyeballFrog"
+    },
+    "adult_trade.eyeball_frog_turned_in": {
+      "label": "Eyeball Frog turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_EyeballFrog"
+          },
+          {
+            "name": "PouchData.Item_EyeballFrog.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_EyeballFrog from the game files; given to the scientist at the Lakeside Laboratory. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.worlds_finest_eye_drops": {
+      "label": "World's Finest Eye Drops",
+      "detect": {
+        "name": "IsGet.Item_EyeDrop"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_EyeDrop"
+    },
+    "adult_trade.worlds_finest_eye_drops_turned_in": {
+      "label": "World's Finest Eye Drops turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_EyeDrop"
+          },
+          {
+            "name": "PouchData.Item_EyeDrop.StockNum",
+            "eq": 0
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Actor Item_EyeDrop from the game files (the Eye Drops); brought to Biggoron. Owned-and-gone pattern as in the confirmed child trade (2026-11-19). Hand-in not yet watched in a diff."
+    },
+    "adult_trade.claim_check": {
+      "label": "Claim Check",
+      "detect": {
+        "name": "IsGet.Item_ClaimCheck"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: IsGet.Item_ClaimCheck"
+    },
+    "adult_trade.claim_check_turned_in": {
+      "label": "Claim Check turned in",
+      "detect": {
+        "all": [
+          {
+            "name": "IsGet.Item_ClaimCheck"
+          },
+          {
+            "name": "IsGet.Weapon_Sword_Biggoron"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "Read as \"the sword arrived\": IsGet.Weapon_Sword_Biggoron (the Biggoron's Sword row, likely). The claim check is consumed in the same hand-off at Biggoron's; not yet watched in a diff."
+    },
+    "dungeon_items.great_deku_tree_map": {
+      "label": "Great Deku Tree Map",
+      "detect": {
+        "name": "DungeonInfo.InsideTheDekuTree.IsGetMap"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-Deku-Tree-Dungeon-map\" snapshot and nowhere else. Flag name from game files: DungeonInfo.InsideTheDekuTree.IsGetMap"
+    },
+    "dungeon_items.great_deku_tree_compass": {
+      "label": "Great Deku Tree Compass",
+      "detect": {
+        "name": "DungeonInfo.InsideTheDekuTree.IsGetCompass"
+      },
+      "confidence": "confirmed",
+      "evidence": "Snapshots 2026-11-10 (fresh save): became true in the \"After-Deku-Tree-Compass\" snapshot and nowhere else. Flag name from game files: DungeonInfo.InsideTheDekuTree.IsGetCompass"
+    },
+    "dungeon_items.dodongos_cavern_map": {
+      "label": "Dodongo's Cavern Map",
+      "detect": {
+        "name": "DungeonInfo.DodongoCavern.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.DodongoCavern.IsGetMap"
+    },
+    "dungeon_items.dodongos_cavern_compass": {
+      "label": "Dodongo's Cavern Compass",
+      "detect": {
+        "name": "DungeonInfo.DodongoCavern.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.DodongoCavern.IsGetCompass"
+    },
+    "dungeon_items.lord_jabu_jabus_belly_map": {
+      "label": "Lord Jabu-Jabu's Belly Map",
+      "detect": {
+        "name": "DungeonInfo.InsideJabuJabuBelly.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.InsideJabuJabuBelly.IsGetMap"
+    },
+    "dungeon_items.lord_jabu_jabus_belly_compass": {
+      "label": "Lord Jabu-Jabu's Belly Compass",
+      "detect": {
+        "name": "DungeonInfo.InsideJabuJabuBelly.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.InsideJabuJabuBelly.IsGetCompass"
+    },
+    "dungeon_items.forest_temple_map": {
+      "label": "Forest Temple Map",
+      "detect": {
+        "name": "DungeonInfo.ForestTemple.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.ForestTemple.IsGetMap"
+    },
+    "dungeon_items.forest_temple_compass": {
+      "label": "Forest Temple Compass",
+      "detect": {
+        "name": "DungeonInfo.ForestTemple.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.ForestTemple.IsGetCompass"
+    },
+    "dungeon_items.fire_temple_map": {
+      "label": "Fire Temple Map",
+      "detect": {
+        "name": "DungeonInfo.FireTemple.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.FireTemple.IsGetMap"
+    },
+    "dungeon_items.fire_temple_compass": {
+      "label": "Fire Temple Compass",
+      "detect": {
+        "name": "DungeonInfo.FireTemple.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.FireTemple.IsGetCompass"
+    },
+    "dungeon_items.water_temple_map": {
+      "label": "Water Temple Map",
+      "detect": {
+        "name": "DungeonInfo.WaterTemple.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.WaterTemple.IsGetMap"
+    },
+    "dungeon_items.water_temple_compass": {
+      "label": "Water Temple Compass",
+      "detect": {
+        "name": "DungeonInfo.WaterTemple.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.WaterTemple.IsGetCompass"
+    },
+    "dungeon_items.shadow_temple_map": {
+      "label": "Shadow Temple Map",
+      "detect": {
+        "name": "DungeonInfo.ShadowTemple.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.ShadowTemple.IsGetMap"
+    },
+    "dungeon_items.shadow_temple_compass": {
+      "label": "Shadow Temple Compass",
+      "detect": {
+        "name": "DungeonInfo.ShadowTemple.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.ShadowTemple.IsGetCompass"
+    },
+    "dungeon_items.spirit_temple_map": {
+      "label": "Spirit Temple Map",
+      "detect": {
+        "name": "DungeonInfo.SpiritTemple.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.SpiritTemple.IsGetMap"
+    },
+    "dungeon_items.spirit_temple_compass": {
+      "label": "Spirit Temple Compass",
+      "detect": {
+        "name": "DungeonInfo.SpiritTemple.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.SpiritTemple.IsGetCompass"
+    },
+    "dungeon_items.ice_cavern_map": {
+      "label": "Ice Cavern Map",
+      "detect": {
+        "name": "DungeonInfo.IceCavern.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.IceCavern.IsGetMap"
+    },
+    "dungeon_items.ice_cavern_compass": {
+      "label": "Ice Cavern Compass",
+      "detect": {
+        "name": "DungeonInfo.IceCavern.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.IceCavern.IsGetCompass"
+    },
+    "dungeon_items.bottom_of_the_well_map": {
+      "label": "Bottom of the Well Map",
+      "detect": {
+        "name": "DungeonInfo.BottomOfTheWell.IsGetMap"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.BottomOfTheWell.IsGetMap"
+    },
+    "dungeon_items.bottom_of_the_well_compass": {
+      "label": "Bottom of the Well Compass",
+      "detect": {
+        "name": "DungeonInfo.BottomOfTheWell.IsGetCompass"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.BottomOfTheWell.IsGetCompass"
+    },
+    "dungeon_items.forest_temple_boss_key": {
+      "label": "Forest Temple Boss Key",
+      "detect": {
+        "name": "DungeonInfo.ForestTemple.IsGetBossKey"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.ForestTemple.IsGetBossKey"
+    },
+    "dungeon_items.fire_temple_boss_key": {
+      "label": "Fire Temple Boss Key",
+      "detect": {
+        "name": "DungeonInfo.FireTemple.IsGetBossKey"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.FireTemple.IsGetBossKey"
+    },
+    "dungeon_items.water_temple_boss_key": {
+      "label": "Water Temple Boss Key",
+      "detect": {
+        "name": "DungeonInfo.WaterTemple.IsGetBossKey"
+      },
+      "confidence": "guess",
+      "evidence": "Flag name from game files: DungeonInfo.WaterTemple.IsGetBossKey. 2026-11-18: name is ABSENT from the remake live key catalog (6688 keys) - 12 of 16 dungeons have IsGetBossKey, WaterTemple has only BossRetryNum/IsGetCompass/IsGetMap. Two live hypotheses: the key was removed, OR the GameData key table materializes flags lazily (the 12 present IsGetBossKey flags track visited dungeons, so a not-yet-visited Water Temple simply has none yet). In-game diff is decisive (t12-diff-checklist #5)."
+    },
+    "dungeon_items.shadow_temple_boss_key": {
+      "label": "Shadow Temple Boss Key",
+      "detect": {
+        "name": "DungeonInfo.ShadowTemple.IsGetBossKey"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.ShadowTemple.IsGetBossKey"
+    },
+    "dungeon_items.spirit_temple_boss_key": {
+      "label": "Spirit Temple Boss Key",
+      "detect": {
+        "name": "DungeonInfo.SpiritTemple.IsGetBossKey"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.SpiritTemple.IsGetBossKey"
+    },
+    "dungeon_items.ganons_castle_boss_key": {
+      "label": "Ganon's Castle Boss Key",
+      "detect": {
+        "name": "DungeonInfo.InsideGanonCastle.IsGetBossKey"
+      },
+      "confidence": "likely",
+      "evidence": "Flag name from game files: DungeonInfo.InsideGanonCastle.IsGetBossKey"
+    },
+    "masks.fairy_kid_mask": {
+      "label": "Fairy-Kid Mask (Young Link amiibo)",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Amiibo0"
+      },
+      "confidence": "likely",
+      "evidence": "In-game (grant session on Hookshot, 2026-11-18, user-verified): granting IsGet.Armor_Child_Mask_Amiibo0 puts the Fairy Kid Mask in the inventory - the mask the Young Link amiibo grants; flag written and read back in the same session. Set at likely, not confirmed: the grant wrote several keys at once, so this flag is not yet isolated as the one the game reads for detection; the flag is hash-pinned (0x06F13BB2, murmur3) against the oot-switch2-reference key table. A dedicated grant diff is the path to confirmed"
+    },
+    "masks.princess_mask": {
+      "label": "Princess Mask (Young Zelda amiibo)",
+      "detect": {
+        "name": "IsGet.Armor_Child_Mask_Amiibo1"
+      },
+      "confidence": "likely",
+      "evidence": "In-game (grant session on Hookshot, 2026-11-18, user-verified): granting IsGet.Armor_Child_Mask_Amiibo1 puts the Young Zelda Mask in the inventory (mask identity from online sources, confirmed in-game; the Young Zelda amiibo's mask); flag written and read back in the same session. Set at likely, not confirmed: the grant wrote several keys at once, so this flag is not yet isolated as the one the game reads for detection; the flag is hash-pinned (0x09DF9D25, murmur3) against the oot-switch2-reference key table. A dedicated grant diff is the path to confirmed"
+    },
+    "masks.zora_mask": {
+      "label": "Zora Mask",
+      "detect": {
+        "any": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Truth"
+          },
+          {
+            "name": "IsGet.Armor_Child_Mask_Zora"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "In the remake, free from the Happy Mask Shop once you have the Mask of Truth (end of main mask quest). Complete when the mask quest is done OR the mask itself was ever taken."
+    },
+    "masks.gerudo_mask": {
+      "label": "Gerudo Mask",
+      "detect": {
+        "any": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Truth"
+          },
+          {
+            "name": "IsGet.Armor_Child_Mask_Gerudo"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "In the remake, free from the Happy Mask Shop once you have the Mask of Truth (end of main mask quest). Complete when the mask quest is done OR the mask itself was ever taken."
+    },
+    "gold_skulltulas.001": {
+      "label": "Great Deku Tree",
+      "detect": {
+        "b64": "0xBCE05898CE61F1C0"
+      },
+      "confidence": "confirmed",
+      "evidence": "Diff on 2026-11-10: collecting it set 64-bit flag 0xBCE05898CE61F1C0 (its placement id in InsideTheDekuTree)"
+    },
+    "gold_skulltulas.002": {
+      "label": "Great Deku Tree",
+      "detect": {
+        "b64": "0xDF73F3739CEF466B"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live, Great Deku Tree): collecting it set 64-bit flag 0xDF73F3739CEF466B"
+    },
+    "gold_skulltulas.003": {
+      "label": "Great Deku Tree",
+      "detect": {
+        "b64": "0xFAD8931A0011E1D4"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live, Great Deku Tree): collecting it set 64-bit flag 0xFAD8931A0011E1D4"
+    },
+    "gold_skulltulas.004": {
+      "label": "Great Deku Tree",
+      "detect": {
+        "b64": "0xF2E27D6A27026ACF"
+      },
+      "confidence": "confirmed",
+      "evidence": "Last of the three Great Deku Tree spots after #2 and #3 were identified; collecting it on 2026-11-12 (live) set 64-bit flag 0xF2E27D6A27026ACF"
+    },
+    "gold_skulltulas.005": {
+      "label": "Hyrule Castle Town",
+      "detect": {
+        "b64": "0x7C1A05315F83C34D"
+      },
+      "confidence": "likely",
+      "evidence": "The only Gold Skulltula left in Hyrule Castle Town after the matches above (placement 0x7C1A05315F83C34D)"
+    },
+    "gold_skulltulas.006": {
+      "label": "Hyrule Castle",
+      "detect": {
+        "b64": "0x22C0F7DFF5EBB86D"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0x22C0F7DFF5EBB86D"
+    },
+    "gold_skulltulas.075": {
+      "label": "Hyrule Castle",
+      "detect": {
+        "b64": "0x7F28485FA5D3688F"
+      },
+      "confidence": "confirmed",
+      "evidence": "The last spot of its group after the others were identified in the tracker: 64-bit flag 0x7F28485FA5D3688F"
+    },
+    "gold_skulltulas.043": {
+      "label": "Hyrule Castle (outside Ganon's Castle)",
+      "detect": {
+        "b64": "0x4E13CC311CD04DF4"
+      },
+      "confidence": "likely",
+      "evidence": "The only Gold Skulltula left in Hyrule Castle (outside Ganon's Castle) after the matches above (placement 0x4E13CC311CD04DF4)"
+    },
+    "gold_skulltulas.007": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0xC3C68D0AC4B85831"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0xC3C68D0AC4B85831"
+    },
+    "gold_skulltulas.008": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0xD4883A16973B1D06"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0xD4883A16973B1D06"
+    },
+    "gold_skulltulas.009": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0x6A8D9B2373D08FCB"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0x6A8D9B2373D08FCB"
+    },
+    "gold_skulltulas.010": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0xD1CEF51CF294FB86"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0xD1CEF51CF294FB86"
+    },
+    "gold_skulltulas.012": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0xA1632E322C612B97"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Kak GS Near Gate Guard\" (object id 11629189455828560791), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.096": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0x2DF265292516BDF0"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Kak GS Above Impas House\" (object id 3310819903461047792), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.011": {
+      "label": "Graveyard",
+      "detect": {
+        "b64": "0xE91F6BE796358FFC"
+      },
+      "confidence": "likely",
+      "evidence": "Soft-soil Skulltula (placement has IsMagicBeanSoil): the only one in Graveyard (placement 0xE91F6BE796358FFC)"
+    },
+    "gold_skulltulas.041": {
+      "label": "Graveyard",
+      "detect": {
+        "b64": "0x032F42F523BE6425"
+      },
+      "confidence": "likely",
+      "evidence": "The only Gold Skulltula left in Graveyard after the matches above (placement 0x032F42F523BE6425)"
+    },
+    "gold_skulltulas.014": {
+      "label": "Lake Hylia",
+      "detect": {
+        "b64": "0x61576BEFD16C499A"
+      },
+      "confidence": "likely",
+      "evidence": "Soft-soil Skulltula (placement has IsMagicBeanSoil): the only one in Hyrule Field / Hyrule Field (near Gerudo Valley) / Lon Lon Ranch / Lake Hylia / Lake Hylia (Lakeside Laboratory) (placement 0x61576BEFD16C499A)"
+    },
+    "gold_skulltulas.013": {
+      "label": "Lon Lon Ranch",
+      "detect": {
+        "b64": "0x04BE4A8FF29F2099"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0x04BE4A8FF29F2099"
+    },
+    "gold_skulltulas.036": {
+      "label": "Lake Hylia",
+      "detect": {
+        "b64": "0xC1858A4FCD84A28E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LH GS Lab Wall\" (object id 13944703896577680014), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.037": {
+      "label": "Lon Lon Ranch",
+      "detect": {
+        "b64": "0xDC8113831C56B194"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LLR GS House Window\" (object id 15889002414176907668), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.038": {
+      "label": "Lon Lon Ranch",
+      "detect": {
+        "b64": "0x25E6072D4DF023B3"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LLR GS Tower\" (object id 2730878115209290675), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.039": {
+      "label": "Hyrule Field",
+      "detect": {
+        "b64": "0xA6A4E87DA18FA678"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"HF GS Near Kak Grotto\" (object id 12007978132755687032), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.042": {
+      "label": "Hyrule Field",
+      "detect": {
+        "b64": "0x1E38E8D23596EECF"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"HF GS Lone Tree\" (object id 2177746409373494991), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.068": {
+      "label": "Lake Hylia (Lakeside Laboratory)",
+      "detect": {
+        "b64": "0x6689BDEBC95368EB"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LH GS Lab Crate\" (object id 7388645484070660331), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.074": {
+      "label": "Lake Hylia",
+      "detect": {
+        "b64": "0x0AF4D6F063D3AE9F"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LH GS Tree\" (object id 789492162651991711), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.098": {
+      "label": "Lake Hylia",
+      "detect": {
+        "b64": "0x781E0DE8EED42373"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LH GS Small Island\" (object id 8655370827943125875), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.099": {
+      "label": "Hyrule Field",
+      "detect": {
+        "b64": "0x7D8EC14BDD1F6341"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"HF GS Wetland Grotto Crate\" (object id 9047381233010434881), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.015": {
+      "label": "Gerudo Valley",
+      "detect": {
+        "b64": "0x738F5746CC517702"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GV GS Bean Patch\" (object id 8326970197618554626), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.040": {
+      "label": "Gerudo Valley",
+      "detect": {
+        "b64": "0xD3D86D3D6988ED8C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GV GS Small Bridge\" (object id 15265071047503310220), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.067": {
+      "label": "Gerudo Valley",
+      "detect": {
+        "b64": "0xA017CE09904C2DCE"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GV GS Pillar\" (object id 11535915511003753934), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.084": {
+      "label": "Gerudo Valley",
+      "detect": {
+        "b64": "0xBC85EFCA2B222CD9"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GV GS Behind Tent\" (object id 13584527502619061465), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.019": {
+      "label": "Kokiri Forest",
+      "detect": {
+        "b64": "0x858F5000AD57B2CC"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"KF GS Bean Patch\" (object id 9623998892552467148), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.016": {
+      "label": "Kokiri Forest",
+      "detect": {
+        "b64": "0xECDC46B409ED7D38"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in game on 2026-11-12 (live, Kokiri Forest at night): collecting it set 64-bit flag 0xECDC46B409ED7D38"
+    },
+    "gold_skulltulas.044": {
+      "label": "Kokiri Forest",
+      "detect": {
+        "b64": "0x62C340F0B876C195"
+      },
+      "confidence": "confirmed",
+      "evidence": "The other Kokiri Forest spot once #16 was identified: 64-bit flag 0x62C340F0B876C195"
+    },
+    "gold_skulltulas.017": {
+      "label": "Lost Woods",
+      "detect": {
+        "b64": "0x8186BCB07D6C2CF9"
+      },
+      "confidence": "confirmed",
+      "evidence": "Identified in the tracker on 2026-11-12 (live): collecting it set 64-bit flag 0x8186BCB07D6C2CF9"
+    },
+    "gold_skulltulas.018": {
+      "label": "Lost Woods",
+      "detect": {
+        "b64": "0xF6FA6EF0CA152948"
+      },
+      "confidence": "confirmed",
+      "evidence": "The last spot of its group after the others were identified in the tracker: 64-bit flag 0xF6FA6EF0CA152948"
+    },
+    "gold_skulltulas.045": {
+      "label": "Lost Woods",
+      "detect": {
+        "b64": "0x3C2B585AC5C0443E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"LW GS Above Theater\" (object id 4335656213162247230), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.020": {
+      "label": "Death Mountain Trail",
+      "detect": {
+        "b64": "0xF1D32C06612DA232"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMT GS Bean Patch\" (object id 17425319789138387506), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.026": {
+      "label": "Death Mountain Trail",
+      "detect": {
+        "b64": "0x04E03AC27985E328"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMT GS Near Kak\" (object id 351345377871782696), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.060": {
+      "label": "Death Mountain Trail",
+      "detect": {
+        "b64": "0x0B8E43ABFA0B5F86"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMT GS Falling Rocks Path\" (object id 832677387023638406), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.061": {
+      "label": "Death Mountain Trail",
+      "detect": {
+        "b64": "0xF5359B24FC86AC22"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMT GS Above Dodongos Cavern\" (object id 17669199296215821346), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.021": {
+      "label": "Dodongo's Cavern",
+      "detect": {
+        "b64": "0x758CE7B4868447FB"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Dodongos Cavern GS Vines Above Stairs\" (object id 8470399761714006011), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.022": {
+      "label": "Dodongo's Cavern",
+      "detect": {
+        "b64": "0x10434342A3917EBD"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Dodongos Cavern GS Side Room Near Lower Lizalfos\" (object id 1171854281537584829), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.023": {
+      "label": "Dodongo's Cavern",
+      "detect": {
+        "b64": "0x3F5B150F16D84603"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Dodongos Cavern GS Alcove Above Stairs\" (object id 4565265801822094851), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.024": {
+      "label": "Dodongo's Cavern",
+      "detect": {
+        "b64": "0xBDFE13C37F356829"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Dodongos Cavern GS Back Room\" (object id 13690401647626643497), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.052": {
+      "label": "Dodongo's Cavern",
+      "detect": {
+        "b64": "0x0D53E429A1EF383D"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Dodongos Cavern GS Scarecrow\" (object id 960362013021648957), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.054": {
+      "label": "Death Mountain Crater",
+      "detect": {
+        "b64": "0x58C75BADF059CA54"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMC GS Bean Patch\" (object id 6397182598322965076), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.025": {
+      "label": "Death Mountain Crater",
+      "detect": {
+        "b64": "0xFCD7F04DCF755E8E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMC GS Crate\" (object id 18219295034534354574), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.027": {
+      "label": "Goron City",
+      "detect": {
+        "b64": "0x07E6E21142CC54DB"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GC GS Boulder Maze\" (object id 569390966671955163), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.053": {
+      "label": "Goron City",
+      "detect": {
+        "b64": "0xFBBC2D490276C68E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GC GS Center Platform\" (object id 18139423190738716302), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.028": {
+      "label": "Zora's River",
+      "detect": {
+        "b64": "0xABAD0E9F0D471156"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZR GS Tree\" (object id 12370559827741970774), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.029": {
+      "label": "Zora's River",
+      "detect": {
+        "b64": "0x78AE4FD90B3CFAAA"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZR GS Ladder\" (object id 8695975724114049706), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.062": {
+      "label": "Zora's River",
+      "detect": {
+        "b64": "0x97824C2FFEAA877C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZR GS Near Raised Grottos\" (object id 10917372215719266172), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.097": {
+      "label": "Zora's River",
+      "detect": {
+        "b64": "0x8325FEA55EDFBE97"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZR GS Above Bridge\" (object id 9450239379321634455), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.030": {
+      "label": "Zora's Fountain",
+      "detect": {
+        "b64": "0xF0DAC245E2FC448E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZF GS Tree\" (object id 17355397719442343054), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.035": {
+      "label": "Zora's Fountain",
+      "detect": {
+        "b64": "0x63446D12663DAA83"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZF GS Above the Log\" (object id 7152962033963346563), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.100": {
+      "label": "Zora's Fountain",
+      "detect": {
+        "b64": "0x845BA51DC18C855E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZF GS Hidden Cave\" (object id 9537398183107003742), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.031": {
+      "label": "Lord Jabu-Jabu's Belly",
+      "detect": {
+        "b64": "0x9FC92497F014DBD5"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Jabu Jabus Belly GS Water Switch Room\" (object id 11513774157335944149). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (on the wall above the vines, by the room of pots); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.032": {
+      "label": "Lord Jabu-Jabu's Belly",
+      "detect": {
+        "b64": "0xC03F282FF60942B6"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Jabu Jabus Belly GS Lobby Basement Lower\" (object id 13852835165271311030). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the first of the two B1 ones, in the cavern); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.033": {
+      "label": "Lord Jabu-Jabu's Belly",
+      "detect": {
+        "b64": "0x9C95FD41B89C058A"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Jabu Jabus Belly GS Lobby Basement Upper\" (object id 11283202900158580106). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the second B1 one, in the passage towards Big Octo); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.034": {
+      "label": "Lord Jabu-Jabu's Belly",
+      "detect": {
+        "b64": "0xDDD260AFB6F2989A"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Jabu Jabus Belly GS Near Boss\" (object id 15983944335296207002). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the vine pillar on the way to the boss); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.046": {
+      "label": "Sacred Forest Meadow",
+      "detect": {
+        "b64": "0xC8DB3346F78EA31B"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"SFM GS\" (object id 14473218207379268379), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.047": {
+      "label": "Forest Temple",
+      "detect": {
+        "b64": "0x99CA89963485DF11"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Forest Temple GS First Room\" (object id 11081821111317815057), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.048": {
+      "label": "Forest Temple",
+      "detect": {
+        "b64": "0xF46B1710ED0620D1"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Forest Temple GS Lobby\" (object id 17612196129225973969), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.049": {
+      "label": "Forest Temple",
+      "detect": {
+        "b64": "0x984021BC20419EBE"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Forest Temple GS Level Island Courtyard\" (object id 10970805784153267902), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.050": {
+      "label": "Forest Temple",
+      "detect": {
+        "b64": "0x2AA39F00AAA2D331"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Forest Temple GS Basement\" (object id 3072474196008424241), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.051": {
+      "label": "Forest Temple",
+      "detect": {
+        "b64": "0x1BF5F0176EF03BDA"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Forest Temple GS Raised Island Courtyard\" (object id 2014780391754316762), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.055": {
+      "label": "Fire Temple",
+      "detect": {
+        "b64": "0x5E3AE6A7CF3AC292"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Fire Temple GS Song of Time Room\" (object id 6789992996625105554). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the tile room behind the Song of Time block); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.056": {
+      "label": "Fire Temple",
+      "detect": {
+        "b64": "0xB0F77B17CFB37458"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Fire Temple GS Boulder Maze\" (object id 12751796212121957464). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the bombable wall in the boulder maze); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.057": {
+      "label": "Fire Temple",
+      "detect": {
+        "b64": "0xCC175A90E0014905"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Fire Temple GS Boss Key Loop\" (object id 14706322686481615109). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the rocks the Megaton Hammer breaks); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.058": {
+      "label": "Fire Temple",
+      "detect": {
+        "b64": "0x4D1B7E35CA0C6484"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Fire Temple GS Scarecrow Climb\" (object id 5556173334779815044). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (top of the scarecrow climb, by the door); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.059": {
+      "label": "Fire Temple",
+      "detect": {
+        "b64": "0x7F498ADA1C2E9C7A"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Fire Temple GS Scarecrow Top\" (object id 9172014785497046138). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the room after the scarecrow climb); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.063": {
+      "label": "Zora's Domain",
+      "detect": {
+        "b64": "0x853B892663C0215D"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZD GS Frozen Waterfall\" (object id 9600417828645642589), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.064": {
+      "label": "Ice Cavern",
+      "detect": {
+        "b64": "0x63701A2CF70B201C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Ice Cavern GS Spinning Scythe Room\" (object id 7165255787572043804). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (high on the wall of the first, spinning-blade room); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.065": {
+      "label": "Ice Cavern",
+      "detect": {
+        "b64": "0xCDB49F5D0A67FCF6"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Ice Cavern GS Push Block Room\" (object id 14822647495538506998). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the ceiling of the sliding-block room); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.066": {
+      "label": "Ice Cavern",
+      "detect": {
+        "b64": "0x165FC0BC0ACA1F6C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Ice Cavern GS Heart Piece Room\" (object id 1612219105489330028), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.069": {
+      "label": "Water Temple",
+      "detect": {
+        "b64": "0xD731EA6A04D0FD01"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Water Temple GS River\" (object id 15506432733081566465). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the river after the Longshot chest); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.070": {
+      "label": "Water Temple",
+      "detect": {
+        "b64": "0xA0973706F6415ECD"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Water Temple GS Central Pillar\" (object id 11571778270592589517). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the top of the central pillar); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.071": {
+      "label": "Water Temple",
+      "detect": {
+        "b64": "0x02974596F92CF377"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Water Temple GS Near Boss Key Chest\" (object id 186694424287048567). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the boulder corridor by the Boss Key room); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.072": {
+      "label": "Water Temple",
+      "detect": {
+        "b64": "0xE03A2965DF9F7B30"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Water Temple GS Behind Gate\" (object id 16157272130665282352). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the basement under the central room, with the Iron Boots); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.073": {
+      "label": "Water Temple",
+      "detect": {
+        "b64": "0x3D0DE5ADAEB73CC9"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Water Temple GS Falling Platform Room\" (object id 4399424945134189769). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (behind the bombable wall, with the Shell Blades); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.076": {
+      "label": "Bottom of the Well",
+      "detect": {
+        "b64": "0x35FB354FAC262D36"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Bottom of the Well GS Like Like Cage\" (object id 3889761319471426870), matched to this checklist number by its description and Zelda Central's numbering cited there. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.077": {
+      "label": "Bottom of the Well",
+      "detect": {
+        "b64": "0xA8D6182A5C956E16"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Bottom of the Well GS East Inner Room\" (object id 12165938013608963606). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (behind the first locked door, with the Keese); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.078": {
+      "label": "Bottom of the Well",
+      "detect": {
+        "b64": "0x6789388E9FB9C92C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Bottom of the Well GS West Inner Room\" (object id 7460556442932201772). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (behind the second locked door); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.079": {
+      "label": "Shadow Temple",
+      "detect": {
+        "b64": "0xEAFE60E592E9A3FB"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Shadow Temple GS Invisible Blades Room\" (object id 16933078188088206331). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the first one, above a chest); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.080": {
+      "label": "Shadow Temple",
+      "detect": {
+        "b64": "0xD23A7A2C9ECED9CE"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Shadow Temple GS Falling Spikes Room\" (object id 15148554628675590606). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (beside the bars in the falling-spikes room); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.081": {
+      "label": "Shadow Temple",
+      "detect": {
+        "b64": "0xD7FFBE169189E50D"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Shadow Temple GS Single Giant Pot\" (object id 15564367841356014861). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the corridor with the fans); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.082": {
+      "label": "Shadow Temple",
+      "detect": {
+        "b64": "0x7A74BC651F9FE024"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Shadow Temple GS Near Ship\" (object id 8823884712433934372). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the scarecrow before the boat); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.083": {
+      "label": "Shadow Temple",
+      "detect": {
+        "b64": "0x8E87908CB035E950"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Shadow Temple GS Triple Giant Pot\" (object id 10270336409167849808). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the three skull pots after the boat); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.085": {
+      "label": "Gerudo Fortress",
+      "detect": {
+        "b64": "0x81ED4ED76699E3D8"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GF GS Top Floor\" (object id 9362225887419425752), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.089": {
+      "label": "Gerudo Fortress",
+      "detect": {
+        "b64": "0xB4ECE769E6F3A206"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GF GS Archery Range\" (object id 13037049463363052038), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.086": {
+      "label": "Haunted Wasteland (Mirage Desert)",
+      "detect": {
+        "b64": "0xCEED596F17934971"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Wasteland GS\" (object id 14910672274965350769), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.088": {
+      "label": "Desert Colossus",
+      "detect": {
+        "b64": "0x0341F2C03598C861"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Colossus GS Bean Patch\" (object id 234735562946824289), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.087": {
+      "label": "Desert Colossus",
+      "detect": {
+        "b64": "0xD0F7E5FFA76BA288"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Colossus GS Tree\" (object id 15057756765324812936), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.090": {
+      "label": "Desert Colossus",
+      "detect": {
+        "b64": "0x9AE3D0AC392E6CDA"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Colossus GS Hill\" (object id 11160993739666517210), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.091": {
+      "label": "Spirit Temple",
+      "detect": {
+        "b64": "0x9222E742B73D3D2C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Spirit Temple GS Metal Fence\" (object id 10530233152473742636), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.092": {
+      "label": "Spirit Temple",
+      "detect": {
+        "b64": "0x8C8BB95471D20D02"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Spirit Temple GS Hall After Sun Block Room\" (object id 10127391959410674946). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (above the stairs after the small-key chest, child side); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.093": {
+      "label": "Spirit Temple",
+      "detect": {
+        "b64": "0xB3D9F353599EEA53"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Spirit Temple GS Lobby\" (object id 12959656942046734931). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (in the statue room's corner, no item needed); VGC's dungeon list agrees."
+    },
+    "gold_skulltulas.094": {
+      "label": "Spirit Temple",
+      "detect": {
+        "b64": "0x70B0FCA66CA4808A"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Spirit Temple GS Boulder Room\" (object id 8120267919866495114), matched to this checklist number by its description. Skulltula tokens are saved under their object id."
+    },
+    "gold_skulltulas.095": {
+      "label": "Spirit Temple",
+      "detect": {
+        "b64": "0x4696B2730DE0516C"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Spirit Temple GS Sun on Floor Room\" (object id 5086449036385341804). Matched to this number from Zelda Central's numbered guide and Clawshot's room notes (the scarecrow by the statue's hand); VGC's dungeon list agrees."
+    },
+    "heart_pieces.022": {
+      "label": "Lake Hylia",
+      "detect": {
+        "name": "Npc_Hylia_045_HasDived"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in HyruleField) names this flag: Npc_Hylia_045_HasDived"
+    },
+    "heart_pieces.013": {
+      "label": "Hyrule Castle Town",
+      "detect": {
+        "name": "MiniGame_BombchuBowling_ClearThirdTime"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in Market) names this flag: MiniGame_BombchuBowling_ClearThirdTime"
+    },
+    "heart_pieces.027": {
+      "label": "Zora's River",
+      "detect": {
+        "name": "MiniGame_FrogTenors_StormSong"
+      },
+      "confidence": "likely",
+      "evidence": "The game's own heart-piece map marker (HeartPieceAnchor in ZoraRiver) names this flag: MiniGame_FrogTenors_StormSong"
+    },
+    "heart_pieces.011": {
+      "label": "Death Mountain Crater",
+      "detect": {
+        "b64": "0x8F5F3D3321AEB7CD"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMC Wall Freestanding PoH\" has object id 10331043360028932045; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.024": {
+      "label": "Death Mountain Crater",
+      "detect": {
+        "b64": "0x0A564328FAF93C71"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"DMC Volcano Freestanding PoH\" has object id 744856631664786545; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.023": {
+      "label": "Death Mountain Trail",
+      "detect": {
+        "b64": "0x09ECB6A0150FEE97"
+      },
+      "confidence": "likely",
+      "evidence": "The only world heart piece left in DeathMountainTrail after the matches above (placement 0x09ECB6A0150FEE97)"
+    },
+    "heart_pieces.032": {
+      "label": "Desert Colossus",
+      "detect": {
+        "b64": "0x92FEAB9A9810C619"
+      },
+      "confidence": "likely",
+      "evidence": "The only world heart piece left in DesertColossus after the matches above (placement 0x92FEAB9A9810C619)"
+    },
+    "heart_pieces.005": {
+      "label": "Gerudo Valley",
+      "detect": {
+        "b64": "0xDFD66C63357CDEA7"
+      },
+      "confidence": "likely",
+      "evidence": "The only world heart piece left in GerudoValley after the matches above (placement 0xDFD66C63357CDEA7)"
+    },
+    "heart_pieces.017": {
+      "label": "Graveyard",
+      "detect": {
+        "b64": "0x1DF0DBF50C1732B7"
+      },
+      "confidence": "likely",
+      "evidence": "The only world heart piece left in Graveyard after the matches above (placement 0x1DF0DBF50C1732B7)"
+    },
+    "heart_pieces.003": {
+      "label": "Lon Lon Ranch",
+      "detect": {
+        "b64": "0x88358AF5B5300AA9"
+      },
+      "confidence": "likely",
+      "evidence": "Recognised in the tracker from the area (Lon Lon Ranch) on 2026-11-12: collecting it set 64-bit flag 0x88358AF5B5300AA9"
+    },
+    "heart_pieces.021": {
+      "label": "Lake Hylia",
+      "detect": {
+        "b64": "0xBAEC91D6ED8DD96B"
+      },
+      "confidence": "likely",
+      "evidence": "The other heart piece of its group (Lon Lon Ranch storage room crates) was recognised from the area on 2026-11-12, which leaves this flag: 0xBAEC91D6ED8DD96B"
+    },
+    "heart_pieces.012": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0xF8C7601DA7DD887E"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Kak Impas House Freestanding PoH\" has object id 17926402522258180222; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.018": {
+      "label": "Kakariko Village",
+      "detect": {
+        "b64": "0xB9D0070B468F26D2"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Kak Windmill Freestanding PoH\" has object id 13389209437182306002; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.026": {
+      "label": "Zora's Fountain",
+      "detect": {
+        "b64": "0x6F736FC80F7B0ACA"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZF Bottom Freestanding PoH\" has object id 8030885465575590602; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.025": {
+      "label": "Zora's Fountain",
+      "detect": {
+        "b64": "0xAC2E26B5EC7DA3A2"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZF Iceberg Freestanding PoH\" has object id 12406896586250888098; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.014": {
+      "label": "Zora's River",
+      "detect": {
+        "b64": "0x9EFABD5B0516C341"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZR Near Open Grotto Freestanding PoH\" has object id 11455676800795329345; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.015": {
+      "label": "Zora's River",
+      "detect": {
+        "b64": "0x3A23B59EAEDC0510"
+      },
+      "confidence": "likely",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZR Near Domain Freestanding PoH\" has object id 4189391771527808272; loose heart pieces are saved under their object id (as the Gerudo Valley waterfall and Lon Lon Ranch pieces are in a real save)."
+    },
+    "heart_pieces.004": {
+      "label": "Gerudo Valley",
+      "detect": {
+        "key": "0x7001F17C",
+        "eq": true
+      },
+      "confidence": "likely",
+      "evidence": "Chest heart piece. Snapshot 2026-11-11: Bool 0x7001F17C turned true the moment the chest was opened in Gerudo Valley (with IsGet.Obj_Heart_Piece and the heart-piece count 0->1); false in every earlier save, including a file that already had another heart piece."
+    },
+    "heart_pieces.016": {
+      "label": "Zora's Domain",
+      "detect": {
+        "name": "IsTreasureBoxOpen.3130048366421939233"
+      },
+      "confidence": "guess",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"ZD Chest\" has object id 3130048366421939233; a chest's open state is the Bool IsTreasureBoxOpen.3130048366421939233 (the same rule gives the Gerudo Valley chest's flag 0x7001F17C, seen in play). 2026-11-18: downgraded to guess - the IsTreasureBoxOpen.<objid> flag family is entirely absent from the remake live key catalog (0 of 6688 keys); the open-state flag name is pattern-inferred from the Clawshot object id, not observed. May be lazy-materialized on chest open; diff one of these chests (t12-diff-checklist #1) to settle."
+    },
+    "heart_pieces.030": {
+      "label": "Gerudo Fortress",
+      "detect": {
+        "name": "IsTreasureBoxOpen.12343753510713797715"
+      },
+      "confidence": "guess",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"GF Chest\" has object id 12343753510713797715; a chest's open state is the Bool IsTreasureBoxOpen.12343753510713797715 (the same rule gives the Gerudo Valley chest's flag 0x7001F17C, seen in play). 2026-11-18: downgraded to guess - the IsTreasureBoxOpen.<objid> flag family is entirely absent from the remake live key catalog (0 of 6688 keys); the open-state flag name is pattern-inferred from the Clawshot object id, not observed. May be lazy-materialized on chest open; diff one of these chests (t12-diff-checklist #1) to settle."
+    },
+    "heart_pieces.033": {
+      "label": "Graveyard",
+      "detect": {
+        "name": "IsTreasureBoxOpen.9622128545943056087"
+      },
+      "confidence": "guess",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Graveyard Heart Piece Grave Chest\" has object id 9622128545943056087; a chest's open state is the Bool IsTreasureBoxOpen.9622128545943056087 (the same rule gives the Gerudo Valley chest's flag 0x7001F17C, seen in play). 2026-11-18: downgraded to guess - the IsTreasureBoxOpen.<objid> flag family is entirely absent from the remake live key catalog (0 of 6688 keys); the open-state flag name is pattern-inferred from the Clawshot object id, not observed. May be lazy-materialized on chest open; diff one of these chests (t12-diff-checklist #1) to settle."
+    },
+    "heart_pieces.035": {
+      "label": "Hyrule Field (near Gerudo Valley)",
+      "detect": {
+        "name": "IsTreasureBoxOpen.2967378296224661060"
+      },
+      "confidence": "guess",
+      "evidence": "Clawshot (MIT, github.com/hiKareeem/Clawshot) data/locations.toml: \"Hyrule Field Chest (Obj_Heart_Piece)\" has object id 2967378296224661060; a chest's open state is the Bool IsTreasureBoxOpen.2967378296224661060 (the same rule gives the Gerudo Valley chest's flag 0x7001F17C, seen in play). 2026-11-18: downgraded to guess - the IsTreasureBoxOpen.<objid> flag family is entirely absent from the remake live key catalog (0 of 6688 keys); the open-state flag name is pattern-inferred from the Clawshot object id, not observed. May be lazy-materialized on chest open; diff one of these chests (t12-diff-checklist #1) to settle."
+    },
+    "room_keys.forest_temple_1": {
+      "label": "Forest Temple small key 1",
+      "detect": {
+        "name": "ForestTemple_Room00_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present in all 6 fixture saves; ForestTemple_Room00_GetSmallKey is false in the brand-new-save snapshot and true in all six, so it does flip; which pickup each room flag is is not yet diffed"
+    },
+    "room_keys.forest_temple_2": {
+      "label": "Forest Temple small key 2",
+      "detect": {
+        "name": "ForestTemple_Room06_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present in all 6 fixture saves; ForestTemple_Room00_GetSmallKey is false in the brand-new-save snapshot and true in all six, so it does flip; which pickup each room flag is is not yet diffed"
+    },
+    "room_keys.forest_temple_3": {
+      "label": "Forest Temple small key 3",
+      "detect": {
+        "name": "ForestTemple_Room09_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present in all 6 fixture saves; ForestTemple_Room00_GetSmallKey is false in the brand-new-save snapshot and true in all six, so it does flip; which pickup each room flag is is not yet diffed"
+    },
+    "room_keys.forest_temple_4": {
+      "label": "Forest Temple small key 4",
+      "detect": {
+        "name": "ForestTemple_Room12_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present in all 6 fixture saves; ForestTemple_Room00_GetSmallKey is false in the brand-new-save snapshot and true in all six, so it does flip; which pickup each room flag is is not yet diffed"
+    },
+    "room_keys.forest_temple_5": {
+      "label": "Forest Temple small key 5",
+      "detect": {
+        "name": "ForestTemple_Room18_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present in all 6 fixture saves; ForestTemple_Room00_GetSmallKey is false in the brand-new-save snapshot and true in all six, so it does flip; which pickup each room flag is is not yet diffed"
+    },
+    "room_keys.fire_temple_1": {
+      "label": "Fire Temple small key 1",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_01"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_2": {
+      "label": "Fire Temple small key 2",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_02"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_3": {
+      "label": "Fire Temple small key 3",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_03"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_4": {
+      "label": "Fire Temple small key 4",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_04"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_5": {
+      "label": "Fire Temple small key 5",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_05"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_6": {
+      "label": "Fire Temple small key 6",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_06"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_7": {
+      "label": "Fire Temple small key 7",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_07"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.fire_temple_8": {
+      "label": "Fire Temple small key 8",
+      "detect": {
+        "name": "FireTemple_GetSmallKey_08"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_1": {
+      "label": "Water Temple small key 1",
+      "detect": {
+        "name": "WaterTemple_Room02_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_2": {
+      "label": "Water Temple small key 2",
+      "detect": {
+        "name": "WaterTemple_Room08_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_3": {
+      "label": "Water Temple small key 3",
+      "detect": {
+        "name": "WaterTemple_Room16_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_4": {
+      "label": "Water Temple small key 4",
+      "detect": {
+        "name": "WaterTemple_Room17_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_5": {
+      "label": "Water Temple small key 5",
+      "detect": {
+        "name": "WaterTemple_Room18_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_6": {
+      "label": "Water Temple small key 6",
+      "detect": {
+        "name": "WaterTemple_Room20_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.water_temple_7": {
+      "label": "Water Temple small key 7",
+      "detect": {
+        "name": "WaterTemple_Room21_GetSmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.bottom_of_the_well_1": {
+      "label": "Bottom of the Well small key 1",
+      "detect": {
+        "name": "BottomOfTheWell_Level_Room_03_Get_SmallKey"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.gerudo_fortress_1": {
+      "label": "Gerudo Fortress small key 1",
+      "detect": {
+        "name": "IsGet_SmallKey_GerudoFortress.SmallKey01"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.gerudo_fortress_2": {
+      "label": "Gerudo Fortress small key 2",
+      "detect": {
+        "name": "IsGet_SmallKey_GerudoFortress.SmallKey02"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.gerudo_fortress_3": {
+      "label": "Gerudo Fortress small key 3",
+      "detect": {
+        "name": "IsGet_SmallKey_GerudoFortress.SmallKey03"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "room_keys.gerudo_fortress_4": {
+      "label": "Gerudo Fortress small key 4",
+      "detect": {
+        "name": "IsGet_SmallKey_GerudoFortress.SmallKey04"
+      },
+      "confidence": "likely",
+      "evidence": "name from the key catalog; pending in-game diff (G8.a). Key is present (false) in all 6 fixture saves"
+    },
+    "big_poes.001": {
+      "label": "Ruined bridge entrance (by the sign)",
+      "detect": {
+        "key": "0x40772671",
+        "index": 1,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 1] flips true in the snapshot taken after the Poe here was sold (2026-11-20_211747-slot_01-Killed-and-bottled-big-poe-just-beside-the-sign-between-hyru.sav); the still-alive flag 0xec52c09a[index 1] flipped false at the kill."
+    },
+    "big_poes.002": {
+      "label": "Between Lon Lon Ranch and Hyrule Castle",
+      "detect": {
+        "key": "0x40772671",
+        "index": 0,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 0] flips true in the snapshot taken after the Poe here was sold (2026-11-20_211647-slot_01-Killed-and-bottled-big-poe-just-outside-hyrule-castle-gate-t.sav); the still-alive flag 0xec52c09a[index 0] flipped false at the kill."
+    },
+    "big_poes.003": {
+      "label": "Lon Lon Ranch entrance (by a tree)",
+      "detect": {
+        "key": "0x40772671",
+        "index": 2,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 2] flips true in the snapshot taken after the Poe here was sold (2026-11-20_211842-slot_01-Killed-and-bottled-poe-just-outside-lon-lon-entrance.sav); the still-alive flag 0xec52c09a[index 2] flipped false at the kill."
+    },
+    "big_poes.004": {
+      "label": "Behind Lon Lon Ranch",
+      "detect": {
+        "key": "0x40772671",
+        "index": 3,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 3] flips true in the snapshot taken after the Poe here was sold (2026-11-20_212031-slot_01-Killed-and-bottled-poe-behind-lon-lon.sav); the still-alive flag 0xec52c09a[index 3] flipped false at the kill."
+    },
+    "big_poes.005": {
+      "label": "Base of the hill to Gerudo Valley",
+      "detect": {
+        "key": "0x40772671",
+        "index": 6,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 6] flips true in the snapshot taken after the Poe here was sold (2026-11-20_213356-slot_01-Base-of-Gerudo-hill-poe.sav); the still-alive flag 0xec52c09a[index 6] flipped false at the kill."
+    },
+    "big_poes.006": {
+      "label": "Hill to Gerudo Valley (closer to the ranch)",
+      "detect": {
+        "key": "0x40772671",
+        "index": 8,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 8] flips true in the snapshot taken after the Poe here was sold (2026-11-20_213312-slot_01-Poe-hill-leading-to-gerudo.sav); the still-alive flag 0xec52c09a[index 8] flipped false at the kill."
+    },
+    "big_poes.007": {
+      "label": "Woods south of Lon Lon Ranch",
+      "detect": {
+        "key": "0x40772671",
+        "index": 7,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 7] flips true in the snapshot taken after the Poe here was sold (2026-11-20_213223-slot_01-Poe-Next-to-lon-lon-between-gerudo.sav); the still-alive flag 0xec52c09a[index 7] flipped false at the kill."
+    },
+    "big_poes.008": {
+      "label": "South of the crab-shaped watering hole",
+      "detect": {
+        "key": "0x40772671",
+        "index": 5,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 5] flips true in the snapshot taken after the Poe here was sold (2026-11-20_212440-slot_01-Poe-south-crab-bottled.sav); the still-alive flag 0xec52c09a[index 5] flipped false at the kill."
+    },
+    "big_poes.009": {
+      "label": "Left/south of the Kokiri entrance",
+      "detect": {
+        "key": "0x40772671",
+        "index": 4,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 4] flips true in the snapshot taken after the Poe here was sold (2026-11-20_212346-slot_01-Killed-and-bottled-poe-just-outside-kokiri.sav); the still-alive flag 0xec52c09a[index 4] flipped false at the kill."
+    },
+    "big_poes.010": {
+      "label": "Field between Lon Lon Ranch and Kokiri Forest",
+      "detect": {
+        "key": "0x40772671",
+        "index": 9,
+        "eq": true
+      },
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (the maintainer's run; all 10 Big Poes killed and sold in one session): the sold flag 0x40772671[index 9] flips true in the snapshot taken after the Poe here was sold (2026-11-20_213458-slot_01-Poe-east-of-lon-lon.sav); the still-alive flag 0xec52c09a[index 9] flipped false at the kill."
+    },
+    "hall_of_fallen_foes.skull_kid": {
+      "label": "Hall enemy: Skull Kid",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_SkullKid",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.deku_scrub": {
+      "label": "Hall enemy: Deku Scrub",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Scrub_Deku",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.gohma_larva": {
+      "label": "Hall enemy: Gohma Larva",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Gohma_Larva",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.mad_scrub": {
+      "label": "Hall enemy: Mad Scrub",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Scrub_Mad",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.deku_baba": {
+      "label": "Hall enemy: Deku Baba",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Dekubaba",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.floormaster": {
+      "label": "Hall enemy: Floormaster",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Floormaster",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.jo_second_born": {
+      "label": "Hall enemy: Jo Second Born",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Joelle",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Jo appears to match Joelle in the key name list"
+    },
+    "hall_of_fallen_foes.beth_third_born": {
+      "label": "Hall enemy: Beth Third Born",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Beth",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.amy_fourth_born": {
+      "label": "Hall enemy: Amy Fourth Born",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Amy",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.wallmaster": {
+      "label": "Hall enemy: Wallmaster",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Wallmaster",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.wolfos": {
+      "label": "Hall enemy: Wolfos",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Wolfos",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.meg_firstborn": {
+      "label": "Hall enemy: Meg Firstborn",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_Poe_Meg",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.stalfos_warrior": {
+      "label": "Hall enemy: Stalfos Warrior",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Stalfos",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Warrior and Knight variants may share the same counter"
+    },
+    "hall_of_fallen_foes.gohma": {
+      "label": "Hall enemy: Gohma",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Gohma",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.phantom_ganon": {
+      "label": "Hall enemy: Phantom Ganon",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_PhantomGanon",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.octorok": {
+      "label": "Hall enemy: Octorok",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Octorok",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1 (single statue for both colors per DreamWorldPlate_Enemy_Octorok)"
+    },
+    "hall_of_fallen_foes.tektite_red": {
+      "label": "Hall enemy: Tektite Red",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Tektite_Red",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.dodongo_baby": {
+      "label": "Hall enemy: Dodongo Baby",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_BabyDodongo",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.beamos": {
+      "label": "Hall enemy: Beamos",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Beamos",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.armos": {
+      "label": "Hall enemy: Armos",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Amos",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.fire_keese": {
+      "label": "Hall enemy: Fire Keese",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Keese_Fire",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.lizalfos": {
+      "label": "Hall enemy: Lizalfos",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Lizalfos",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Could be Enemy_Lizalfos or Enemy_MiddleBoss_Lizalfos"
+    },
+    "hall_of_fallen_foes.flare_dancer": {
+      "label": "Hall enemy: Flare Dancer",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_FlareDancer",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.torch_slug": {
+      "label": "Hall enemy: Torch Slug",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_TorchSlug",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.red_bubble": {
+      "label": "Hall enemy: Red Bubble",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Bubble_Red",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.false_door_fire": {
+      "label": "Hall enemy: False Door Fire",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_TrickyDoor",
+        "gte": 1
+      },
+      "confidence": "guess",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Could be TrickyDoor or variant-specific"
+    },
+    "hall_of_fallen_foes.king_dodongo": {
+      "label": "Hall enemy: King Dodongo",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Dodongo",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.volvagia": {
+      "label": "Hall enemy: Volvagia",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Volvagia",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.tektite_blue": {
+      "label": "Hall enemy: Tektite Blue",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Tektite_Blue",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.biri": {
+      "label": "Hall enemy: Biri",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Biri",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.bari": {
+      "label": "Hall enemy: Bari",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Bari",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.bigocto": {
+      "label": "Hall enemy: Bigocto",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_BigOcto",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.stinger": {
+      "label": "Hall enemy: Stinger",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Stinger",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.shellblade": {
+      "label": "Hall enemy: Shellblade",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_ShellBlade",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.spike": {
+      "label": "Hall enemy: Spike",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Spike",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.white_wolfos": {
+      "label": "Hall enemy: White Wolfos",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Wolfos_White",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.freezard": {
+      "label": "Hall enemy: Freezard",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Freezard",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.ice_keese": {
+      "label": "Hall enemy: Ice Keese",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Keese_Ice",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.dark_link": {
+      "label": "Hall enemy: Dark Link",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_DarkLink",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.barinade": {
+      "label": "Hall enemy: Barinade",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Barinade",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.morpha": {
+      "label": "Hall enemy: Morpha",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Morpha",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.flying_pot": {
+      "label": "Hall enemy: Flying Pot",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_FlyingPot",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Multiple variants exist in the key name list"
+    },
+    "hall_of_fallen_foes.guay": {
+      "label": "Hall enemy: Guay",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Guay",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.green_bubble": {
+      "label": "Hall enemy: Green Bubble",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Bubble_Green",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.leever": {
+      "label": "Hall enemy: Leever",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Leever",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.leever_big": {
+      "label": "Hall enemy: Leever Big",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Leever_Big",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.white_bubble": {
+      "label": "Hall enemy: White Bubble",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Bubble_White",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.like_like": {
+      "label": "Hall enemy: Like Like",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_LikeLike",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.anubis": {
+      "label": "Hall enemy: Anubis",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Anubis",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.false_door_spirit": {
+      "label": "Hall enemy: False Door Spirit",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_TrickyDoor_SpiritTemple",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.gerudo_thief": {
+      "label": "Hall enemy: Gerudo Thief",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_GerudoThief",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.iron_knuckle_nabooru": {
+      "label": "Hall enemy: Iron Knuckle Nabooru",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_MiddleBoss_IronKnuckle_Nabooru",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.twinrova": {
+      "label": "Hall enemy: Twinrova",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Twinrova",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.redead": {
+      "label": "Hall enemy: Redead",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_ReDead",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.keese": {
+      "label": "Hall enemy: Keese",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Keese",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.green_bubble_large": {
+      "label": "Hall enemy: Green Bubble Large",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Bubble_Green_Big",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.blue_bubble": {
+      "label": "Hall enemy: Blue Bubble",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Bubble_Blue",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.gibdo": {
+      "label": "Hall enemy: Gibdo",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Gibdo",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.sharp_the_elder": {
+      "label": "Hall enemy: Sharp The Elder",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Sharp",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.poe_graveyard": {
+      "label": "Hall enemy: Poe Graveyard",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Could be base Poe or a variant"
+    },
+    "hall_of_fallen_foes.big_poe": {
+      "label": "Hall enemy: Big Poe",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Big",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.poe_field": {
+      "label": "Hall enemy: Poe Field",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Hyrule",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.flat_the_younger": {
+      "label": "Hall enemy: Flat The Younger",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Poe_Flat",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.stalfos_knight": {
+      "label": "Hall enemy: Stalfos Knight",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Stalfos",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Warrior and Knight variants may share the same counter"
+    },
+    "hall_of_fallen_foes.dead_hand": {
+      "label": "Hall enemy: Dead Hand",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DeadHand",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.bongo_bongo": {
+      "label": "Hall enemy: Bongo Bongo",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_BongoBongo",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.peahat_larva": {
+      "label": "Hall enemy: Peahat Larva",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Peahat_Larva",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.peahat": {
+      "label": "Hall enemy: Peahat",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Peahat",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.moblin": {
+      "label": "Hall enemy: Moblin",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Moblin",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.great_moblin": {
+      "label": "Hall enemy: Great Moblin",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Moblin_Club",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "DefeatedEnemyNum counter >= 1. Note: Great Moblin may use Club variant"
+    },
+    "hall_of_fallen_foes.business_scrub": {
+      "label": "Hall enemy: Business Scrub",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Scrub_Business",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.skullwalltula": {
+      "label": "Hall enemy: Skullwalltula",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Skullwalltula",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.skulltula": {
+      "label": "Hall enemy: Skulltula",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Skulltula",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.gold_skulltula": {
+      "label": "Hall enemy: Gold Skulltula",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Skulltula_Gold",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.stalchild": {
+      "label": "Hall enemy: Stalchild",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_Stalchild",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.ganondorf": {
+      "label": "Hall enemy: Ganondorf",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Ganondorf",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    },
+    "hall_of_fallen_foes.ganon": {
+      "label": "Hall enemy: Ganon",
+      "detect": {
+        "name": "DefeatedEnemyNum.Enemy_DungeonBoss_Ganon",
+        "gte": 1
+      },
+      "confidence": "confirmed",
+      "evidence": "DefeatedEnemyNum counter >= 1"
+    }
+  },
+  "counters": {
+    "big_poes": {
+      "countOf": [
+        {
+          "key": "0x40772671",
+          "index": 0,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 1,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 2,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 3,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 4,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 5,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 6,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 7,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 8,
+          "eq": true
+        },
+        {
+          "key": "0x40772671",
+          "index": 9,
+          "eq": true
+        }
+      ],
+      "cap": 10,
+      "confidence": "confirmed",
+      "evidence": "2026-11-20 in-game snapshot diff (11 labeled snapshots, the maintainer's Rekarina run: one snapshot per Poe kill, final one after all 10 were sold). 0x40772671 is a 10-entry sold-flags array: entry i flips true in the snapshot taken after the Poe at location i is sold (sales came in batches of 4, 2 and 4; all true after the 10th sale). 0xec52c09a is the complementary still-alive array: entry i flips false at the kill, one entry per snapshot in kill order. GhostShop_CouponNum exists in this build and is 100 points per sold Poe (0 -> 1000), so its raw value is points, not a Poe count. The named keys HyruleField_Defeat_BigPoe_01-09 exist but stayed false through the whole session (_010 is absent); in this build the per-location state lives in the two arrays."
+    },
+    "magic_beans_planted": {
+      "countOf": [
+        {
+          "key": "0x5EEA40A6",
+          "eq": true
+        },
+        {
+          "key": "0xB55ACADD",
+          "eq": true
+        },
+        {
+          "key": "0x274B7E3D",
+          "eq": true
+        },
+        {
+          "key": "0xF2CEBA92",
+          "eq": true
+        },
+        {
+          "key": "0x610EB13C",
+          "eq": true
+        },
+        {
+          "key": "0x5EBF7C8B",
+          "eq": true
+        },
+        {
+          "key": "0xB0377637",
+          "eq": true
+        },
+        {
+          "key": "0x50A1775E",
+          "eq": true
+        },
+        {
+          "key": "0x562FAB76",
+          "eq": true
+        },
+        {
+          "key": "0x2A1C58CE",
+          "eq": true
+        }
+      ],
+      "cap": 10,
+      "confidence": "likely",
+      "evidence": "Counts the per-patch planted flags (all 10 known). See the magic_beans_planted.* entries."
+    },
+    "my_play_data_citizen_of_hyrule": {
+      "value": {
+        "key": "0xE573F564"
+      },
+      "unit": "seconds",
+      "displayUnit": "hours",
+      "confidence": "confirmed",
+      "evidence": "u32 field 0xE573F564 (no name in the key table) increases by exactly the wall-clock time between same-slot snapshots: slot_00 367->716->1385 (23:01:20/23:06:57/23:18:05, 2026-11-10), slot_05 799->1153->1456 (23:08:23/23:14:17/23:19:29); a fresh 2026-11-15 save reads 187-282 seconds right after the intro. zootr-nx (MIT) reads the same constant as PLAY_TIME (zootr@night.rs:142). Units: seconds of wall-clock time; AFK counts. The related Int64 0xCE97845E tracks it minus a session-constant offset (156 on 2026-11-10, 158 on 2026-11-15) and is not the canonical value. Confirmed in game 2026-11-29: matches Zelda Notes > My Play Data. Now mapped to 'Citizen of Hyrule' achievement medal with bronze/silver/gold/master tiers (10h/20h/40h/60h)."
+    },
+    "my_play_data_monsters_bane": {
+      "unit": "enemies",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-30: killing one Blue Tektite raised this Int64 600 -> 601 at the same moment as DefeatedEnemyNum.Enemy_Tektite_Blue 33 -> 34. It's the game's own total; the sum of the per-enemy keys came out lower (582 on the same save) because not every enemy type is in our list.",
+      "value": {
+        "key": "0xF7CB0EE2"
+      }
+    },
+    "my_play_data_wealthy_one": {
+      "unit": "rupees",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. rupees earned: +1 with a green rupee (twice), 0 -> 1 on a fresh save; spending doesn't lower it. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x0B7F5726"
+      }
+    },
+    "my_play_data_distance_trekker": {
+      "unit": "meters",
+      "displayUnit": "km",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. distance: +10 every ~2.4 s while walking, still while standing; read as metres. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x3EEAFADD"
+      }
+    },
+    "my_play_data_lover_of_luxury": {
+      "unit": "items",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. consumables used: +1 when a Deku Nut was thrown (stock 25 -> 24) and per Slingshot seed. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x1957B8C5"
+      }
+    },
+    "my_play_data_economizer": {
+      "unit": "uses",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. special item uses: +1 per Boomerang throw and per Slingshot shot. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x55EEF6BB"
+      }
+    },
+    "my_play_data_magic_user": {
+      "unit": "magic",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. magic power used: +2 per second exactly as PlayerStatus.MP drained with the Lens of Truth. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0xF5F1954D"
+      }
+    },
+    "my_play_data_treasure_hunter": {
+      "unit": "chests",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. chests opened: 0 -> 1 on the first Kokiri Forest chest of a fresh save. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x4766A777"
+      }
+    },
+    "my_play_data_quest_challenger": {
+      "countOf": [],
+      "unit": "events",
+      "confidence": "unknown",
+      "evidence": "Events completed counter (side quests: Biggoron sword trade, skull mask shop, frog choir, etc.). No EventCompleted or QuestCount counter found. Many HavePlayedEvent.* and SubEvent_* Bool flags exist, but no Int counter. Master tier threshold: all events (Complete). To verify in game: note current value, complete an event (e.g. frog choir song), check for Int +1."
+    },
+    "my_play_data_token_collector": {
+      "value": {
+        "name": "PouchData.Item_Token_Gold.StockNum"
+      },
+      "unit": "tokens",
+      "confidence": "confirmed",
+      "evidence": "Gold Skulltula tokens obtained = PouchData.Item_Token_Gold.StockNum (0x04735978). Individual GS tracked via Bool64bitKey flags (100 known, all mapped in this file). DefeatedEnemyNum.Enemy_Skulltula_Gold (0x080C4764) tracks kills, but tokens obtained is the stock count. Master tier threshold: 100 tokens. Already tracked in derived section as goldSkulltulaTokens. To verify in game: Zelda Notes token count should match PouchData.Item_Token_Gold.StockNum."
+    },
+    "my_play_data_traveler": {
+      "unit": "locations",
+      "confidence": "unknown",
+      "evidence": "Not mapped. 0x73736CDE looked like places visited (20 -> 21 entering the Lost Woods for the first time) but went back to 20 on returning to Kokiri Forest, so it's the current area's number (0x37C3F735 is the previous area's).",
+      "countOf": []
+    },
+    "my_play_data_social_butterfly": {
+      "unit": "npcs",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. people spoken to: +1 the first time a new Zora was talked to (all conversations are counted separately in 0x578AD591). Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x64B98A4E"
+      }
+    },
+    "my_play_data_hero_of_historic_battles": {
+      "countOf": [],
+      "unit": "battles",
+      "confidence": "unknown",
+      "evidence": "Hall of Fallen Foes battles fought counter. No HallBattle or BossRush counter found in the key name list. Related keys: Npc_Dream_BossRush_SetStatue (0x3B91BD0A), DreamWorld_CompleteStatue (0x94250BD9), DreamWorld_ResultMilliSecond (0x073A5E85), DreamWorld_BossRushResultMilliSecond (0x0801F5CE), DreamWorld_BossrushBestTime_01 (0x09B4C038). Likely an Int tracking total attempts/completions. Master tier threshold: 100 battles. To verify in game: play one Hall battle, check change log for Int +1."
+    },
+    "my_play_data_game_player": {
+      "unit": "games",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. minigames played: +1 when the Slingshot gallery was paid for and started. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x3F31AD53"
+      }
+    },
+    "my_play_data_angler": {
+      "unit": "fish",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. fish caught: 5 -> 6 on a catch at the fishing pond. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0xCAA00E60"
+      }
+    },
+    "my_play_data_grass_slasher": {
+      "unit": "grass",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. grass cut: +1 per patch cut. Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0x2A24450A"
+      }
+    },
+    "my_play_data_crusher": {
+      "unit": "pots",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. pots destroyed: +1 per pot (3 pots). Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0xCB183657"
+      }
+    },
+    "my_play_data_musician": {
+      "unit": "songs",
+      "confidence": "confirmed",
+      "evidence": "Live watcher 2026-11-29/30 (read-only): the key rose exactly with the action, once per action; Int64 that only rises. ocarina performances: +1 per song played (Sun's Song, twice). Confirmed by doing the action in game and watching the value rise (Zelda Notes can't be read on this port).",
+      "value": {
+        "key": "0xD457EE3A"
+      }
+    },
+    "my_play_data_explorer": {
+      "countOf": [],
+      "unit": "percent",
+      "confidence": "unknown",
+      "evidence": "Map completion percentage. No MapCompletion or MapPercent found. The 100% value suggests it's a percentage (Float 0.0–1.0, or Int 0–100). Completion likely tracks areas discovered or map tiles revealed. Master tier threshold: 100%. To verify in game: check if the value changes when entering a new area or revealing a new map section."
+    },
+    "my_play_data_amiibo_enthusiast": {
+      "countOf": [],
+      "unit": "scans",
+      "confidence": "unknown",
+      "evidence": "Times amiibo were used counter. amiibo mask keys exist (IsGet.Armor_Child_Mask_Amiibo0 0x06F13BB2 and IsGet.Armor_Child_Mask_Amiibo1 0x09DF9D25 confirmed in key catalog), and AmiiboActionGuide (0x08015B93) Bool seen in the key name list. PouchData.Pouch_Amiibo.StockNum (0x20820479) is inventory count, not times used. No AmiiboUseCount Int found. Master tier threshold: 50 scans. To verify in game: scan an amiibo 5 times, check for Int +5."
+    },
+    "my_play_data_hall_conqueror": {
+      "countOf": [],
+      "unit": "medals",
+      "confidence": "unknown",
+      "evidence": "Hall of Fallen Foes medals obtained counter. This tracks medals earned within the Hall boss-rush mode (separate from the My Play Data medals). No HallMedal or BossRushMedal counter found. Related keys: same DreamWorld* keys as hero_of_historic_battles. Master tier threshold: all medals (Complete). To verify in game: earn a Hall medal, check for Int +1."
+    }
+  },
+  "derived": {
+    "maxHearts": {
+      "name": "PlayerStatus.MaxLife",
+      "scale": 0.25,
+      "evidence": "Quarter hearts; same key as the MIT editor. slot_05 = 28 = 7 hearts"
+    },
+    "heartPiecesHeld": {
+      "name": "PouchData.Obj_Heart_Piece.StockNum",
+      "evidence": "Loose pieces toward the next heart (0–3)"
+    },
+    "goldSkulltulaTokens": {
+      "name": "PouchData.Item_Token_Gold.StockNum",
+      "evidence": "Same hash (0x04735978) as the MIT editor"
+    },
+    "skulltulaRewards": {
+      "evidence": "From the checklist (House of Skulltula rewards)",
+      "list": [
+        [
+          10,
+          "Adult's Wallet"
+        ],
+        [
+          20,
+          "Echo Gem"
+        ],
+        [
+          30,
+          "Giant's Wallet"
+        ],
+        [
+          40,
+          "Bombchus (20)"
+        ],
+        [
+          50,
+          "Piece of Heart"
+        ],
+        [
+          100,
+          "Gold Rupee"
+        ]
+      ]
+    }
+  }
+}

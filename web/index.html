@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OoT Companion</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>OoT Companion</h1>
+    <span id="source" class="badge">…</span>
+    <span id="stage" class="stage"></span>
+  </div>
+  <div id="summary" class="summary"></div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search (area, name)…" autocomplete="off">
+    <label class="toggle"><input id="missing" type="checkbox"> Missing only</label>
+    <label class="toggle"><input id="byArea" type="checkbox"> By area</label>
+    <button id="openSettings" type="button" title="Game, saves and cards">⚙</button>
+  </div>
+  <div id="liveDetail" class="detail"></div>
+</header>
+
+<main id="cards"></main>
+
+<section id="changesBox" class="changes">
+  <h2>Recent changes <small>(what the game just flipped: helps find flags for the rows ticked by hand)</small></h2>
+  <ol id="changes"></ol>
+</section>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label>Hookshot game folder or binary
+      <input id="gamePath" placeholder="/home/you/Games/Hookshot/hookshot">
+    </label>
+    <p id="program" class="hint"></p>
+    <label>Save folder (holds slot_00, slot_01…; empty = find it)
+      <input id="saveDir" placeholder="~/.local/share/hookshot/save/&lt;id&gt;">
+    </label>
+    <p id="foundSaves" class="hint"></p>
+    <p id="controlNote" class="hint"></p>
+    <div class="row">
+      <button id="saveSettings" type="button">Save</button>
+      <button id="launch" type="button">Start the game</button>
+      <button value="close">Close</button>
+    </div>
+    <h3>Cards</h3>
+    <div id="catToggles" class="cat-toggles"></div>
+    <p id="settingsError" class="error"></p>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

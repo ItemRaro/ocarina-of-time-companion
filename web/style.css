@@ -1,0 +1,53 @@
+:root {
+  --bg: #11151a; --panel: #1a2029; --line: #2a3340; --text: #e6e9ee; --dim: #8b96a5;
+  --yes: #4cc38a; --no: #e5a50a; --unk: #6b7685; --manual: #5aa9e6; --live: #4cc38a; --save: #e5a50a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.35 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: .6rem .9rem; }
+.title { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+h1 { font-size: 1.1rem; margin: 0; }
+.badge { font-size: .75rem; padding: .1rem .5rem; border-radius: 1rem; background: var(--unk); color: #000; font-weight: 600; }
+.badge.live { background: var(--live); } .badge.save { background: var(--save); }
+.stage { color: var(--dim); font-size: .85rem; }
+.summary { display: flex; gap: 1rem; flex-wrap: wrap; margin: .4rem 0; font-size: .9rem; }
+.summary b { font-size: 1.05rem; }
+.controls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.controls input[type=search] { flex: 1 1 12rem; }
+input, button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: .35rem .6rem; }
+button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+.toggle { display: flex; align-items: center; gap: .3rem; font-size: .9rem; color: var(--dim); }
+.detail { color: var(--dim); font-size: .8rem; margin-top: .3rem; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .8rem; padding: .9rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+.card h2 { display: flex; justify-content: space-between; margin: 0; padding: .5rem .7rem; font-size: .95rem; border-bottom: 1px solid var(--line); cursor: pointer; }
+.card h2 .count { color: var(--dim); font-weight: 400; }
+.card.complete h2 .count { color: var(--yes); }
+.bar { height: 3px; background: var(--line); } .bar i { display: block; height: 100%; background: var(--yes); }
+.card .note { color: var(--dim); font-size: .75rem; padding: .3rem .7rem 0; }
+.card ul { list-style: none; margin: 0; padding: .3rem 0; max-height: 26rem; overflow: auto; }
+.card.collapsed ul, .card.collapsed .note { display: none; }
+.area { color: var(--dim); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; padding: .4rem .7rem .1rem; }
+li.item { display: flex; gap: .5rem; padding: .25rem .7rem; align-items: flex-start; }
+li.item .mark { flex: none; width: 1.1rem; text-align: center; }
+li.item.yes .mark { color: var(--yes); } li.item.no .mark { color: var(--no); }
+li.item.unknown .mark, li.item.unmapped .mark { color: var(--unk); }
+li.item.manual .mark { color: var(--manual); }
+li.item.yes .name { color: var(--dim); text-decoration: line-through; text-decoration-color: #fff3; }
+li.item.tickable { cursor: pointer; } li.item.tickable:hover { background: #ffffff08; }
+li.item.fresh { animation: fresh 3s ease-out; }
+@keyframes fresh { from { background: #4cc38a55; } to { background: transparent; } }
+.where { display: block; color: var(--dim); font-size: .78rem; }
+.guess { color: var(--no); font-size: .7rem; margin-left: .3rem; }
+.changes { padding: 0 .9rem 1rem; }
+.changes h2 { font-size: .9rem; } .changes small { color: var(--dim); font-weight: 400; }
+.changes ol { list-style: none; padding: 0; margin: 0; font: .8rem/1.4 ui-monospace, monospace; color: var(--dim); max-height: 16rem; overflow: auto; }
+.changes li b { color: var(--text); font-weight: 400; }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: .6rem; width: min(40rem, 95vw); }
+dialog label { display: block; margin: .6rem 0 .2rem; font-size: .9rem; }
+dialog input:not([type=checkbox]) { width: 100%; margin-top: .2rem; }
+.hint { color: var(--dim); font-size: .8rem; margin: .2rem 0; word-break: break-all; }
+.error { color: #f37; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+.cat-toggles { columns: 2; font-size: .85rem; } .cat-toggles label { margin: .15rem 0; display: flex; gap: .3rem; }
+@media (max-width: 600px) { main { grid-template-columns: 1fr; padding: .5rem; } .cat-toggles { columns: 1; } }

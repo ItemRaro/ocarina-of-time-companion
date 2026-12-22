@@ -1,0 +1,198 @@
+{
+  "note": "Lists the save mapping can't read yet, ticked by hand from the page (they never count toward the game's 100%). Taken from the original N64 game: the remake may have moved, added or removed some. Edit freely; ids must stay unique. When a flag for one is found (the page's 'Recent changes' panel shows what flips as you play), add a rule for its id in data/save-mapping.json.",
+  "categories": [
+    {
+      "id": "grottos",
+      "label": "Grottos & Caves",
+      "kind": "list",
+      "countsToward100": false,
+      "note": "Ticked by hand: the game's flags for grottos aren't mapped yet. N64 list.",
+      "items": [
+        {
+          "id": "grottos.kf_storms",
+          "name": "Kokiri Forest: Song of Storms grotto (behind the boulders)",
+          "chapter": "Kokiri Forest"
+        },
+        {
+          "id": "grottos.lw_near_shortcuts",
+          "name": "Lost Woods: grotto under the rock near the Goron City shortcut",
+          "chapter": "Lost Woods"
+        },
+        {
+          "id": "grottos.lw_scrubs",
+          "name": "Lost Woods: Deku Scrub grotto near the meadow bridge",
+          "chapter": "Lost Woods"
+        },
+        {
+          "id": "grottos.sfm_wolfos",
+          "name": "Sacred Forest Meadow: Wolfos grotto",
+          "chapter": "Sacred Forest Meadow"
+        },
+        {
+          "id": "grottos.sfm_fairy",
+          "name": "Sacred Forest Meadow: fairy fountain grotto",
+          "chapter": "Sacred Forest Meadow"
+        },
+        {
+          "id": "grottos.sfm_storms",
+          "name": "Sacred Forest Meadow: Song of Storms grotto (Deku Scrubs)",
+          "chapter": "Sacred Forest Meadow"
+        },
+        {
+          "id": "grottos.hf_near_market",
+          "name": "Hyrule Field: grotto under the boulder near the Market",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_open",
+          "name": "Hyrule Field: open grotto near Kakariko",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_southeast",
+          "name": "Hyrule Field: southeast boulder grotto",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_tektite",
+          "name": "Hyrule Field: Tektite grotto (underwater heart piece)",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_near_kak_skulltula",
+          "name": "Hyrule Field: grotto near Kakariko with a Gold Skulltula",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_webbed",
+          "name": "Hyrule Field: webbed grotto near Gerudo Valley (Gold Skulltula, cow)",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_fairy",
+          "name": "Hyrule Field: fairy fountain grotto",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.hf_scrub_lake",
+          "name": "Hyrule Field: Deku Scrub grotto near Lake Hylia",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "grottos.llr_scrubs",
+          "name": "Lon Lon Ranch: Deku Scrub grotto",
+          "chapter": "Lon Lon Ranch"
+        },
+        {
+          "id": "grottos.kak_open",
+          "name": "Kakariko Village: open grotto",
+          "chapter": "Kakariko Village"
+        },
+        {
+          "id": "grottos.kak_redead",
+          "name": "Kakariko Village: Redead grotto",
+          "chapter": "Kakariko Village"
+        },
+        {
+          "id": "grottos.hc_storms",
+          "name": "Hyrule Castle: Song of Storms fairy grotto",
+          "chapter": "Hyrule Castle"
+        },
+        {
+          "id": "grottos.dmt_storms",
+          "name": "Death Mountain Trail: Song of Storms grotto (cow)",
+          "chapter": "Death Mountain Trail"
+        },
+        {
+          "id": "grottos.dmc_upper",
+          "name": "Death Mountain Crater: upper grotto",
+          "chapter": "Death Mountain Crater"
+        },
+        {
+          "id": "grottos.dmc_scrubs",
+          "name": "Death Mountain Crater: Deku Scrub grotto (hammer)",
+          "chapter": "Death Mountain Crater"
+        },
+        {
+          "id": "grottos.gc_scrubs",
+          "name": "Goron City: Deku Scrub grotto (lava room)",
+          "chapter": "Goron City"
+        },
+        {
+          "id": "grottos.zr_open",
+          "name": "Zora's River: open grotto",
+          "chapter": "Zora's River"
+        },
+        {
+          "id": "grottos.zr_storms",
+          "name": "Zora's River: Song of Storms grotto",
+          "chapter": "Zora's River"
+        },
+        {
+          "id": "grottos.zr_fairy",
+          "name": "Zora's River: fairy fountain under the boulder",
+          "chapter": "Zora's River"
+        },
+        {
+          "id": "grottos.lh_scrubs",
+          "name": "Lake Hylia: Deku Scrub grotto",
+          "chapter": "Lake Hylia"
+        },
+        {
+          "id": "grottos.gv_octorok",
+          "name": "Gerudo Valley: Octorok grotto (Song of Storms)",
+          "chapter": "Gerudo Valley"
+        },
+        {
+          "id": "grottos.gv_scrubs",
+          "name": "Gerudo Valley: Deku Scrub grotto",
+          "chapter": "Gerudo Valley"
+        },
+        {
+          "id": "grottos.colossus_scrubs",
+          "name": "Desert Colossus: Deku Scrub grotto",
+          "chapter": "Desert Colossus"
+        }
+      ]
+    },
+    {
+      "id": "fairy_fountains",
+      "label": "Fairy Fountains",
+      "kind": "list",
+      "countsToward100": false,
+      "note": "Ticked by hand (the Great Fairies are read from the game, in their own card). N64 list.",
+      "items": [
+        {
+          "id": "fairy_fountains.sfm",
+          "name": "Sacred Forest Meadow: grotto fountain",
+          "chapter": "Sacred Forest Meadow"
+        },
+        {
+          "id": "fairy_fountains.hf",
+          "name": "Hyrule Field: grotto fountain",
+          "chapter": "Hyrule Field"
+        },
+        {
+          "id": "fairy_fountains.hc",
+          "name": "Hyrule Castle: Song of Storms grotto fountain",
+          "chapter": "Hyrule Castle"
+        },
+        {
+          "id": "fairy_fountains.zr_boulder",
+          "name": "Zora's River: fountain under the boulder",
+          "chapter": "Zora's River"
+        },
+        {
+          "id": "fairy_fountains.zr_storms",
+          "name": "Zora's River: Song of Storms grotto fountain",
+          "chapter": "Zora's River"
+        },
+        {
+          "id": "fairy_fountains.desert",
+          "name": "Desert Colossus: oasis fountain (Song of Storms)",
+          "chapter": "Desert Colossus"
+        }
+      ]
+    }
+  ]
+}
