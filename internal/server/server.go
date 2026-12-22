@@ -11,7 +11,9 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"shiva.ddns.net/aerona-bot/oot-companion/internal/checklist"
@@ -32,7 +34,13 @@ type Server struct {
 	Checklist     *checklist.Checklist
 	StateDir      string // the player's own translation fixes live here too
 	RemoteControl bool   // let other machines launch the game and change settings
+	Front         *Front // where the page is served; moved when the IP/port change
+
+	firstRun atomic.Bool
 }
+
+// SetFirstRun: no config file yet; the page opens the settings first.
+func (s *Server) SetFirstRun(on bool) { s.firstRun.Store(on) }
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -230,6 +238,9 @@ type configView struct {
 	SaveDir    string `json:"saveDir"`
 	LiveEvery  string `json:"liveEvery"`
 	GamePrefix string `json:"gamePrefix"`
+	ListenHost string `json:"listenHost"`
+	ListenPort int    `json:"listenPort"`
+	FirstRun   bool   `json:"firstRun"`
 	FoundSaves string `json:"foundSaves"`
 	Program    string `json:"program"`
 	ProgramErr string `json:"programError,omitempty"`
@@ -238,7 +249,16 @@ type configView struct {
 
 func (s *Server) getConfig(w http.ResponseWriter, r *http.Request) {
 	c := s.Config.Get()
-	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix}
+	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix,
+		FirstRun: s.firstRun.Load()}
+	listen := c.Listen
+	if s.Front != nil && s.Front.Addr() != "" {
+		listen = s.Front.Addr()
+	}
+	if h, p, err := net.SplitHostPort(listen); err == nil {
+		v.ListenHost = h
+		v.ListenPort, _ = strconv.Atoi(p)
+	}
 	// the folder actually followed, and only if it has saves in it
 	found := engine.AutoSaveDir(c.GamePath)
 	if c.SaveDir != "" {
@@ -274,6 +294,8 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 		SaveDir    *string `json:"saveDir"`
 		LiveEvery  *string `json:"liveEvery"`
 		GamePrefix *string `json:"gamePrefix"`
+		ListenHost *string `json:"listenHost"`
+		ListenPort *int    `json:"listenPort"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
@@ -297,7 +319,36 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	listen := ""
+	if req.ListenHost != nil || req.ListenPort != nil {
+		host, port, _ := net.SplitHostPort(s.Config.Get().Listen)
+		if s.Front != nil && s.Front.Addr() != "" {
+			host, port, _ = net.SplitHostPort(s.Front.Addr())
+		}
+		if req.ListenHost != nil {
+			host = strings.TrimSpace(*req.ListenHost)
+		}
+		if req.ListenPort != nil {
+			port = strconv.Itoa(*req.ListenPort)
+		}
+		addr, err := checkListen(host, port)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if s.Front != nil && addr != s.Front.Addr() {
+			if err := s.Front.Move(addr); err != nil {
+				http.Error(w, "can't serve the page there: "+err.Error(), http.StatusBadRequest)
+				return
+			}
+			log.Printf("the page moved to http://%s", addr)
+		}
+		listen = addr
+	}
 	s.Config.Update(func(c *config.Config) {
+		if listen != "" {
+			c.Listen = listen
+		}
 		if req.LiveEvery != nil {
 			c.LiveEvery = strings.TrimSpace(*req.LiveEvery)
 		}
@@ -315,10 +366,26 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	s.firstRun.Store(false)
 	if req.LiveEvery != nil {
 		s.Engine.ReadNow() // read now, then at the new pace
 	} else {
 		s.Engine.Poke()
 	}
 	s.getConfig(w, r)
+}
+
+// checkListen: host must be an IP address (or localhost), port 1-65535.
+func checkListen(host, port string) (string, error) {
+	if host == "" {
+		host = "127.0.0.1"
+	}
+	if host != "localhost" && net.ParseIP(host) == nil {
+		return "", fmt.Errorf("%q is not an IP address (127.0.0.1 = only this computer, 0.0.0.0 = the local network)", host)
+	}
+	n, err := strconv.Atoi(port)
+	if err != nil || n < 1 || n > 65535 {
+		return "", fmt.Errorf("port %q must be a number from 1 to 65535", port)
+	}
+	return net.JoinHostPort(host, port), nil
 }

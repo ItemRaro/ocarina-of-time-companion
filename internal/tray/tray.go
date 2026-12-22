@@ -29,7 +29,7 @@ var trayIcon []byte
 
 // Tray: the icon and its menu.
 type Tray struct {
-	URL      string // the page, opened with xdg-open
+	URL      func() string // the page (it can move when the settings change the port)
 	Engine   *engine.Engine
 	Launcher *launcher.Launcher
 	Config   *config.Store
@@ -72,7 +72,8 @@ func (t *Tray) ready() {
 	systray.SetTitle("OoT Companion")
 	systray.SetTooltip("OoT Companion")
 	open := systray.AddMenuItem("Abrir o companion", "Abre a página no navegador")
-	launch := systray.AddMenuItem("Abrir o jogo", "Abre o Hookshot pelo companion (para ler a memória)")
+	launch := systray.AddMenuItem("Iniciar o jogo", "Abre o Hookshot pelo companion (para ler a memória)")
+	settings := systray.AddMenuItem("Configurações", "Jogo, IP, porta e intervalo de leitura")
 	readNow := systray.AddMenuItem("Ler a memória agora", "Lê o progresso do jogo agora")
 	status := systray.AddMenuItem("…", "")
 	status.Disable()
@@ -101,6 +102,8 @@ func (t *Tray) ready() {
 			select {
 			case <-open.ClickedCh:
 				t.openPage()
+			case <-settings.ClickedCh:
+				OpenBrowser(t.URL() + "/#settings")
 			case <-launch.ClickedCh:
 				c := t.Config.Get()
 				if err := t.Launcher.Launch(c.GamePath, c.GamePrefix); err != nil {
@@ -120,6 +123,9 @@ func (t *Tray) ready() {
 }
 
 func trayStatus(s engine.Snapshot) string {
+	if s.Source == "" {
+		return "iniciando…" // no state published yet
+	}
 	src := map[string]string{"live": "ao vivo", "save": "pelo save", "none": "sem save"}[s.Source]
 	if src == "" {
 		src = s.Source
@@ -127,10 +133,13 @@ func trayStatus(s engine.Snapshot) string {
 	return fmt.Sprintf("%s · %g corações · %d Skulltulas · %.1f%%", src, s.Summary.Hearts, s.Summary.Tokens, s.Summary.Percent)
 }
 
-func (t *Tray) openPage() {
-	cmd := exec.Command("xdg-open", t.URL)
+func (t *Tray) openPage() { OpenBrowser(t.URL()) }
+
+// OpenBrowser: url in the desktop's browser (xdg-open).
+func OpenBrowser(url string) {
+	cmd := exec.Command("xdg-open", url)
 	if err := cmd.Start(); err != nil {
-		log.Printf("opening %s: %v", t.URL, err)
+		log.Printf("opening %s: %v", url, err)
 		return
 	}
 	go func() { _ = cmd.Wait() }() // xdg-open's own exit status says nothing useful
