@@ -16,9 +16,52 @@ import (
 func (e *Engine) saveDir() string {
 	c := e.cfg.Get()
 	if c.SaveDir != "" {
-		return c.SaveDir
+		return ResolveSaveDir(c.SaveDir)
 	}
 	return AutoSaveDir(c.GamePath)
+}
+
+// ResolveSaveDir: the folder holding slot_* for a save folder as typed:
+// "~" and $VARS expanded, and Hookshot's save root (holding one folder per
+// user id) taken down to the user folder written last.
+func ResolveSaveDir(dir string) string {
+	dir = strings.TrimSpace(dir)
+	if dir == "~" || strings.HasPrefix(dir, "~/") {
+		if home, err := os.UserHomeDir(); err == nil {
+			dir = home + dir[1:]
+		}
+	}
+	dir = filepath.Clean(os.ExpandEnv(dir))
+	if _, t := newestSlot(dir); !t.IsZero() {
+		return dir
+	}
+	if user, _ := newestUserDir(dir); user != "" {
+		return user
+	}
+	return dir
+}
+
+// HasSaves: dir holds at least one slot_*/progress.sav.
+func HasSaves(dir string) bool {
+	_, t := newestSlot(dir)
+	return !t.IsZero()
+}
+
+// newestUserDir: in a save root, the user folder whose slots were written last.
+func newestUserDir(root string) (string, time.Time) {
+	var best string
+	var bestTime time.Time
+	users, _ := os.ReadDir(root)
+	for _, u := range users {
+		if !u.IsDir() {
+			continue
+		}
+		dir := filepath.Join(root, u.Name())
+		if _, t := newestSlot(dir); !t.IsZero() && t.After(bestTime) {
+			best, bestTime = dir, t
+		}
+	}
+	return best, bestTime
 }
 
 func (e *Engine) followSave() bool {
@@ -110,15 +153,8 @@ func AutoSaveDir(gamePath string) string {
 	var best string
 	var bestTime time.Time
 	for _, root := range roots {
-		users, _ := os.ReadDir(root)
-		for _, u := range users {
-			if !u.IsDir() {
-				continue
-			}
-			dir := filepath.Join(root, u.Name())
-			if _, t := newestSlot(dir); !t.IsZero() && t.After(bestTime) {
-				best, bestTime = dir, t
-			}
+		if dir, t := newestUserDir(root); dir != "" && t.After(bestTime) {
+			best, bestTime = dir, t
 		}
 	}
 	return best
