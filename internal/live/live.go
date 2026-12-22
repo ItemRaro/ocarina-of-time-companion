@@ -1,4 +1,6 @@
-package main
+// Package live finds and reads the game's progress tables in its memory,
+// read-only, through /proc/<pid>/mem.
+package live
 
 // Live progress from the running game's memory, read-only. Port of Boomerang
 // Tracker's src/gamedata/live.ts (docs/live-memory.md there): the game keeps
@@ -16,6 +18,8 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/gamedata"
 )
 
 type Mem interface {
@@ -39,7 +43,6 @@ var layouts = []typeLayout{
 }
 
 const (
-	stageKey   = 0x1d6189da // String64: the current stage, e.g. "LostWood_Child"
 	b64Stride  = 16
 	b64Value   = 12
 	b64Min     = 1000
@@ -49,7 +52,7 @@ const (
 
 // Where Hookshot (Windows v2.1.0), Longshot and Triforce kept the Bool table:
 // tried first, then the heap is swept.
-var defaultHints = []uint64{0x1010_99f4_f418, 0x1010_7eea_f418, 0x1010_8bda_f418}
+var DefaultHints = []uint64{0x1010_99f4_f418, 0x1010_7eea_f418, 0x1010_8bda_f418}
 
 const heapLow, heapHigh = 0x1010_0000_0000, 0x1011_c000_0000
 
@@ -61,7 +64,7 @@ type recordTable struct {
 	Vtable uint64
 }
 
-type LiveTables struct {
+type Tables struct {
 	Records  []recordTable
 	B64Start uint64
 	B64Count int
@@ -143,7 +146,7 @@ func findB64Runs(buf []byte, base uint64) []run {
 	return out
 }
 
-func liveValue(buf []byte, at int, t string) Value {
+func liveValue(buf []byte, at int, t string) gamedata.Value {
 	switch t {
 	case "Bool":
 		return buf[at] != 0
@@ -159,10 +162,10 @@ func liveValue(buf []byte, at int, t string) Value {
 	return int64(le.Uint32(buf[at:])) // Enum
 }
 
-func sameValue(a, b Value) bool { return a == b }
+func sameValue(a, b gamedata.Value) bool { return a == b }
 
 // Locate the live tables within window bytes either side of hint.
-func Locate(mem Mem, ref *GameData, hint uint64, window int) *LiveTables {
+func Locate(mem Mem, ref *gamedata.GameData, hint uint64, window int) *Tables {
 	lo := uint64(0)
 	if hint > uint64(window) {
 		lo = hint - uint64(window)
@@ -171,14 +174,14 @@ func Locate(mem Mem, ref *GameData, hint uint64, window int) *LiveTables {
 	if buf == nil {
 		return nil
 	}
-	byType := map[string]map[uint32]Value{}
+	byType := map[string]map[uint32]gamedata.Value{}
 	for h, e := range ref.Entries {
 		if byType[e.Type] == nil {
-			byType[e.Type] = map[uint32]Value{}
+			byType[e.Type] = map[uint32]gamedata.Value{}
 		}
 		byType[e.Type][h] = e.Value
 	}
-	t := &LiveTables{}
+	t := &Tables{}
 	for _, L := range layouts {
 		refs := byType[L.Type]
 		if len(refs) == 0 {
@@ -259,14 +262,14 @@ func readWindow(mem Mem, lo uint64, n int) []byte {
 
 // LiveRead: the reference save with every Bool, Int and Enum value and the
 // 64-bit key set replaced by what the game has right now.
-type LiveRead struct {
-	Data        *GameData
+type Read struct {
+	Data        *gamedata.GameData
 	Fingerprint string
 	Stage       string
 	Matches     bool // same playthrough as the save, and in game
 }
 
-func ReadLive(mem Mem, t *LiveTables, ref *GameData) *LiveRead {
+func ReadTables(mem Mem, t *Tables, ref *gamedata.GameData) *Read {
 	raws := make([][]byte, len(t.Records))
 	for n, r := range t.Records {
 		L := layoutOf(r.Type)
@@ -281,13 +284,13 @@ func ReadLive(mem Mem, t *LiveTables, ref *GameData) *LiveRead {
 	if kb == nil {
 		return nil
 	}
-	g := &GameData{Entries: make(map[uint32]Entry, len(ref.Entries)), Bool64: map[uint64]bool{}}
+	g := &gamedata.GameData{Entries: make(map[uint32]gamedata.Entry, len(ref.Entries)), Bool64: map[uint64]bool{}}
 	for h, e := range ref.Entries {
 		g.Entries[h] = e
 	}
 	var fp bytes.Buffer
 	refTrue, keptTrue := 0, 0
-	out := &LiveRead{Data: g}
+	out := &Read{Data: g}
 	for n, r := range t.Records {
 		L := layoutOf(r.Type)
 		b := raws[n]
@@ -303,8 +306,8 @@ func ReadLive(mem Mem, t *LiveTables, ref *GameData) *LiveRead {
 					keptTrue++
 				}
 			}
-			g.Entries[h] = Entry{r.Type, v}
-			if h == stageKey {
+			g.Entries[h] = gamedata.Entry{Type: r.Type, Value: v}
+			if h == gamedata.StageKey {
 				out.Stage, _ = v.(string)
 			}
 		}

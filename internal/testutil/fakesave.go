@@ -1,4 +1,7 @@
-package main
+// Package testutil: a fake progress.sav encoder (the inverse of
+// gamedata.ParseGameData), a fake game keeping the live tables in its memory
+// the way Boomerang documents the game's, and small test helpers.
+package testutil
 
 // Test helpers: a save encoder (the inverse of ParseGameData) and a fake game
 // memory laid out the way Boomerang documents the game's live tables.
@@ -8,9 +11,11 @@ import (
 	"fmt"
 	"math/rand"
 	"sort"
+
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/gamedata"
 )
 
-type fakeSave struct {
+type Save struct {
 	Bools    map[uint32]bool
 	Ints     map[uint32]int32
 	Enums    map[uint32]uint32
@@ -20,11 +25,11 @@ type fakeSave struct {
 	BoolArrs map[uint32][]bool
 }
 
-// newFakeSave: enough records of each type for the live table search (it
+// NewSave: enough records of each type for the live table search (it
 // wants at least 2000 Bools, 200 Ints, 30 Enums and 1000 placed objects).
-func newFakeSave() *fakeSave {
+func NewSave() *Save {
 	r := rand.New(rand.NewSource(7))
-	s := &fakeSave{Bools: map[uint32]bool{}, Ints: map[uint32]int32{}, Enums: map[uint32]uint32{},
+	s := &Save{Bools: map[uint32]bool{}, Ints: map[uint32]int32{}, Enums: map[uint32]uint32{},
 		Strings: map[uint32]string{}, BoolArrs: map[uint32][]bool{}}
 	for len(s.Bools) < 2500 {
 		s.Bools[r.Uint32()|1] = r.Intn(3) == 0
@@ -49,7 +54,7 @@ func newFakeSave() *fakeSave {
 	return s
 }
 
-func (s *fakeSave) setB64(k uint64, on bool) {
+func (s *Save) SetB64(k uint64, on bool) {
 	found := false
 	for _, x := range s.AllB64 {
 		found = found || x == k
@@ -80,7 +85,7 @@ func sortedKeys[V any](m map[uint32]V) []uint32 {
 
 // Encode a progress.sav: sections Bool(0), BoolArray(1), Int(2), Enum(6),
 // String64(16), Bool64bitKey(32).
-func (s *fakeSave) Encode() []byte {
+func (s *Save) Encode() []byte {
 	le := binary.LittleEndian
 	type rec struct{ hash, value uint32 }
 	var recs []rec
@@ -144,7 +149,7 @@ func (s *fakeSave) Encode() []byte {
 		data = append(data, kb...)
 	}
 	out := make([]byte, dataStart, dataStart+len(data))
-	le.PutUint32(out, saveMagic)
+	le.PutUint32(out, gamedata.SaveMagic)
 	le.PutUint32(out[4:], 0x002d80eb)
 	le.PutUint32(out[8:], uint32(dataStart))
 	for i, r := range recs {
@@ -157,7 +162,7 @@ func (s *fakeSave) Encode() []byte {
 // Tables: the game's live tables for this state, as one block of memory
 // (index map, then the record array, per type; then the 64-bit-key table).
 // Returns the block and the offset of the Bool records.
-func (s *fakeSave) Tables() ([]byte, int) {
+func (s *Save) Tables() ([]byte, int) {
 	le := binary.LittleEndian
 	// One allocation, never grown: append reallocations would leave stale
 	// partial copies of the tables in the fake game's heap for the search to find.
@@ -216,23 +221,23 @@ func (s *fakeSave) Tables() ([]byte, int) {
 	return mem, boolAt
 }
 
-// fakeMem: a block of memory at a host address.
-type fakeMem struct {
-	base uint64
-	buf  []byte
+// Mem: a block of memory at a host address.
+type Mem struct {
+	Base uint64
+	Buf  []byte
 }
 
-func (m *fakeMem) Read(addr uint64, n int) []byte {
-	if addr < m.base || addr+uint64(n) > m.base+uint64(len(m.buf)) {
+func (m *Mem) Read(addr uint64, n int) []byte {
+	if addr < m.Base || addr+uint64(n) > m.Base+uint64(len(m.Buf)) {
 		// a partly mapped read: return what is mapped, zero the rest (like the
 		// real reader's window), or nil when none of it is
-		lo, hi := max(addr, m.base), min(addr+uint64(n), m.base+uint64(len(m.buf)))
+		lo, hi := max(addr, m.Base), min(addr+uint64(n), m.Base+uint64(len(m.Buf)))
 		if lo >= hi {
 			return nil
 		}
 		out := make([]byte, n)
-		copy(out[lo-addr:], m.buf[lo-m.base:hi-m.base])
+		copy(out[lo-addr:], m.Buf[lo-m.Base:hi-m.Base])
 		return out
 	}
-	return append([]byte(nil), m.buf[addr-m.base:addr-m.base+uint64(n)]...)
+	return append([]byte(nil), m.Buf[addr-m.Base:addr-m.Base+uint64(n)]...)
 }

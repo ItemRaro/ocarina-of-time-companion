@@ -1,9 +1,9 @@
-package main
+package live
 
 // Linux access to the game's memory: /proc/<pid>/mem, read-only, and
 // /proc/<pid>/maps to know what is mapped. With the usual Yama setting
 // (kernel.yama.ptrace_scope = 1) a process may only read the memory of its
-// own descendants, which is why the companion starts the game itself (see
+// own Descendants, which is why the companion starts the game itself (see
 // launcher.go): nothing has to be changed in the system.
 
 import (
@@ -16,25 +16,25 @@ import (
 	"strings"
 )
 
-type procMem struct {
+type ProcMem struct {
 	f *os.File
 }
 
-func openProcMem(pid int) (*procMem, error) {
+func Open(pid int) (*ProcMem, error) {
 	f, err := os.Open(fmt.Sprintf("/proc/%d/mem", pid)) // O_RDONLY: never written
 	if err != nil {
 		return nil, err
 	}
-	return &procMem{f}, nil
+	return &ProcMem{f}, nil
 }
 
-// processExe: the program a process runs now ("" if it can't be told).
-func processExe(pid int) string {
+// ProcessExe: the program a process runs now ("" if it can't be told).
+func ProcessExe(pid int) string {
 	exe, _ := os.Readlink(fmt.Sprintf("/proc/%d/exe", pid))
 	return exe
 }
 
-func (m *procMem) Read(addr uint64, n int) []byte {
+func (m *ProcMem) Read(addr uint64, n int) []byte {
 	if n <= 0 || addr > 1<<62 {
 		return nil
 	}
@@ -46,23 +46,23 @@ func (m *procMem) Read(addr uint64, n int) []byte {
 	return b
 }
 
-func (m *procMem) Close() {
+func (m *ProcMem) Close() {
 	if err := m.f.Close(); err != nil {
 		log.Printf("closing the game's memory: %v", err)
 	}
 }
 
-type region struct{ lo, hi uint64 }
+type Region struct{ lo, hi uint64 }
 
-// readableRegions: the process's readable private/anonymous mappings of at
+// ReadableRegions: the process's readable private/anonymous mappings of at
 // least minSize bytes (the guest memory; file-backed libraries are left out).
-func readableRegions(pid int, minSize uint64) []region {
+func ReadableRegions(pid int, minSize uint64) []Region {
 	f, err := os.Open(fmt.Sprintf("/proc/%d/maps", pid))
 	if err != nil {
 		return nil
 	}
 	defer func() { _ = f.Close() }() // read-only: nothing to lose on close
-	var out []region
+	var out []Region
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		fields := strings.Fields(sc.Text())
@@ -81,50 +81,50 @@ func readableRegions(pid int, minSize uint64) []region {
 		if err1 != nil || err2 != nil || hi-lo < minSize {
 			continue
 		}
-		out = append(out, region{lo, hi})
+		out = append(out, Region{lo, hi})
 	}
 	return out
 }
 
-// sweepPlan: where to look for the tables, in order. The recomps map guest
+// SweepPlan: where to look for the tables, in order. The recomps map guest
 // memory at a fixed host base (Windows: heap at 0x1010_0000_0000); whatever
 // part of the heap range is mapped goes first, then every other big block,
 // biggest first.
-type sweepWindow struct {
-	at   uint64
-	half int
+type SweepWindow struct {
+	At   uint64
+	Half int
 }
 
-const sweepHalf = 64 << 20
+const SweepHalf = 64 << 20
 
-func sweepPlan(regions []region) []sweepWindow {
-	var heap, other []region
+func SweepPlan(regions []Region) []SweepWindow {
+	var heap, other []Region
 	for _, r := range regions {
 		if r.hi > heapLow && r.lo < heapHigh {
-			heap = append(heap, region{max(r.lo, heapLow), min(r.hi, heapHigh)})
+			heap = append(heap, Region{max(r.lo, heapLow), min(r.hi, heapHigh)})
 		} else if r.hi-r.lo >= 16<<20 {
 			other = append(other, r)
 		}
 	}
 	sort.Slice(other, func(i, j int) bool { return other[i].hi-other[i].lo > other[j].hi-other[j].lo })
-	var out []sweepWindow
-	step := uint64(sweepHalf*2 - 8<<20)
+	var out []SweepWindow
+	step := uint64(SweepHalf*2 - 8<<20)
 	for _, r := range append(merge(heap), other...) {
-		if r.hi-r.lo <= 2*sweepHalf {
+		if r.hi-r.lo <= 2*SweepHalf {
 			half := (r.hi - r.lo + 1) / 2
-			out = append(out, sweepWindow{r.lo + half, int(half)})
+			out = append(out, SweepWindow{r.lo + half, int(half)})
 			continue
 		}
-		for at := r.lo + sweepHalf; at-sweepHalf < r.hi; at += step {
-			out = append(out, sweepWindow{at, sweepHalf})
+		for at := r.lo + SweepHalf; at-SweepHalf < r.hi; at += step {
+			out = append(out, SweepWindow{at, SweepHalf})
 		}
 	}
 	return out
 }
 
-func merge(rs []region) []region {
+func merge(rs []Region) []Region {
 	sort.Slice(rs, func(i, j int) bool { return rs[i].lo < rs[j].lo })
-	var out []region
+	var out []Region
 	for _, r := range rs {
 		if n := len(out); n > 0 && r.lo <= out[n-1].hi+8<<20 {
 			out[n-1].hi = max(out[n-1].hi, r.hi)
@@ -135,8 +135,8 @@ func merge(rs []region) []region {
 	return out
 }
 
-// descendants: pid and every process below it.
-func descendants(pid int) []int {
+// Descendants: pid and every process below it.
+func Descendants(pid int) []int {
 	children := map[int][]int{}
 	entries, _ := os.ReadDir("/proc")
 	for _, e := range entries {
@@ -168,11 +168,11 @@ func descendants(pid int) []int {
 	return out
 }
 
-// biggestProcess: the descendant using the most memory, which is the game
+// BiggestProcess: the descendant using the most memory, which is the game
 // itself (not an AppImage wrapper or a shell around it).
-func biggestProcess(root int) int {
+func BiggestProcess(root int) int {
 	best, bestRSS := 0, -1
-	for _, p := range descendants(root) {
+	for _, p := range Descendants(root) {
 		b, err := os.ReadFile(fmt.Sprintf("/proc/%d/statm", p))
 		if err != nil {
 			continue

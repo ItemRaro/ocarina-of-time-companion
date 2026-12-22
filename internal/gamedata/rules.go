@@ -1,4 +1,4 @@
-package main
+package gamedata
 
 // The "detect" rules of data/save-mapping.json (port of Boomerang Tracker's
 // src/gamedata/detect.ts):
@@ -42,7 +42,7 @@ const (
 	Unknown State = "unknown"
 )
 
-func (r Rule) hash() uint32 {
+func (r Rule) Hash() uint32 {
 	if r.Key != "" {
 		v, _ := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(r.Key), "0x"), 16, 32)
 		return uint32(v)
@@ -50,13 +50,13 @@ func (r Rule) hash() uint32 {
 	return Murmur3(r.Name)
 }
 
-func parseB64(s string) uint64 {
+func ParseB64(s string) uint64 {
 	v, _ := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(s), "0x"), 16, 64)
 	return v
 }
 
-func (g *GameData) read(r Rule) (Value, bool) {
-	e, ok := g.Entries[r.hash()]
+func (g *GameData) Read(r Rule) (Value, bool) {
+	e, ok := g.Entries[r.Hash()]
 	if !ok {
 		return nil, false
 	}
@@ -70,7 +70,7 @@ func (g *GameData) read(r Rule) (Value, bool) {
 	return e.Value, true
 }
 
-func number(v Value) (float64, bool) {
+func Number(v Value) (float64, bool) {
 	switch x := v.(type) {
 	case bool:
 		if x {
@@ -93,7 +93,7 @@ func (r Rule) Evaluate(g *GameData) State {
 		}
 		return No
 	case r.B64 != "":
-		if g.Bool64[parseB64(r.B64)] {
+		if g.Bool64[ParseB64(r.B64)] {
 			return Yes
 		}
 		return No
@@ -143,11 +143,11 @@ func (r Rule) Evaluate(g *GameData) State {
 	case r.Sum != nil:
 		total := 0.0
 		for _, n := range r.Sum {
-			v, ok := g.read(Rule{Name: n})
+			v, ok := g.Read(Rule{Name: n})
 			if !ok {
 				return Unknown
 			}
-			f, _ := number(v)
+			f, _ := Number(v)
 			total += f
 		}
 		if r.Gte != nil && total >= *r.Gte {
@@ -155,7 +155,7 @@ func (r Rule) Evaluate(g *GameData) State {
 		}
 		return No
 	}
-	v, ok := g.read(r)
+	v, ok := g.Read(r)
 	if !ok {
 		return Unknown
 	}
@@ -172,13 +172,13 @@ func (r Rule) Evaluate(g *GameData) State {
 		return No
 	}
 	if r.Gte != nil || r.Lte != nil {
-		n, ok := number(v)
+		n, ok := Number(v)
 		if !ok || (r.Gte != nil && n < *r.Gte) || (r.Lte != nil && n > *r.Lte) {
 			return No
 		}
 		return Yes
 	}
-	n, _ := number(v)
+	n, _ := Number(v)
 	return boolState(n > 0)
 }
 
@@ -200,7 +200,7 @@ func equals(v Value, raw json.RawMessage) bool {
 		if _, isBool := v.(bool); isBool {
 			return false
 		}
-		n, ok := number(v)
+		n, ok := Number(v)
 		return ok && n == w
 	}
 	return false
@@ -226,11 +226,11 @@ func (c CounterRule) Evaluate(g *GameData) (int, bool) {
 	n := 0
 	switch {
 	case c.Value != nil:
-		v, ok := g.read(*c.Value)
+		v, ok := g.Read(*c.Value)
 		if !ok {
 			return 0, false
 		}
-		f, _ := number(v)
+		f, _ := Number(v)
 		n = int(f)
 	case c.CountOf != nil:
 		for _, r := range c.CountOf {
@@ -243,8 +243,8 @@ func (c CounterRule) Evaluate(g *GameData) (int, bool) {
 		}
 	case c.SumOf != nil:
 		for _, name := range c.SumOf {
-			if v, ok := g.read(Rule{Name: name}); ok {
-				f, _ := number(v)
+			if v, ok := g.Read(Rule{Name: name}); ok {
+				f, _ := Number(v)
 				n += int(f)
 			}
 		}

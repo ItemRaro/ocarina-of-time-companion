@@ -1,4 +1,4 @@
-package main
+package store
 
 // Videos and pictures the player attached to a row ("how to get there"),
 // kept in ~/.config/oot-companion/media.json and shown in the row's window.

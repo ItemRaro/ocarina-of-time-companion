@@ -1,4 +1,5 @@
-package main
+// Package tray puts the companion in the system tray.
+package tray
 
 // The tray icon (StatusNotifierItem over the session D-Bus, through
 // fyne.io/systray: pure Go, no cgo): open the page, start the game, read now,
@@ -17,21 +18,26 @@ import (
 	"time"
 
 	"fyne.io/systray"
+
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/config"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/engine"
+	"shiva.ddns.net/aerona-bot/oot-companion/internal/launcher"
 )
 
-//go:embed assets/tray.png
+//go:embed tray.png
 var trayIcon []byte
 
+// Tray: the icon and its menu.
 type Tray struct {
-	url      string
-	engine   *Engine
-	launcher *Launcher
-	cfg      *ConfigStore
-	stop     func() // stops the web server before the process ends
+	URL      string // the page, opened with xdg-open
+	Engine   *engine.Engine
+	Launcher *launcher.Launcher
+	Config   *config.Store
+	Stop     func() // stops the web server before the process ends
 }
 
-// trayAvailable: a desktop session bus to put an icon on.
-func trayAvailable() bool {
+// Available: a desktop session bus to put an icon on.
+func Available() bool {
 	if os.Getenv("DBUS_SESSION_BUS_ADDRESS") != "" {
 		return true
 	}
@@ -43,8 +49,8 @@ func trayAvailable() bool {
 	return false
 }
 
-// localURL: the page's address on this machine.
-func localURL(listenAddr string) string {
+// LocalURL: the page's address on this machine.
+func LocalURL(listenAddr string) string {
 	_, port, err := net.SplitHostPort(listenAddr)
 	if err != nil {
 		return "http://" + listenAddr
@@ -55,8 +61,8 @@ func localURL(listenAddr string) string {
 // Run blocks until "Stop" is chosen in the menu (or Quit is called).
 func (t *Tray) Run() {
 	systray.Run(t.ready, func() {
-		if t.stop != nil {
-			t.stop()
+		if t.Stop != nil {
+			t.Stop()
 		}
 	})
 }
@@ -78,11 +84,11 @@ func (t *Tray) ready() {
 		tick := time.NewTicker(2 * time.Second)
 		defer tick.Stop()
 		for {
-			s := t.engine.Snapshot()
+			s := t.Engine.Snapshot()
 			text := trayStatus(s)
 			status.SetTitle(text)
 			systray.SetTooltip("OoT Companion: " + text)
-			if s.Live.PID != 0 || t.cfg.Get().GamePath == "" {
+			if s.Live.PID != 0 || t.Config.Get().GamePath == "" {
 				launch.Disable()
 			} else {
 				launch.Enable()
@@ -96,14 +102,14 @@ func (t *Tray) ready() {
 			case <-open.ClickedCh:
 				t.openPage()
 			case <-launch.ClickedCh:
-				c := t.cfg.Get()
-				if err := t.launcher.Launch(c.GamePath, c.GamePrefix); err != nil {
+				c := t.Config.Get()
+				if err := t.Launcher.Launch(c.GamePath, c.GamePrefix); err != nil {
 					log.Printf("can't start the game: %v", err)
 				} else {
-					t.engine.Poke()
+					t.Engine.Poke()
 				}
 			case <-readNow.ClickedCh:
-				t.engine.ReadNow()
+				t.Engine.ReadNow()
 			case <-quit.ClickedCh:
 				systray.Quit()
 				return
@@ -113,7 +119,7 @@ func (t *Tray) ready() {
 	}()
 }
 
-func trayStatus(s Snapshot) string {
+func trayStatus(s engine.Snapshot) string {
 	src := map[string]string{"live": "ao vivo", "save": "pelo save", "none": "sem save"}[s.Source]
 	if src == "" {
 		src = s.Source
@@ -122,9 +128,9 @@ func trayStatus(s Snapshot) string {
 }
 
 func (t *Tray) openPage() {
-	cmd := exec.Command("xdg-open", t.url)
+	cmd := exec.Command("xdg-open", t.URL)
 	if err := cmd.Start(); err != nil {
-		log.Printf("opening %s: %v", t.url, err)
+		log.Printf("opening %s: %v", t.URL, err)
 		return
 	}
 	go func() { _ = cmd.Wait() }() // xdg-open's own exit status says nothing useful
