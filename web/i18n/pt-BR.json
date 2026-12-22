@@ -1,0 +1,2466 @@
+{
+ "_note": "Textos em português do Brasil. Os nomes do jogo seguem a tradução brasileira mais comum; se algum estiver diferente do seu jogo, crie ~/.config/oot-companion/pt-BR.json só com o que quer trocar (ex.: {\"areas\": {\"Lost Woods\": \"Bosque Perdido\"}}) e recarregue a página.",
+ "ui": {
+  "overview": "Visão geral",
+  "important": "Principais",
+  "more": "Mais",
+  "settings": "Configurações",
+  "searchPlaceholder": "Buscar em tudo (nome, região, como achar)…",
+  "readNow": "Ler agora",
+  "live": "Ao vivo",
+  "save": "Salvar",
+  "none": "Sem save",
+  "offline": "Desconectado",
+  "liveRead": "lido às {at}",
+  "liveNext": "próxima em {in}",
+  "liveEveryShort": "a cada {every}",
+  "all": "Todos",
+  "child": "Criança",
+  "adult": "Adulto",
+  "both": "Qualquer idade",
+  "anyAge": "Qualquer idade",
+  "missingOnly": "Só o que falta",
+  "byArea": "Por região",
+  "allDone": "Tudo feito aqui!",
+  "nothing": "Nada encontrado.",
+  "hearts": "Corações",
+  "tokens": "Skulltulas Douradas",
+  "percent": "100%",
+  "doneOf": "{done} de {total}",
+  "ageSplit": "Criança {c} · Adulto {a}",
+  "stDone": "Feito",
+  "stMissing": "Falta",
+  "stUnknown": "Não sabido",
+  "stHand": "Marcado à mão",
+  "readFromGame": "Lido do jogo",
+  "byHand": "O jogo não informa: marque à mão",
+  "guess": "regra incerta",
+  "unsure": "local não confirmado",
+  "night": "À noite",
+  "howToFind": "Como encontrar",
+  "tip": "Dica",
+  "needs": "Você vai precisar de",
+  "route": "Como chegar",
+  "routeFrom": "Saindo de {start} ({age}), pelo mapa do jogo:",
+  "warp": "Atalho: toque {song} para se teleportar perto.",
+  "orOption": "ou",
+  "media": "Vídeos e imagens",
+  "mediaNone": "Ainda não há vídeo nem imagem salvos para este. Procure um nos botões abaixo e cole o link aqui: ele fica guardado para todos os aparelhos.",
+  "mediaAdd": "Adicionar",
+  "mediaPlaceholder": "Cole um link do YouTube, de imagem ou de vídeo",
+  "mediaRemove": "Remover",
+  "searchVideo": "Vídeos no YouTube (inglês)",
+  "searchVideoPt": "Vídeos em português",
+  "searchWeb": "Guias na web",
+  "tickDone": "Marcar como feito",
+  "untick": "Desmarcar",
+  "prev": "Anterior",
+  "next": "Próximo",
+  "recentFound": "Acabou de pegar",
+  "recentNone": "Nada novo nesta sessão ainda.",
+  "flags": "Flags que o jogo acabou de mudar",
+  "flagsHint": "ajuda a descobrir a flag de um item marcado à mão: entre no lugar e veja o que muda",
+  "found": "Pegou!",
+  "gamePath": "Pasta ou binário do Hookshot",
+  "saveDir": "Pasta dos saves (com slot_00, slot_01…; vazio = encontrar sozinho)",
+  "liveEvery": "Ler a memória do jogo a cada",
+  "liveEveryHint": "1s (tempo real, o padrão), 30s, 5m… Só leitura: o jogo nunca é pausado. Os saves são lidos sempre, assim que o jogo grava.",
+  "launch": "Abrir o jogo",
+  "moreCards": "Categorias na barra lateral",
+  "starts": "Abre: {p}",
+  "notSet": "Não configurado: a página segue só os saves.",
+  "foundSaves": "Encontrado: {p}",
+  "noSaves": "Nenhuma pasta de saves encontrada ainda.",
+  "controlOnly": "Configurações e abrir o jogo só funcionam no computador onde o companion roda.",
+  "areaOther": "Outros lugares",
+  "slotSaved": "{slot}, salvo em {at}",
+  "ageStart": {
+   "child": "criança",
+   "adult": "adulto"
+  },
+  "code": {
+   "off": "Abra o jogo pela ⚙ para acompanhar ao vivo; até lá a página segue os saves.",
+   "exited": "O jogo foi fechado: voltando para os saves.",
+   "no-access": "Não consegui ler a memória do jogo: {d}",
+   "no-save": "Ainda sem save: salve uma vez no jogo (o save diz ao companion onde procurar).",
+   "no-tables": "Tabelas de progresso ainda não encontradas. Carregue seu arquivo no jogo.",
+   "searching": "Procurando as tabelas de progresso na memória do jogo ({d})…",
+   "moved": "As tabelas mudaram de lugar; procurando de novo…",
+   "other-file": "O jogo não está no arquivo do save mais novo (tela de título ou outro arquivo): mostrando o save."
+  },
+  "needWords": {
+   "child": "Criança",
+   "adult": "Adulto",
+   "tokens": "{n} Skulltulas Douradas"
+  },
+  "liveRealtime": "tempo real",
+  "gamePrefix": "Prefixo ao abrir (wrappers e variáveis)",
+  "gamePrefixHint": "Como a opção de inicialização da Steam: game-performance, gamemoderun mangohud, DXVK_HUD=1 game-performance… %command% marca onde entra o jogo, se não for no fim.",
+  "srcSave": "Pelo save"
+ },
+ "categories": {
+  "heart_pieces": {
+   "label": "Pedaços de Coração"
+  },
+  "heart_containers": {
+   "label": "Recipientes de Coração"
+  },
+  "gold_skulltulas": {
+   "label": "Skulltulas Douradas"
+  },
+  "songs": {
+   "label": "Canções"
+  },
+  "equipment": {
+   "label": "Equipamentos"
+  },
+  "items": {
+   "label": "Itens"
+  },
+  "key_items": {
+   "label": "Itens-chave"
+  },
+  "masks": {
+   "label": "Máscaras"
+  },
+  "bottles": {
+   "label": "Garrafas"
+  },
+  "great_fairies": {
+   "label": "Grandes Fadas"
+  },
+  "capacity": {
+   "label": "Aumentos de capacidade"
+  },
+  "stones_medallions": {
+   "label": "Pedras e Medalhões"
+  },
+  "dungeons": {
+   "label": "Masmorras concluídas"
+  },
+  "bosses": {
+   "label": "Chefes"
+  },
+  "mini_bosses": {
+   "label": "Subchefes"
+  },
+  "side_quests": {
+   "label": "Missões secundárias"
+  },
+  "big_poes": {
+   "label": "Grandes Poes vendidos"
+  },
+  "skulltula_rewards": {
+   "label": "Prêmios da Casa das Skulltulas"
+  },
+  "child_trade": {
+   "label": "Trocas (criança)"
+  },
+  "adult_trade": {
+   "label": "Trocas (adulto)"
+  },
+  "magic_beans_planted": {
+   "label": "Feijões Mágicos plantados"
+  },
+  "dungeon_items": {
+   "label": "Mapas, Bússolas e Chaves-Mestras"
+  },
+  "room_keys": {
+   "label": "Chaves pequenas"
+  },
+  "hall_of_fallen_foes": {
+   "label": "Salão dos Inimigos Derrotados"
+  },
+  "grottos": {
+   "label": "Grutas e cavernas",
+   "note": "Marcadas à mão: as flags do jogo para as grutas ainda não foram mapeadas. Lista do N64."
+  },
+  "fairy_fountains": {
+   "label": "Fontes de Fadas",
+   "note": "Marcadas à mão (as Grandes Fadas são lidas do jogo, na categoria delas). Lista do N64."
+  }
+ },
+ "areas": {
+  "Bottom of the Well": "Fundo do Poço",
+  "Darkness": "Trevas",
+  "Death Mountain": "Montanha da Morte",
+  "Death Mountain Crater": "Cratera da Montanha da Morte",
+  "Death Mountain Trail": "Trilha da Montanha da Morte",
+  "Desert": "Deserto",
+  "Desert Colossus": "Colosso do Deserto",
+  "Dodongo's Cavern": "Caverna dos Dodongos",
+  "Field and Castle": "Campo e Castelo",
+  "Fire Temple": "Templo do Fogo",
+  "Forest": "Floresta",
+  "Forest Temple": "Templo da Floresta",
+  "Ganon's Castle": "Castelo de Ganon",
+  "Gerudo Fortress": "Fortaleza Gerudo",
+  "Gerudo Training Ground": "Campo de Treinamento Gerudo",
+  "Gerudo Valley": "Vale Gerudo",
+  "Goron City": "Cidade Goron",
+  "Graveyard": "Cemitério",
+  "Great Deku Tree": "Grande Árvore Deku",
+  "Haunted Wasteland": "Deserto Assombrado",
+  "Haunted Wasteland (Mirage Desert)": "Deserto Assombrado (Deserto da Miragem)",
+  "Hyrule Castle": "Castelo de Hyrule",
+  "Hyrule Castle (outside Ganon's Castle)": "Castelo de Hyrule (fora do Castelo de Ganon)",
+  "Hyrule Castle Town": "Cidade do Castelo de Hyrule",
+  "Hyrule Field": "Campo de Hyrule",
+  "Hyrule Field (near Gerudo Valley)": "Campo de Hyrule (perto do Vale Gerudo)",
+  "Ice Cavern": "Caverna de Gelo",
+  "Kakariko Village": "Vila Kakariko",
+  "Kokiri Forest": "Floresta Kokiri",
+  "Lake Hylia": "Lago Hylia",
+  "Lake Hylia (Lakeside Laboratory)": "Lago Hylia (Laboratório do Lago)",
+  "Lon Lon Ranch": "Rancho Lon Lon",
+  "Lord Jabu-Jabu's Belly": "Barriga do Lorde Jabu-Jabu",
+  "Lost Woods": "Bosque Perdido",
+  "Mountain": "Montanha",
+  "Sacred Forest Meadow": "Prado do Bosque Sagrado",
+  "Shadow Temple": "Templo das Sombras",
+  "Spirit Temple": "Templo do Espírito",
+  "Temple of Time": "Templo do Tempo",
+  "Water": "Água",
+  "Water Temple": "Templo da Água",
+  "Zora's Domain": "Domínio Zora",
+  "Zora's Fountain": "Fonte Zora",
+  "Zora's River": "Rio Zora"
+ },
+ "labels": {
+  "KokiriSword": "Espada Kokiri",
+  "MasterSword": "Espada Mestra",
+  "DekuShield": "Escudo Deku",
+  "HylianShield": "Escudo Hyliano",
+  "MirrorShield": "Escudo Espelhado",
+  "GoronTunic": "Túnica Goron",
+  "ZoraTunic": "Túnica Zora",
+  "IronBoots": "Botas de Ferro",
+  "HoverBoots": "Botas Flutuantes",
+  "Slingshot": "Estilingue das Fadas",
+  "Bow": "Arco das Fadas",
+  "FireArrowsItem": "Flechas de Fogo",
+  "IceArrowsItem": "Flechas de Gelo",
+  "LightArrowsItem": "Flechas de Luz",
+  "Boomerang": "Bumerangue",
+  "HookshotItem": "Gancho",
+  "Longshot": "Gancho Longo",
+  "Hammer": "Martelo Megaton",
+  "GoronsBracelet": "Bracelete Goron",
+  "SilverGauntlets": "Manoplas de Prata",
+  "GoldenGauntlets": "Manoplas de Ouro",
+  "Bombs": "Bolsa de Bombas",
+  "Bombchus": "Bombchus",
+  "Sticks": "Galhos Deku",
+  "Nuts": "Nozes Deku",
+  "DinsFireItem": "Fogo de Din",
+  "FaroresWind": "Vento de Farore",
+  "NayrusLove": "Amor de Nayru",
+  "MagicMeter": "magia",
+  "LensItem": "Lente da Verdade",
+  "SilverScale": "Escama de Prata",
+  "GoldenScale": "Escama de Ouro",
+  "MagicBean": "Feijões Mágicos",
+  "BeanPlanted_ZoraRiver": "um Feijão Mágico plantado no Rio Zora (criança)",
+  "BeanPlanted_KokiriForest": "um Feijão Mágico plantado na Floresta Kokiri (criança)",
+  "BeanPlanted_Graveyard": "um Feijão Mágico plantado no Cemitério (criança)",
+  "BeanPlanted_DeathMountainTrail": "um Feijão Mágico plantado na Trilha da Montanha da Morte (criança)",
+  "BeanPlanted_LostWoodsSkullKid": "um Feijão Mágico plantado no Bosque Perdido (perto do Skull Kid) (criança)",
+  "BeanPlanted_LostWoodsTheater": "um Feijão Mágico plantado no Bosque Perdido (perto do Teatro Deku) (criança)",
+  "BeanPlanted_LakeHylia": "um Feijão Mágico plantado no Lago Hylia (criança)",
+  "BeanPlanted_GerudoValley": "um Feijão Mágico plantado no Vale Gerudo (criança)",
+  "BeanPlanted_DeathMountainCrater": "um Feijão Mágico plantado na Cratera da Montanha da Morte (criança)",
+  "BeanPlanted_DesertColossus": "um Feijão Mágico plantado no Colosso do Deserto (criança)",
+  "BeanInPouch": "um Feijão Mágico na bolsa",
+  "Bottle": "uma garrafa",
+  "FairyOcarina": "Ocarina das Fadas",
+  "OcarinaOfTime": "Ocarina do Tempo",
+  "WeirdEgg": "Ovo Estranho",
+  "ZeldasLetter": "Carta da Zelda",
+  "GerudoCard": "Cartão de Membro Gerudo",
+  "ClaimCheck": "Comprovante",
+  "KeatonMask": "Máscara de Keaton",
+  "SkullMask": "Máscara de Caveira",
+  "SpookyMask": "Máscara Assustadora",
+  "BunnyHood": "Capuz de Coelho",
+  "MaskOfTruth": "Máscara da Verdade",
+  "KeatonHeld": "Máscara de Keaton (na mão, pronta para entregar)",
+  "SkullHeld": "Máscara de Caveira (na mão, pronta para entregar)",
+  "SpookyHeld": "Máscara Assustadora (na mão, pronta para entregar)",
+  "BunnyHeld": "Capuz de Coelho (na mão, pronto para vender)",
+  "Song_ZeldasLullaby": "Canção de Ninar da Zelda",
+  "Song_EponasSong": "Canção da Epona",
+  "Song_SariasSong": "Canção da Saria",
+  "Song_SunsSong": "Canção do Sol",
+  "Song_SongOfTime": "Canção do Tempo",
+  "Song_SongOfStorms": "Canção das Tempestades",
+  "Song_Minuet": "Minueto da Floresta",
+  "Song_Bolero": "Bolero do Fogo",
+  "Song_Serenade": "Serenata da Água",
+  "Song_Requiem": "Réquiem do Espírito",
+  "Song_Nocturne": "Noturno das Sombras",
+  "Song_Prelude": "Prelúdio da Luz",
+  "Song_Scarecrow": "Canção do Espantalho",
+  "KokirisEmerald": "Esmeralda Kokiri",
+  "GoronsRuby": "Rubi Goron",
+  "ZorasSapphire": "Safira Zora",
+  "ForestMedallion": "Medalhão da Floresta",
+  "FireMedallion": "Medalhão do Fogo",
+  "WaterMedallion": "Medalhão da Água",
+  "ShadowMedallion": "Medalhão das Sombras",
+  "SpiritMedallion": "Medalhão do Espírito",
+  "LightMedallion": "Medalhão da Luz",
+  "DekuTreeCleared": "a Grande Árvore Deku concluída",
+  "WaterTempleCleared": "o Templo da Água concluído",
+  "KingZoraMoved": "o Rei Zora fora do caminho (mostre a Carta da Ruto)",
+  "EponaOwned": "Epona",
+  "WellDrained": "o poço de Kakariko drenado",
+  "TalonAwake": "Talon acordado",
+  "BulletBagMedium": "Bolsa de Sementes Deku Maior",
+  "BulletBagLarge": "Bolsa de Sementes Deku Máxima",
+  "BombBagMedium": "Bolsa de Bombas Maior",
+  "BombBagLarge": "Bolsa de Bombas Máxima",
+  "QuiverMedium": "Aljava Maior",
+  "QuiverLarge": "Aljava Máxima",
+  "StickBagMedium": "capacidade de 20 Galhos Deku",
+  "StickBagLarge": "capacidade de 30 Galhos Deku",
+  "NutBagMedium": "capacidade de 30 Nozes Deku",
+  "NutBagLarge": "capacidade de 40 Nozes Deku",
+  "LostWoodsTargetDone": "o jogo de tiro ao alvo do Bosque Perdido",
+  "HorsebackArcheryQuiverDone": "a aljava do arco e flecha a cavalo",
+  "LostWoodsStickScrubDone": "o Deku Scrub dos galhos no Bosque Perdido",
+  "KeatonSold": "Máscara de Keaton vendida",
+  "SkullSold": "Máscara de Caveira vendida",
+  "SpookySold": "Máscara Assustadora vendida",
+  "BunnySold": "Capuz de Coelho vendido",
+  "GoronBombBagDone": "o prêmio do Goron que rola",
+  "BowlingPrizeDone": "o prêmio do Boliche de Bombchus",
+  "TheaterSkullDone": "o Teatro Deku (Máscara de Caveira)",
+  "TheaterTruthDone": "o Teatro Deku (Máscara da Verdade)",
+  "LostWoodsNutScrubDone": "o Deku Scrub da gruta do Bosque Perdido",
+  "MarketGalleryDone": "o prêmio da galeria de tiro do Mercado",
+  "KakGalleryDone": "o prêmio da galeria de tiro de Kakariko",
+  "RutosLetter": "Carta da Ruto",
+  "RutoLetterHeld": "Carta da Ruto (na mão)",
+  "RutosLetterShown": "Carta da Ruto mostrada",
+  "SevenCuccosReturned": "os sete Cuccos devolvidos",
+  "FivePoesSold": "cinco Grandes Poes vendidos",
+  "AdultWallet": "Carteira de Adulto",
+  "Tokens": "{n} Skulltulas Douradas",
+  "Ocarina": "uma ocarina",
+  "Hookshot": "Gancho",
+  "Explosives": "Bombas ou Bombchus",
+  "BlastOrSmash": "Bombas ou o Martelo Megaton",
+  "Strength1": "Bracelete Goron",
+  "Strength2": "Manoplas de Prata",
+  "Strength3": "Manoplas de Ouro",
+  "DinsFire": "Fogo de Din",
+  "FireArrows": "Flechas de Fogo",
+  "LightArrows": "Flechas de Luz",
+  "Lens": "Lente da Verdade",
+  "FireSource": "Fogo de Din ou Flechas de Fogo",
+  "Sticks_or_Fire": "Galhos Deku ou Fogo de Din",
+  "ChildWeapon": "Espada Kokiri ou Galhos Deku",
+  "Projectile": "uma arma de longo alcance",
+  "RangedGrab": "Bumerangue ou Gancho",
+  "AnyWeapon": "uma arma",
+  "Bugs": "uma garrafa (para insetos)",
+  "AllStones": "as três Pedras Espirituais",
+  "AllMedallions": "os seis Medalhões",
+  "ZeldasLullaby": "Canção de Ninar da Zelda",
+  "EponasSong": "Canção da Epona",
+  "SariasSong": "Canção da Saria",
+  "SunsSong": "Canção do Sol",
+  "SongOfTime": "Canção do Tempo",
+  "SongOfStorms": "Canção das Tempestades",
+  "Minuet": "Minueto da Floresta",
+  "Bolero": "Bolero do Fogo",
+  "Serenade": "Serenata da Água",
+  "Requiem": "Réquiem do Espírito",
+  "Nocturne": "Noturno das Sombras",
+  "Prelude": "Prelúdio da Luz",
+  "ScarecrowSong": "Canção do Espantalho",
+  "Epona": "Epona",
+  "FrogSongs": "as seis canções que os sapos pedem",
+  "WaterTempleGear": "Botas de Ferro, Túnica Zora e Gancho",
+  "FireTempleGear": "Túnica Goron",
+  "ShadowTempleGear": "Lente da Verdade, Botas Flutuantes e Gancho",
+  "SpiritAdultSide": "Manoplas de Prata e Gancho",
+  "GtgGear": "Gancho, Bombas, Arco das Fadas, Lente da Verdade e Túnica Goron",
+  "LeaveForest": "a Grande Árvore Deku concluída",
+  "KillSkulltula": "uma arma",
+  "StunScrub": "uma arma ou Nozes Deku",
+  "MetZelda": "ter conhecido a Zelda",
+  "DodongoDone": "a Caverna dos Dodongos concluída",
+  "ForestDone": "o Templo da Floresta concluído",
+  "FireDone": "o Templo do Fogo concluído",
+  "WaterDone": "o Templo da Água concluído",
+  "ShadowDone": "o Templo das Sombras concluído",
+  "SpiritDone": "o Templo do Espírito concluído"
+ },
+ "items": {
+  "adult_trade.broken_gorons_sword": {
+   "title": "Espada Goron Quebrada",
+   "where": "Do chefe dos carpinteiros no Vale Gerudo. Leve ao Biggoron no cume da Montanha da Morte."
+  },
+  "adult_trade.broken_gorons_sword_turned_in": {
+   "title": "Espada Goron Quebrada entregue",
+   "where": "Entregue ao Biggoron."
+  },
+  "adult_trade.claim_check": {
+   "title": "Comprovante",
+   "where": "Do Biggoron. Volte depois de alguns dias para buscar a espada dele."
+  },
+  "adult_trade.claim_check_turned_in": {
+   "title": "Comprovante entregue",
+   "where": "Depois da espera, o Biggoron entrega a espada em troca do comprovante."
+  },
+  "adult_trade.cojiro": {
+   "title": "Cojiro",
+   "where": "Da Moça dos Cuccos. Leve ao homem do Bosque Perdido."
+  },
+  "adult_trade.cojiro_turned_in": {
+   "title": "Cojiro entregue",
+   "where": "Entregue ao homem do Bosque Perdido."
+  },
+  "adult_trade.eyeball_frog": {
+   "title": "Sapo Olhudo",
+   "where": "Do Rei Zora. Leve ao cientista do Laboratório do Lago antes que o tempo acabe."
+  },
+  "adult_trade.eyeball_frog_turned_in": {
+   "title": "Sapo Olhudo entregue",
+   "where": "Entregue ao cientista do Laboratório do Lago."
+  },
+  "adult_trade.odd_mushroom": {
+   "title": "Cogumelo Estranho",
+   "where": "Do homem do Bosque Perdido. Leve à velha da Loja de Poções de Kakariko antes que estrague."
+  },
+  "adult_trade.odd_mushroom_turned_in": {
+   "title": "Cogumelo Estranho entregue",
+   "where": "Entregue à velha da Loja de Poções de Kakariko."
+  },
+  "adult_trade.odd_potion": {
+   "title": "Poção Estranha",
+   "where": "Da velha da Loja de Poções. Leve à moça do Bosque Perdido."
+  },
+  "adult_trade.odd_potion_turned_in": {
+   "title": "Poção Estranha entregue",
+   "where": "Entregue à moça do Bosque Perdido."
+  },
+  "adult_trade.poachers_saw": {
+   "title": "Serrote do Caçador",
+   "where": "Da moça do Bosque Perdido. Leve ao chefe dos carpinteiros no Vale Gerudo."
+  },
+  "adult_trade.poachers_saw_turned_in": {
+   "title": "Serrote do Caçador entregue",
+   "where": "Entregue ao chefe dos carpinteiros no Vale Gerudo."
+  },
+  "adult_trade.pocket_cucco": {
+   "title": "Cucco de Bolso",
+   "where": "Saiu do Ovo de Bolso. Acorde o Talon com ele em Kakariko e devolva-o à Moça dos Cuccos."
+  },
+  "adult_trade.pocket_cucco_turned_in": {
+   "title": "Cucco de Bolso entregue",
+   "where": "Devolva o Cucco de Bolso à Moça dos Cuccos."
+  },
+  "adult_trade.pocket_egg": {
+   "title": "Ovo de Bolso",
+   "where": "Da Moça dos Cuccos em Kakariko, quando adulto. Choca durante a noite."
+  },
+  "adult_trade.pocket_egg_hatched": {
+   "title": "Ovo de Bolso chocado",
+   "where": "Na noite depois que a Moça dos Cuccos o entrega, ele choca e vira o Cucco de Bolso."
+  },
+  "adult_trade.prescription": {
+   "title": "Receita Médica",
+   "where": "Do Biggoron. Leve ao Rei Zora no Domínio Zora."
+  },
+  "adult_trade.prescription_turned_in": {
+   "title": "Receita Médica entregue",
+   "where": "Entregue ao Rei Zora."
+  },
+  "adult_trade.worlds_finest_eye_drops": {
+   "title": "Melhor Colírio do Mundo",
+   "where": "Do cientista do Laboratório do Lago. Leve ao Biggoron antes que o tempo acabe."
+  },
+  "adult_trade.worlds_finest_eye_drops_turned_in": {
+   "title": "Melhor Colírio do Mundo entregue",
+   "where": "Leve ao Biggoron."
+  },
+  "big_poes.001": {
+   "title": "Entrada da ponte em ruínas (junto à placa)",
+   "where": "Junto à placa na entrada da ponte em ruínas, no Campo de Hyrule."
+  },
+  "big_poes.002": {
+   "title": "Entre o Rancho Lon Lon e o Castelo de Hyrule",
+   "where": "No campo aberto entre o Rancho Lon Lon e o Castelo de Hyrule."
+  },
+  "big_poes.003": {
+   "title": "Entrada do Rancho Lon Lon (junto a uma árvore)",
+   "where": "Na entrada do Rancho Lon Lon, junto à árvore no caminho."
+  },
+  "big_poes.004": {
+   "title": "Atrás do Rancho Lon Lon",
+   "where": "Atrás do Rancho Lon Lon."
+  },
+  "big_poes.005": {
+   "title": "Pé do morro para o Vale Gerudo",
+   "where": "No pé do morro que sobe para o Vale Gerudo."
+  },
+  "big_poes.006": {
+   "title": "Morro para o Vale Gerudo (mais perto do rancho)",
+   "where": "No morro rumo ao Vale Gerudo, no ponto mais perto do Rancho Lon Lon."
+  },
+  "big_poes.007": {
+   "title": "Bosque ao sul do Rancho Lon Lon",
+   "where": "No bosque logo ao sul do Rancho Lon Lon."
+  },
+  "big_poes.008": {
+   "title": "Ao sul do bebedouro em forma de caranguejo",
+   "where": "No campo ao sul do bebedouro em forma de caranguejo."
+  },
+  "big_poes.009": {
+   "title": "À esquerda/sul da entrada Kokiri",
+   "where": "Logo à esquerda (ao sul) do caminho que entra na Floresta Kokiri."
+  },
+  "big_poes.010": {
+   "title": "Campo entre o Rancho Lon Lon e a Floresta Kokiri",
+   "where": "No campo entre o Rancho Lon Lon e a Floresta Kokiri."
+  },
+  "bosses.barinade": {
+   "title": "Barinade",
+   "where": "No fim da Barriga do Lorde Jabu-Jabu."
+  },
+  "bosses.bongo": {
+   "title": "Bongo Bongo",
+   "where": "No fim do Templo das Sombras."
+  },
+  "bosses.ganon": {
+   "title": "Ganon",
+   "where": "Nas ruínas do Castelo de Ganon, a batalha final."
+  },
+  "bosses.ganondorf": {
+   "title": "Ganondorf",
+   "where": "No alto do Castelo de Ganon."
+  },
+  "bosses.gohma": {
+   "title": "Gohma",
+   "where": "No fundo da Grande Árvore Deku."
+  },
+  "bosses.king_dodongo": {
+   "title": "Rei Dodongo",
+   "where": "No fim da Caverna dos Dodongos."
+  },
+  "bosses.morpha": {
+   "title": "Morpha",
+   "where": "No fim do Templo da Água."
+  },
+  "bosses.phantom_ganon": {
+   "title": "Ganon Fantasma",
+   "where": "No fim do Templo da Floresta."
+  },
+  "bosses.twinrova": {
+   "title": "Twinrova",
+   "where": "No fim do Templo do Espírito."
+  },
+  "bosses.volvagia": {
+   "title": "Volvagia",
+   "where": "No fim do Templo do Fogo."
+  },
+  "bottles.cucco_lady_bottle": {
+   "title": "Garrafa da Moça dos Cuccos",
+   "where": "A Moça dos Cuccos de Kakariko entrega depois que você devolve os sete Cuccos ao cercado dela.",
+   "note": "A Moça dos Cuccos dá a garrafa quando os sete Cuccos estão de volta no cercado."
+  },
+  "bottles.five_poes_sold": {
+   "title": "Cinco Grandes Poes vendidos",
+   "where": "Venda cinco Grandes Poes ao Colecionador de Poes (500 pontos).",
+   "note": "Venda cinco Grandes Poes ao Colecionador de Poes (500 pontos); a alma de cada Poe é engarrafada e vendida na mesma ação."
+  },
+  "bottles.lon_lon_milk_bottle_talon": {
+   "title": "Garrafa de Leite Lon Lon (Talon)",
+   "where": "O prêmio do Talon no Rancho Lon Lon por vencer o jogo dos Cuccos dele, depois que ele volta para casa.",
+   "note": "O Talon precisa estar de volta no rancho: pegue o Ovo Estranho com a Malon no Castelo de Hyrule, deixe chocar e acorde o Talon lá com o Cucco."
+  },
+  "bottles.poe_collector_bottle": {
+   "title": "Garrafa do Colecionador de Poes",
+   "where": "O Colecionador de Poes, nas ruínas da Cidade do Castelo, entrega depois que você vende cinco Grandes Poes a ele.",
+   "note": "O Colecionador de Poes dá a garrafa depois de cinco Grandes Poes vendidos (500 pontos)."
+  },
+  "bottles.potion_shop_bottle": {
+   "title": "Garrafa da Loja de Poções",
+   "where": "Na Cidade do Castelo, pegue o inseto que fugiu da Loja de Poções. Novidade do remake.",
+   "note": "Disponível assim que você chega à Cidade do Castelo; nenhum outro requisito."
+  },
+  "bottles.rutos_letter_bottle": {
+   "title": "Garrafa da Carta da Ruto",
+   "where": "Achada debaixo d'água no Lago Hylia, quando criança. Mostre a carta ao Rei Zora.",
+   "note": "A carta precisa ser mostrada ao Rei Zora primeiro (no Domínio Zora)."
+  },
+  "bottles.rutos_letter_shown": {
+   "title": "Carta da Ruto mostrada ao Rei Zora",
+   "where": "Mostre a carta ao Rei Zora.",
+   "note": "Mostre a Carta da Ruto ao Rei Zora; ele afasta o trono e libera o caminho para a Fonte."
+  },
+  "bottles.seven_cuccos_returned": {
+   "title": "Os sete Cuccos devolvidos",
+   "where": "Leve os sete Cuccos de volta ao cercado da casa da Moça dos Cuccos.",
+   "note": "Leve os sete Cuccos de volta ao cercado da casa da Moça dos Cuccos."
+  },
+  "capacity.adults_wallet": {
+   "title": "Carteira de Adulto",
+   "where": "A recompensa por 10 fichas de Skulltula Dourada. Guarda 500 Rúpias."
+  },
+  "capacity.bigger_bomb_bag": {
+   "title": "Bolsa de Bombas Maior",
+   "where": "Pare o Goron que rola na Cidade Goron com uma Bomba, quando criança. Se você já ganhou a bolsa do Boliche de Bombchus, esta vem como a máxima."
+  },
+  "capacity.bigger_deku_seed_bag": {
+   "title": "Bolsa de Sementes Deku Maior",
+   "where": "Acerte todos os alvos do jogo de estilingue do Bosque Perdido, quando criança."
+  },
+  "capacity.bigger_quiver": {
+   "title": "Aljava Maior",
+   "where": "Vença a galeria de tiro de Kakariko, quando adulto."
+  },
+  "capacity.biggest_bomb_bag": {
+   "title": "Bolsa de Bombas Máxima",
+   "where": "Um prêmio do Boliche de Bombchus. A segunda melhoria de bolsa que você pegar é a máxima."
+  },
+  "capacity.biggest_deku_seed_bag": {
+   "title": "Bolsa de Sementes Deku Máxima",
+   "where": "Vença a galeria de tiro da Cidade do Castelo, quando criança. A segunda melhoria de bolsa de sementes que você pegar é a máxima."
+  },
+  "capacity.biggest_quiver": {
+   "title": "Aljava Máxima",
+   "where": "Faça uma pontuação alta no arco e flecha a cavalo das Gerudo. A segunda melhoria de aljava que você pegar é a máxima."
+  },
+  "capacity.bomb_bag": {
+   "title": "Bolsa de Bombas",
+   "where": "Sua primeira Bolsa de Bombas, achada na Caverna dos Dodongos."
+  },
+  "capacity.deku_nut_capacity_30": {
+   "title": "Capacidade de 30 Nozes Deku",
+   "where": "Compre do Deku Scrub vendedor na gruta do Prado do Bosque Sagrado que a Canção das Tempestades abre."
+  },
+  "capacity.deku_nut_capacity_40": {
+   "title": "Capacidade de 40 Nozes Deku",
+   "where": "Use a Máscara da Verdade no palco do Teatro Deku, no Bosque Perdido."
+  },
+  "capacity.deku_stick_capacity_20": {
+   "title": "Capacidade de 20 Galhos Deku",
+   "where": "Compre do Deku Scrub vendedor perto da ponte do Bosque Perdido, quando criança."
+  },
+  "capacity.deku_stick_capacity_30": {
+   "title": "Capacidade de 30 Galhos Deku",
+   "where": "Use a Máscara de Caveira no palco do Teatro Deku, no Bosque Perdido."
+  },
+  "capacity.giants_wallet": {
+   "title": "Carteira de Gigante",
+   "where": "A recompensa por 30 fichas de Skulltula Dourada. Guarda 1.000 Rúpias."
+  },
+  "capacity.kokiri_wallet": {
+   "title": "Carteira Kokiri",
+   "where": "Você começa com ela. Guarda 200 Rúpias."
+  },
+  "child_trade.wake_up_cucco": {
+   "title": "Cucco Despertador",
+   "where": "O Cucco do Ovo Estranho. Use para acordar o Talon perto do castelo."
+  },
+  "child_trade.wake_up_cucco_turned_in": {
+   "title": "Cucco Despertador entregue",
+   "where": "Acorde o Talon perto do castelo: o Cucco voa até ele, e depois a Zelda entrega a carta."
+  },
+  "child_trade.weird_egg": {
+   "title": "Ovo Estranho",
+   "where": "A Malon entrega do lado de fora do Castelo de Hyrule. Ele choca e vira um Cucco."
+  },
+  "child_trade.weird_egg_hatched": {
+   "title": "Ovo Estranho chocado",
+   "where": "Na noite depois que você o pega, o ovo choca e vira o Cucco Despertador."
+  },
+  "child_trade.zeldas_letter": {
+   "title": "Carta da Zelda",
+   "where": "A Princesa Zelda entrega no pátio do castelo. Mostre ao guarda do portão de Kakariko para a Montanha da Morte."
+  },
+  "child_trade.zeldas_letter_turned_in": {
+   "title": "Carta da Zelda entregue",
+   "where": "Mostre ao guarda do portão de Kakariko; ele abre o portão."
+  },
+  "dungeon_items.bottom_of_the_well_compass": {
+   "title": "Bússola do Fundo do Poço",
+   "where": "No Fundo do Poço. A Lente da Verdade ajuda a encontrar."
+  },
+  "dungeon_items.bottom_of_the_well_map": {
+   "title": "Mapa do Fundo do Poço",
+   "where": "No Fundo do Poço."
+  },
+  "dungeon_items.dodongos_cavern_compass": {
+   "title": "Bússola da Caverna dos Dodongos",
+   "where": "Num baú da Caverna dos Dodongos."
+  },
+  "dungeon_items.dodongos_cavern_map": {
+   "title": "Mapa da Caverna dos Dodongos",
+   "where": "Num baú da Caverna dos Dodongos."
+  },
+  "dungeon_items.fire_temple_boss_key": {
+   "title": "Chave-Mestra do Templo do Fogo",
+   "where": "No baú grande do Templo do Fogo."
+  },
+  "dungeon_items.fire_temple_compass": {
+   "title": "Bússola do Templo do Fogo",
+   "where": "Num baú do Templo do Fogo."
+  },
+  "dungeon_items.fire_temple_map": {
+   "title": "Mapa do Templo do Fogo",
+   "where": "Num baú do Templo do Fogo."
+  },
+  "dungeon_items.forest_temple_boss_key": {
+   "title": "Chave-Mestra do Templo da Floresta",
+   "where": "No baú grande do Templo da Floresta."
+  },
+  "dungeon_items.forest_temple_compass": {
+   "title": "Bússola do Templo da Floresta",
+   "where": "Num baú do Templo da Floresta."
+  },
+  "dungeon_items.forest_temple_map": {
+   "title": "Mapa do Templo da Floresta",
+   "where": "Num baú do Templo da Floresta."
+  },
+  "dungeon_items.ganons_castle_boss_key": {
+   "title": "Chave-Mestra do Castelo de Ganon",
+   "where": "No Castelo de Ganon, no caminho de subida da torre."
+  },
+  "dungeon_items.great_deku_tree_compass": {
+   "title": "Bússola da Grande Árvore Deku",
+   "where": "Num baú da Grande Árvore Deku."
+  },
+  "dungeon_items.great_deku_tree_map": {
+   "title": "Mapa da Grande Árvore Deku",
+   "where": "Num baú da Grande Árvore Deku."
+  },
+  "dungeon_items.ice_cavern_compass": {
+   "title": "Bússola da Caverna de Gelo",
+   "where": "Num baú da Caverna de Gelo."
+  },
+  "dungeon_items.ice_cavern_map": {
+   "title": "Mapa da Caverna de Gelo",
+   "where": "Num baú da Caverna de Gelo, atrás do gelo vermelho que o Fogo Azul derrete."
+  },
+  "dungeon_items.lord_jabu_jabus_belly_compass": {
+   "title": "Bússola da Barriga do Lorde Jabu-Jabu",
+   "where": "Na Barriga do Lorde Jabu-Jabu."
+  },
+  "dungeon_items.lord_jabu_jabus_belly_map": {
+   "title": "Mapa da Barriga do Lorde Jabu-Jabu",
+   "where": "Na Barriga do Lorde Jabu-Jabu."
+  },
+  "dungeon_items.shadow_temple_boss_key": {
+   "title": "Chave-Mestra do Templo das Sombras",
+   "where": "No baú grande do Templo das Sombras."
+  },
+  "dungeon_items.shadow_temple_compass": {
+   "title": "Bússola do Templo das Sombras",
+   "where": "Num baú do Templo das Sombras."
+  },
+  "dungeon_items.shadow_temple_map": {
+   "title": "Mapa do Templo das Sombras",
+   "where": "Num baú do Templo das Sombras."
+  },
+  "dungeon_items.spirit_temple_boss_key": {
+   "title": "Chave-Mestra do Templo do Espírito",
+   "where": "No baú grande do Templo do Espírito."
+  },
+  "dungeon_items.spirit_temple_compass": {
+   "title": "Bússola do Templo do Espírito",
+   "where": "Num baú do Templo do Espírito."
+  },
+  "dungeon_items.spirit_temple_map": {
+   "title": "Mapa do Templo do Espírito",
+   "where": "Num baú do Templo do Espírito."
+  },
+  "dungeon_items.water_temple_boss_key": {
+   "title": "Chave-Mestra do Templo da Água",
+   "where": "No baú grande do Templo da Água, depois do corredor das pedras rolantes."
+  },
+  "dungeon_items.water_temple_compass": {
+   "title": "Bússola do Templo da Água",
+   "where": "Num baú do Templo da Água."
+  },
+  "dungeon_items.water_temple_map": {
+   "title": "Mapa do Templo da Água",
+   "where": "Num baú do Templo da Água."
+  },
+  "dungeons.bottom_of_the_well": {
+   "title": "Fundo do Poço",
+   "where": "Embaixo do poço de Kakariko, quando criança, depois que o poço é drenado. Termina quando você pega a Lente da Verdade."
+  },
+  "dungeons.dodongos_cavern": {
+   "title": "Caverna dos Dodongos",
+   "where": "Na Trilha da Montanha da Morte."
+  },
+  "dungeons.fire_temple": {
+   "title": "Templo do Fogo",
+   "where": "Dentro da Cratera da Montanha da Morte, quando adulto."
+  },
+  "dungeons.forest_temple": {
+   "title": "Templo da Floresta",
+   "where": "Depois do Prado do Bosque Sagrado, quando adulto."
+  },
+  "dungeons.ganons_castle": {
+   "title": "Castelo de Ganon",
+   "where": "Onde ficava o Castelo de Hyrule, quando adulto, com os Medalhões das Sombras e do Espírito."
+  },
+  "dungeons.gerudo_training_ground": {
+   "title": "Campo de Treinamento Gerudo",
+   "where": "Na Fortaleza Gerudo, quando adulto, com o Cartão de Membro Gerudo. Termina quando você pega as Flechas de Gelo."
+  },
+  "dungeons.great_deku_tree": {
+   "title": "Grande Árvore Deku",
+   "where": "Dentro da Grande Árvore Deku, na Floresta Kokiri."
+  },
+  "dungeons.ice_cavern": {
+   "title": "Caverna de Gelo",
+   "where": "Na Fonte Zora congelada, quando adulto. Termina quando você pega as Botas de Ferro."
+  },
+  "dungeons.lord_jabu_jabus_belly": {
+   "title": "Barriga do Lorde Jabu-Jabu",
+   "where": "Dentro do Lorde Jabu-Jabu, na Fonte Zora. Dê um peixe a ele para entrar."
+  },
+  "dungeons.shadow_temple": {
+   "title": "Templo das Sombras",
+   "where": "Embaixo do cemitério, quando adulto."
+  },
+  "dungeons.spirit_temple": {
+   "title": "Templo do Espírito",
+   "where": "No Colosso do Deserto, com partes para as duas idades."
+  },
+  "dungeons.water_temple": {
+   "title": "Templo da Água",
+   "where": "No fundo do Lago Hylia, quando adulto."
+  },
+  "equipment.biggorons_sword": {
+   "title": "Espada do Biggoron",
+   "where": "O Biggoron, no cume da Montanha da Morte, forja a espada no fim da sequência de trocas do adulto."
+  },
+  "equipment.deku_shield": {
+   "title": "Escudo Deku",
+   "where": "Vendido na Loja Kokiri."
+  },
+  "equipment.giants_knife": {
+   "title": "Faca do Gigante",
+   "where": "Vendida pelo Medigoron na Cidade Goron, para o adulto."
+  },
+  "equipment.goron_tunic": {
+   "title": "Túnica Goron",
+   "where": "Dada ou vendida na Cidade Goron depois que você para o Goron que rola, quando adulto."
+  },
+  "equipment.hover_boots": {
+   "title": "Botas Flutuantes",
+   "where": "No Templo das Sombras."
+  },
+  "equipment.hylian_shield": {
+   "title": "Escudo Hyliano",
+   "where": "Num baú em um dos túmulos do cemitério, ou à venda na Cidade do Castelo."
+  },
+  "equipment.iron_boots": {
+   "title": "Botas de Ferro",
+   "where": "Na Caverna de Gelo, depois de derrotar o Wolfos Branco."
+  },
+  "equipment.kokiri_sword": {
+   "title": "Espada Kokiri",
+   "where": "Num baú na área de treino da Floresta Kokiri, passando pelo buraquinho onde se engatinha."
+  },
+  "equipment.kokiri_tunic_heros_clothes": {
+   "title": "Túnica Kokiri (Roupa do Herói)",
+   "where": "Você começa o jogo com ela."
+  },
+  "equipment.master_sword": {
+   "title": "Espada Mestra",
+   "where": "No Templo do Tempo, atrás da Porta do Tempo. Para abrir, precisa das três Pedras Espirituais e da Canção do Tempo."
+  },
+  "equipment.mirror_shield": {
+   "title": "Escudo Espelhado",
+   "where": "No Templo do Espírito, no lado do adulto."
+  },
+  "equipment.zora_tunic": {
+   "title": "Túnica Zora",
+   "where": "O Rei Zora entrega ao adulto depois que você o descongela com o Fogo Azul."
+  },
+  "fairy_fountains.desert": {
+   "title": "Fonte do oásis (Canção das Tempestades)",
+   "where": "Colosso do Deserto: toque a Canção das Tempestades no oásis seco; as fadas e a água voltam."
+  },
+  "fairy_fountains.hc": {
+   "title": "Fonte da gruta da Canção das Tempestades",
+   "where": "Criança: do lado de fora do Castelo de Hyrule, toque a Canção das Tempestades junto à árvore solitária perto do fosso."
+  },
+  "fairy_fountains.hf": {
+   "title": "Fonte da gruta",
+   "where": "Campo de Hyrule: dentro do círculo de árvores entre o Mercado e o Rancho Lon Lon, exploda a pedra."
+  },
+  "fairy_fountains.sfm": {
+   "title": "Fonte da gruta",
+   "where": "Prado do Bosque Sagrado: levante a pedra perto do começo do labirinto; as fadas curam você."
+  },
+  "fairy_fountains.zr_boulder": {
+   "title": "Fonte embaixo da pedra",
+   "where": "Rio Zora: levante a pedra na beirada alta em frente à primeira cachoeira."
+  },
+  "fairy_fountains.zr_storms": {
+   "title": "Fonte da gruta da Canção das Tempestades",
+   "where": "Rio Zora: toque a Canção das Tempestades junto à pedra da beirada de cima."
+  },
+  "gold_skulltulas.001": {
+   "title": "Nicho da sala da Bússola",
+   "where": "No terceiro andar, no nicho aonde levam as plataformas elevadas, perto do baú da Bússola."
+  },
+  "gold_skulltulas.002": {
+   "title": "Trepadeiras do subsolo",
+   "where": "Na parede de trepadeiras do subsolo. Derrube com o Estilingue ou o Bumerangue."
+  },
+  "gold_skulltulas.003": {
+   "title": "Junto à grade com teia",
+   "where": "No subsolo, ao lado da grade coberta por uma teia de aranha."
+  },
+  "gold_skulltulas.004": {
+   "title": "Sala dos fundos",
+   "where": "Na sala dos fundos do subsolo: queime a teia, exploda a parede atrás dela e pegue a ficha com o Bumerangue.",
+   "note": "Queime a teia. No remake nenhuma Skulltula da Árvore Deku precisa de bombas, e todas dá para pegar na primeira visita."
+  },
+  "gold_skulltulas.005": {
+   "title": "Caixote da guarita",
+   "where": "Criança: role contra o caixote do depósito da guarita, junto ao portão da cidade."
+  },
+  "gold_skulltulas.006": {
+   "title": "Palmeira do jardim",
+   "where": "Criança: role contra a palmeira do jardim ao pé da muralha do castelo."
+  },
+  "gold_skulltulas.007": {
+   "title": "Casa em construção",
+   "where": "Criança, à noite: na parede de tijolos da casa inacabada."
+  },
+  "gold_skulltulas.008": {
+   "title": "Parede da Casa das Skulltulas",
+   "where": "Criança, à noite: na parede ao lado da porta da Casa das Skulltulas."
+  },
+  "gold_skulltulas.009": {
+   "title": "Árvore da praça da vila",
+   "where": "Criança, à noite: role contra a árvore alta da praça da vila."
+  },
+  "gold_skulltulas.010": {
+   "title": "Escada da torre de vigia",
+   "where": "Criança, à noite: perto do topo da escada da torre de vigia. Derrube com o Estilingue e depois suba."
+  },
+  "gold_skulltulas.011": {
+   "title": "Terra fofa",
+   "where": "Criança: solte insetos na terra fofa junto ao muro do cemitério."
+  },
+  "gold_skulltulas.012": {
+   "title": "Parede junto ao portão",
+   "where": "Criança, à noite: sob o beiral da casa perto do portão para a Montanha da Morte."
+  },
+  "gold_skulltulas.013": {
+   "title": "Árvore perto do silo",
+   "where": "Criança: role contra a árvore junto ao muro de pedra perto do silo do rancho."
+  },
+  "gold_skulltulas.014": {
+   "title": "Terra fofa",
+   "where": "Criança: solte insetos na terra fofa junto aos barris da casa à beira do lago."
+  },
+  "gold_skulltulas.015": {
+   "title": "Terra fofa junto à cachoeira",
+   "where": "Criança: plane com um Cucco até a caverna ao lado da cachoeira e solte insetos na terra dali."
+  },
+  "gold_skulltulas.016": {
+   "title": "Árvore junto à casa dos Sabichões",
+   "where": "Criança, à noite: no tronco da árvore grande ao lado das casas."
+  },
+  "gold_skulltulas.017": {
+   "title": "Terra fofa junto à ponte",
+   "where": "Criança: solte insetos na terra fofa perto do primeiro Deku Scrub vendedor."
+  },
+  "gold_skulltulas.018": {
+   "title": "Terra fofa junto ao teatro",
+   "where": "Criança: solte insetos na terra fofa junto ao segundo Deku Scrub vendedor, perto do Teatro Deku."
+  },
+  "gold_skulltulas.019": {
+   "title": "Terra fofa junto à loja",
+   "where": "Criança: solte insetos na terra fofa atrás da Loja Kokiri."
+  },
+  "gold_skulltulas.020": {
+   "title": "Terra fofa junto à Caverna dos Dodongos",
+   "where": "Criança: solte insetos na terra da pequena caverna junto à entrada da Caverna dos Dodongos. A pedra na frente quebra com uma Flor-Bomba, que precisa do Bracelete Goron.",
+   "note": "A terra fica atrás da pedra que a Flor-Bomba (com o Bracelete) abre."
+  },
+  "gold_skulltulas.021": {
+   "title": "Trepadeira acima da escada",
+   "where": "Na rede de escalada acima da escada de pedra. Mate com uma arma de longo alcance e suba para pegar a ficha."
+  },
+  "gold_skulltulas.022": {
+   "title": "Sala lateral a sudeste",
+   "where": "Na pequena sala lateral do canto sudeste do primeiro andar."
+  },
+  "gold_skulltulas.023": {
+   "title": "Atrás de uma parede que explode",
+   "where": "No andar de cima, numa sala lateral com Dodongos atrás de uma parede rachada. Exploda a parede para entrar."
+  },
+  "gold_skulltulas.024": {
+   "title": "Sala atrás do bloco",
+   "where": "No primeiro andar: empurre o bloco para longe da parede rachada, exploda a parede e ache a Skulltula na parede do fundo."
+  },
+  "gold_skulltulas.025": {
+   "title": "Caixote do nicho da entrada",
+   "where": "Criança: no primeiro nicho à direita, dentro da cratera, junto a um caixote."
+  },
+  "gold_skulltulas.026": {
+   "title": "Caverna atrás da rocha rachada",
+   "where": "Exploda a rocha rachada junto à trilha acima de Kakariko para abrir uma pequena caverna."
+  },
+  "gold_skulltulas.027": {
+   "title": "Caixote do labirinto de pedras",
+   "where": "Criança: abra caminho com bombas até a caverna lateral do labirinto de pedras da Cidade Goron e quebre o caixote."
+  },
+  "gold_skulltulas.028": {
+   "title": "Terra fofa junto ao Vendedor de Feijões",
+   "where": "Criança: solte insetos na terra fofa ao lado do Vendedor de Feijões."
+  },
+  "gold_skulltulas.029": {
+   "title": "Abaixo da pedra do brasão",
+   "where": "Criança, à noite: sob a saliência perto da pedra do brasão do rio, junto às trepadeiras."
+  },
+  "gold_skulltulas.030": {
+   "title": "Árvore grande",
+   "where": "Criança: role contra a árvore grande junto ao caminho, no sudeste da fonte."
+  },
+  "gold_skulltulas.031": {
+   "title": "Acima da sala dos vasos",
+   "where": "No primeiro andar do subsolo, no alto da parede de trepadeiras que leva a uma sala com três vasos."
+  },
+  "gold_skulltulas.032": {
+   "title": "Teto da caverna",
+   "where": "No teto da caverna gotejante do primeiro subsolo. Derrube com o Bumerangue."
+  },
+  "gold_skulltulas.033": {
+   "title": "Arco escuro",
+   "where": "Depois da Skulltula do teto da caverna, na passagem escura rumo à sala do Big Octo. Bumerangue."
+  },
+  "gold_skulltulas.034": {
+   "title": "Pilar de trepadeiras",
+   "where": "No alto de um pilar coberto de trepadeiras, numa passagem do segundo andar."
+  },
+  "gold_skulltulas.035": {
+   "title": "Penhasco acima do tronco",
+   "where": "Criança, à noite: na parede musgosa do penhasco. Fique na ruína inclinada a sudoeste do Jabu-Jabu e use o Bumerangue."
+  },
+  "gold_skulltulas.036": {
+   "title": "Parede do laboratório",
+   "where": "Criança, à noite: na parede de pedra do Laboratório do Lago. Bumerangue."
+  },
+  "gold_skulltulas.037": {
+   "title": "Janela da casa",
+   "where": "Criança, à noite: na parede da casa do rancho, ao lado do arco da entrada. Bumerangue.",
+   "note": "Fora de alcance na parede da casa: o Bumerangue traz a ficha."
+  },
+  "gold_skulltulas.038": {
+   "title": "Trepadeiras da torre de pedra",
+   "where": "À noite, nas trepadeiras dentro da torre de pedra, perto do telhado. Bumerangue quando criança, Gancho quando adulto."
+  },
+  "gold_skulltulas.039": {
+   "title": "Gruta no bosque do sul",
+   "where": "Numa gruta no bosque ao sul do Rancho Lon Lon. Exploda a entrada, cuide da Skulltula grande e pegue a dourada com o Bumerangue ou o Gancho."
+  },
+  "gold_skulltulas.040": {
+   "title": "Embaixo da pontezinha",
+   "where": "Criança, à noite: na parede de pedra junto ao canal do rio, embaixo da ponte de madeira. Bumerangue."
+  },
+  "gold_skulltulas.041": {
+   "title": "Atrás da cabana do Dampé",
+   "where": "Criança, à noite: na parede atrás da cabana do Dampé. Bumerangue."
+  },
+  "gold_skulltulas.042": {
+   "title": "Árvore solitária",
+   "where": "Role contra a árvore solitária onde o rio termina, a oeste da entrada da Floresta Kokiri."
+  },
+  "gold_skulltulas.043": {
+   "title": "Arco em ruínas",
+   "where": "Adulto: no arco em ruínas ao longo da estrada para o castelo. Gancho."
+  },
+  "gold_skulltulas.044": {
+   "title": "Atrás da Casa das Gêmeas",
+   "where": "Adulto, à noite: na árvore grande atrás da Casa das Gêmeas. Gancho."
+  },
+  "gold_skulltulas.045": {
+   "title": "Beirada acima do pé de feijão",
+   "where": "Adulto, à noite: numa beirada alta. Suba no pé de Feijão Mágico plantado na terra junto ao segundo Deku Scrub vendedor."
+  },
+  "gold_skulltulas.046": {
+   "title": "Beco sem saída do labirinto",
+   "where": "Adulto, à noite: no alto da parede de um beco sem saída do labirinto do prado. Gancho."
+  },
+  "gold_skulltulas.047": {
+   "title": "Trepadeiras da primeira sala",
+   "where": "Nas trepadeiras da primeira sala do templo. Pegue com o Gancho do galho antes do túnel."
+  },
+  "gold_skulltulas.048": {
+   "title": "Patamar do salão principal",
+   "where": "No alto da parede acima do patamar ao lado do salão principal. Gancho."
+  },
+  "gold_skulltulas.049": {
+   "title": "Sala da hera",
+   "where": "Na sala coberta de hera depois da sala da piscina. Gancho."
+  },
+  "gold_skulltulas.050": {
+   "title": "Corredor da teia no subsolo",
+   "where": "No subsolo, atrás de uma teia numa passagem empoeirada. Queime a teia para chegar."
+  },
+  "gold_skulltulas.051": {
+   "title": "Beirada do espantalho no pátio",
+   "where": "Numa beirada alta do pátio leste. Toque a Canção do Espantalho e use o Gancho até o espantalho."
+  },
+  "gold_skulltulas.052": {
+   "title": "Caverna acima do espantalho",
+   "where": "Adulto: numa pequena caverna acima do espantalho. Toque a Canção do Espantalho e suba com o Gancho, ou use o Gancho Longo."
+  },
+  "gold_skulltulas.053": {
+   "title": "Passarela de grade",
+   "where": "Adulto: no alto da parede da caverna de lava, vista da passarela de metal. Gancho."
+  },
+  "gold_skulltulas.054": {
+   "title": "Terra fofa na borda da lava",
+   "where": "Criança: chegue com o Bolero do Fogo e solte insetos na terra junto à lava."
+  },
+  "gold_skulltulas.055": {
+   "title": "Ídolo da sala dos ladrilhos",
+   "where": "Atrás do bloco da Canção do Tempo, na sala de ladrilhos quadrados. Exploda o ídolo de pedra na parede do fundo."
+  },
+  "gold_skulltulas.056": {
+   "title": "Parede do labirinto de pedras",
+   "where": "No labirinto de pedras: exploda a parede rachada; a Skulltula está atrás dela."
+  },
+  "gold_skulltulas.057": {
+   "title": "Monte de pedras",
+   "where": "Quebre o monte de pedras com o Martelo Megaton."
+  },
+  "gold_skulltulas.058": {
+   "title": "Topo da subida do espantalho",
+   "where": "Toque a Canção do Espantalho, suba com o Gancho até o espantalho e escale até o corredor do topo."
+  },
+  "gold_skulltulas.059": {
+   "title": "Parede da sala de lava",
+   "where": "Depois da subida do espantalho, na parede da borda da sala de lava. Gancho."
+  },
+  "gold_skulltulas.060": {
+   "title": "Caverna depois da rampa de rede",
+   "where": "Adulto, à noite: na caverna depois da rampa de rede, perto do cume. Quebre a pedra com o Martelo Megaton."
+  },
+  "gold_skulltulas.061": {
+   "title": "Túnel escuro",
+   "where": "Adulto, à noite: no túnel escuro rumo à Cidade Goron. Quebre a pedra com o Martelo Megaton."
+  },
+  "gold_skulltulas.062": {
+   "title": "Beirada rochosa",
+   "where": "Adulto, à noite: no penhasco acima de uma beirada rochosa sobre a água. Gancho."
+  },
+  "gold_skulltulas.063": {
+   "title": "Pilar da ponte congelada",
+   "where": "Adulto, à noite: num pilar junto à ponte congelada. Gancho."
+  },
+  "gold_skulltulas.064": {
+   "title": "Primeira sala",
+   "where": "No alto da parede da primeira sala grande da caverna, a da lâmina giratória. Gancho."
+  },
+  "gold_skulltulas.065": {
+   "title": "Sala dos blocos deslizantes",
+   "where": "No teto da sala do quebra-cabeça de blocos de gelo deslizantes. Gancho."
+  },
+  "gold_skulltulas.066": {
+   "title": "Depois do baú da Bússola",
+   "where": "No alto da parede de gelo logo depois do baú da Bússola. Gancho."
+  },
+  "gold_skulltulas.067": {
+   "title": "Arco de pedra",
+   "where": "Adulto, à noite: embaixo do arco de pedra junto ao caminho do cânion. Gancho."
+  },
+  "gold_skulltulas.068": {
+   "title": "Porão do laboratório",
+   "where": "Adulto: no poço fundo do laboratório. Afunde com as Botas de Ferro e use o Gancho."
+  },
+  "gold_skulltulas.069": {
+   "title": "Caverna alagada",
+   "where": "Depois do baú do Gancho Longo, siga a passagem de água até uma caverna escura e alagada. Gancho Longo."
+  },
+  "gold_skulltulas.070": {
+   "title": "Pilar central",
+   "where": "No alto da câmara dentro do pilar central. Gancho Longo."
+  },
+  "gold_skulltulas.071": {
+   "title": "Atrás da cachoeira",
+   "where": "No corredor das pedras rolantes, junto à sala da Chave-Mestra, escondida atrás de uma pequena cachoeira. Gancho Longo."
+  },
+  "gold_skulltulas.072": {
+   "title": "Salão do subsolo",
+   "where": "No subsolo alagado embaixo da sala central. Afunde até lá com as Botas de Ferro."
+  },
+  "gold_skulltulas.073": {
+   "title": "Sala dos Shell Blades",
+   "where": "No andar do meio, na sala atrás de uma parede rachada onde ficam os Shell Blades. Quebre a parede para entrar."
+  },
+  "gold_skulltulas.074": {
+   "title": "Oco da árvore grande",
+   "where": "Adulto, à noite: no oco da grande árvore morta na ilha do lago. Gancho Longo."
+  },
+  "gold_skulltulas.075": {
+   "title": "Gruta da Canção das Tempestades",
+   "where": "Criança: toque a Canção das Tempestades junto à árvore perto do beco sem saída do Talon para abrir uma gruta, exploda a parede de dentro e use o Bumerangue."
+  },
+  "gold_skulltulas.076": {
+   "title": "Sala do Like Like",
+   "where": "Na parede da sala iluminada por tochas onde fica o Like Like. Bumerangue."
+  },
+  "gold_skulltulas.077": {
+   "title": "Corredor escuro",
+   "where": "Atrás da primeira porta trancada, no fim de um corredor escuro. A Lente da Verdade mostra a Skulltula; o Bumerangue pega a ficha."
+  },
+  "gold_skulltulas.078": {
+   "title": "Cripta dos nichos de caveira",
+   "where": "Atrás da segunda porta trancada, acima dos nichos de caveira da cripta. Lente da Verdade e Bumerangue."
+  },
+  "gold_skulltulas.079": {
+   "title": "Sala do baú depois da porta do olho",
+   "where": "Acima do baú na sala atrás de uma porta com olho."
+  },
+  "gold_skulltulas.080": {
+   "title": "Sala dos espinhos que caem",
+   "where": "Ao lado das grades na sala com tetos de espinhos que despencam."
+  },
+  "gold_skulltulas.081": {
+   "title": "Corredor dos ventiladores",
+   "where": "No fim do corredor escuro com ventiladores no teto. Gancho Longo."
+  },
+  "gold_skulltulas.082": {
+   "title": "Espantalho antes do barco",
+   "where": "Antes de embarcar: toque a Canção do Espantalho e suba com o Gancho Longo até o espantalho."
+  },
+  "gold_skulltulas.083": {
+   "title": "Vasos de caveira depois do barco",
+   "where": "Depois do passeio de barco: exploda os três vasos de caveira com Bombas; o último solta a Skulltula."
+  },
+  "gold_skulltulas.084": {
+   "title": "Ruína junto às tendas",
+   "where": "Adulto, à noite: no muro em ruínas ao lado das tendas dos carpinteiros. Gancho."
+  },
+  "gold_skulltulas.085": {
+   "title": "Torre nos telhados",
+   "where": "Adulto, à noite: na parede de uma torre alcançada pelos telhados da fortaleza."
+  },
+  "gold_skulltulas.086": {
+   "title": "Ruína subterrânea",
+   "where": "Adulto: na sala de luz vermelha embaixo da construção em ruínas do deserto. Gancho."
+  },
+  "gold_skulltulas.087": {
+   "title": "Penhasco depois do templo",
+   "where": "À noite, na parede de rocha a noroeste do Templo do Espírito. Gancho Longo quando adulto, Bumerangue quando criança."
+  },
+  "gold_skulltulas.088": {
+   "title": "Terra fofa junto ao templo",
+   "where": "Criança: solte insetos na terra fofa junto à parede do Templo do Espírito."
+  },
+  "gold_skulltulas.089": {
+   "title": "Alvo do campo de arco e flecha",
+   "where": "Adulto, à noite: num poste de alvo do campo de arco e flecha a cavalo. Gancho."
+  },
+  "gold_skulltulas.090": {
+   "title": "Pilar de rocha",
+   "where": "Adulto, à noite: no alto de um pilar de rocha do outro lado da areia. Suba no pé de Feijão Mágico, ou use o Gancho Longo."
+  },
+  "gold_skulltulas.091": {
+   "title": "Grade de metal",
+   "where": "Lado da criança: na grade de metal da sala com gradil do primeiro andar. Bumerangue."
+  },
+  "gold_skulltulas.092": {
+   "title": "Teto da passagem da escada",
+   "where": "Lado da criança: no teto da passagem acima da escada, depois do baú da chave pequena. Bumerangue."
+  },
+  "gold_skulltulas.093": {
+   "title": "Canto da sala da estátua",
+   "where": "Num canto da sala da estátua gigante, ao lado da estátua."
+  },
+  "gold_skulltulas.094": {
+   "title": "Nicho da Canção do Tempo",
+   "where": "Lado do adulto: toque a Canção do Tempo junto ao bloco azul da sala das pedras para revelar um nicho."
+  },
+  "gold_skulltulas.095": {
+   "title": "Mão da estátua",
+   "where": "Lado do adulto: na mão da estátua gigante. Toque a Canção do Espantalho e use o Gancho Longo até o espantalho."
+  },
+  "gold_skulltulas.096": {
+   "title": "Telhado da casa da Impa",
+   "where": "Adulto, à noite: na parede acima do telhado da casa da Impa. Gancho."
+  },
+  "gold_skulltulas.097": {
+   "title": "Mirante da passarela",
+   "where": "Adulto, à noite: vista do mirante musgoso junto à passarela de pedra. Gancho."
+  },
+  "gold_skulltulas.098": {
+   "title": "Túnel da margem sudoeste",
+   "where": "Criança: no fim de um túnel baixo na margem sudoeste do lago."
+  },
+  "gold_skulltulas.099": {
+   "title": "Caixote da gruta do pântano",
+   "where": "Abra com bombas a gruta junto ao pântano a sudeste do Rancho Lon Lon. Mate a Skulltula dali quando criança; quando adulto, quebre o caixote de dentro para a dourada.",
+   "note": "Mate a Skulltula da gruta do pântano quando criança; quando adulto, quebre o caixote para pegar a ficha."
+  },
+  "gold_skulltulas.100": {
+   "title": "Caverna do campo de neve",
+   "where": "Adulto, à noite: levante a pedra prateada, atravesse o campo de neve e entre na segunda caverna. A Lente da Verdade mostra o caminho; pegue a ficha com o Gancho."
+  },
+  "great_fairies.death_mountain_crater_double_magic": {
+   "title": "Cratera da Montanha da Morte: Magia Dupla",
+   "where": "Na fonte atrás de uma parede da Cratera da Montanha da Morte que o Martelo Megaton quebra. Toque a Canção de Ninar da Zelda. Ela só aparece depois que você tem o Fogo de Din. A taxa é de 200 Rúpias.",
+   "note": "Só aparece depois do Fogo de Din. 200 Rúpias."
+  },
+  "great_fairies.death_mountain_summit_magic_meter_dins_fire": {
+   "title": "Cume da Montanha da Morte: Medidor de Magia + Fogo de Din",
+   "where": "Na fonte atrás da parede rachada do cume da Montanha da Morte. Toque a Canção de Ninar da Zelda. Ela dá a magia e o Fogo de Din. A taxa é de 25 Rúpias."
+  },
+  "great_fairies.desert_colossus_nayrus_love": {
+   "title": "Colosso do Deserto: Amor de Nayru",
+   "where": "Na fonte atrás de uma parede rachada do Colosso do Deserto. Toque a Canção de Ninar da Zelda. Ela só aparece depois que você tem o Fogo de Din. A taxa é de 300 Rúpias.",
+   "note": "Só aparece depois do Fogo de Din. 300 Rúpias: mais do que cabe na carteira inicial."
+  },
+  "great_fairies.hyrule_castle_grounds_child_enhanced_charged_spin_attack": {
+   "title": "Arredores do Castelo de Hyrule (criança): Ataque Giratório carregado melhorado",
+   "where": "Na fonte atrás de uma pedra perto do Castelo de Hyrule, quando criança. Toque a Canção de Ninar da Zelda. Ela só aparece depois que você tem o Fogo de Din. A taxa é de 50 Rúpias.",
+   "note": "Só aparece depois do Fogo de Din. 50 Rúpias."
+  },
+  "great_fairies.outside_ganons_castle_adult_double_defense_halved_damage": {
+   "title": "Fora do Castelo de Ganon (adulto): Defesa Dupla (metade do dano)",
+   "where": "Na fonte fora do Castelo de Ganon, atrás de uma rocha enorme que as Manoplas de Ouro levantam. Toque a Canção de Ninar da Zelda. Ela só aparece depois que você tem o Fogo de Din. A taxa é de 500 Rúpias.",
+   "note": "Só aparece depois do Fogo de Din. 500 Rúpias: precisa da Carteira de Adulto."
+  },
+  "great_fairies.zoras_fountain_farores_wind": {
+   "title": "Fonte Zora: Vento de Farore",
+   "where": "Na fonte atrás de uma parede rachada da Fonte Zora. Toque a Canção de Ninar da Zelda. Ela só aparece depois que você tem o Fogo de Din. A taxa é de 100 Rúpias.",
+   "note": "Só aparece depois do Fogo de Din. 100 Rúpias."
+  },
+  "grottos.colossus_scrubs": {
+   "title": "Gruta dos Deku Scrubs",
+   "where": "Colosso do Deserto: levante a pedra prateada perto da entrada do Templo do Espírito (Manoplas de Prata): Deku Scrubs."
+  },
+  "grottos.dmc_scrubs": {
+   "title": "Gruta dos Deku Scrubs (martelo)",
+   "where": "Na Cratera da Montanha da Morte, quebre a pedra perto da ponte com o Martelo Megaton: Deku Scrubs."
+  },
+  "grottos.dmc_upper": {
+   "title": "Gruta de cima",
+   "where": "Na Cratera da Montanha da Morte, junto à entrada pela trilha: exploda a pedra do lado. Use a Túnica Goron."
+  },
+  "grottos.dmt_storms": {
+   "title": "Gruta da Canção das Tempestades (vaca)",
+   "where": "Na Trilha da Montanha da Morte, junto ao círculo de pedras perto do caminho de cima: toque a Canção das Tempestades para revelar a gruta com uma vaca."
+  },
+  "grottos.gc_scrubs": {
+   "title": "Gruta dos Deku Scrubs (sala de lava)",
+   "where": "Na Cidade Goron, na sala de lava (do Goron da loja): quebre a pedra com o Martelo Megaton ou as Manoplas de Prata."
+  },
+  "grottos.gv_octorok": {
+   "title": "Gruta do Octorok (Canção das Tempestades)",
+   "where": "Vale Gerudo, junto ao rio embaixo da ponte: toque a Canção das Tempestades perto do círculo de pedras; dentro, um Octorok."
+  },
+  "grottos.gv_scrubs": {
+   "title": "Gruta dos Deku Scrubs",
+   "where": "Vale Gerudo, atrás da tenda dos carpinteiros: levante a pedra prateada (Manoplas de Prata): Deku Scrubs."
+  },
+  "grottos.hc_storms": {
+   "title": "Gruta de fadas da Canção das Tempestades",
+   "where": "Criança, do lado de fora do Castelo de Hyrule: toque a Canção das Tempestades junto à árvore solitária perto do fosso. Abre uma gruta com fonte de fadas."
+  },
+  "grottos.hf_fairy": {
+   "title": "Gruta da fonte de fadas",
+   "where": "No Campo de Hyrule, dentro do círculo de árvores entre o Mercado e o Rancho Lon Lon, exploda a pedra: uma fonte de fadas."
+  },
+  "grottos.hf_near_kak_skulltula": {
+   "title": "Gruta perto de Kakariko com uma Skulltula Dourada",
+   "where": "Perto do caminho para Kakariko, exploda a pedra junto à árvore solitária: dentro, uma Skulltula Dourada atrás da teia (Bumerangue ou Gancho)."
+  },
+  "grottos.hf_near_market": {
+   "title": "Gruta embaixo da pedra perto do Mercado",
+   "where": "No Campo de Hyrule, perto da ponte levadiça do Mercado, exploda a pedra junto ao caminho; tem um baú dentro."
+  },
+  "grottos.hf_open": {
+   "title": "Gruta aberta perto de Kakariko",
+   "where": "Um buraco aberto no Campo de Hyrule, no caminho para Kakariko, perto da trilha: é só pular."
+  },
+  "grottos.hf_scrub_lake": {
+   "title": "Gruta do Deku Scrub perto do Lago Hylia",
+   "where": "No canto do Campo de Hyrule junto ao Lago Hylia, dentro da cerca de árvores: exploda a pedra para achar um Deku Scrub que vende um pedaço de coração."
+  },
+  "grottos.hf_southeast": {
+   "title": "Gruta da pedra a sudeste",
+   "where": "No sudeste do Campo de Hyrule, perto do caminho para o Lago Hylia, exploda a pedra solitária para abrir uma gruta com um baú."
+  },
+  "grottos.hf_tektite": {
+   "title": "Gruta do Tektite (pedaço de coração debaixo d'água)",
+   "where": "No Campo de Hyrule perto do rio, junto às árvores a oeste da escada de Kakariko: exploda o círculo de pedras. Um Tektite guarda um poço fundo com um pedaço de coração no fundo (Botas de Ferro ou uma boa escama)."
+  },
+  "grottos.hf_webbed": {
+   "title": "Gruta com teia perto do Vale Gerudo (Skulltula Dourada, vaca)",
+   "where": "Perto da entrada do Vale Gerudo, exploda a pedra no paredão: queime a teia de dentro (Galho Deku aceso numa tocha, Fogo de Din ou Flechas de Fogo). Uma vaca e uma Skulltula Dourada esperam lá dentro."
+  },
+  "grottos.kak_open": {
+   "title": "Gruta aberta",
+   "where": "Na Vila Kakariko, junto às pedras atrás da Loja de Poções: o buraco está aberto."
+  },
+  "grottos.kak_redead": {
+   "title": "Gruta dos ReDeads",
+   "where": "Exploda a pedra atrás da casa em construção em Kakariko: uma gruta com ReDeads e um baú."
+  },
+  "grottos.kf_storms": {
+   "title": "Gruta da Canção das Tempestades (atrás das pedras)",
+   "where": "Toque a Canção das Tempestades junto às pedras no caminho para o Bosque Perdido: um buraco se abre. Dentro, um baú com rúpias."
+  },
+  "grottos.lh_scrubs": {
+   "title": "Gruta dos Deku Scrubs",
+   "where": "Lago Hylia: atrás do Laboratório do Lago, junto à árvore solitária, levante a pedra em forma de lápide: Deku Scrubs."
+  },
+  "grottos.llr_scrubs": {
+   "title": "Gruta dos Deku Scrubs",
+   "where": "Dentro do Rancho Lon Lon, perto da torre à esquerda da entrada, ache a pedra com um buraco embaixo: Deku Scrubs."
+  },
+  "grottos.lw_near_shortcuts": {
+   "title": "Gruta embaixo da pedra perto do atalho para a Cidade Goron",
+   "where": "Levante a pedra (ou exploda) perto do túnel para a Cidade Goron no Bosque Perdido; embaixo dela há um buraco com um baú."
+  },
+  "grottos.lw_scrubs": {
+   "title": "Gruta dos Deku Scrubs perto da ponte do prado",
+   "where": "Perto da ponte que leva ao Prado do Bosque Sagrado, exploda ou levante a pedra: dentro, Deku Scrubs vendem itens."
+  },
+  "grottos.sfm_fairy": {
+   "title": "Gruta da fonte de fadas",
+   "where": "No Prado do Bosque Sagrado, perto do começo do labirinto, levante a pedra para achar a gruta da fonte de fadas."
+  },
+  "grottos.sfm_storms": {
+   "title": "Gruta da Canção das Tempestades (Deku Scrubs)",
+   "where": "Dentro do labirinto do Prado do Bosque Sagrado, toque a Canção das Tempestades perto da pedra junto aos Deku Scrubs: uma gruta se abre."
+  },
+  "grottos.sfm_wolfos": {
+   "title": "Gruta do Wolfos",
+   "where": "Na entrada do Prado do Bosque Sagrado, ache o buraco no mato e pule dentro; derrote os Wolfos para abrir o caminho."
+  },
+  "grottos.zr_fairy": {
+   "title": "Fonte de fadas embaixo da pedra",
+   "where": "No Rio Zora, na beirada alta em frente à primeira cachoeira: levante a pedra para achar uma fonte de fadas."
+  },
+  "grottos.zr_open": {
+   "title": "Gruta aberta",
+   "where": "No Rio Zora, na beirada de cima perto do começo do rio: um buraco aberto."
+  },
+  "grottos.zr_storms": {
+   "title": "Gruta da Canção das Tempestades",
+   "where": "No Rio Zora, toque a Canção das Tempestades perto da pedra da beirada de cima junto à ponte: uma gruta com Deku Scrubs."
+  },
+  "hall_of_fallen_foes.amy_fourth_born": {
+   "title": "Amy, a quarta",
+   "where": "Derrote: Amy, a quarta. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.anubis": {
+   "title": "Anúbis",
+   "where": "Derrote: Anúbis. Primeiro encontro: Templo do Espírito."
+  },
+  "hall_of_fallen_foes.armos": {
+   "title": "Armos",
+   "where": "Derrote: Armos. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.bari": {
+   "title": "Bari",
+   "where": "Derrote: Bari. Primeiro encontro: Barriga do Jabu-Jabu."
+  },
+  "hall_of_fallen_foes.barinade": {
+   "title": "Barinade",
+   "where": "Derrote: Barinade. Primeiro encontro: Barriga do Jabu-Jabu."
+  },
+  "hall_of_fallen_foes.beamos": {
+   "title": "Beamos",
+   "where": "Derrote: Beamos. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.beth_third_born": {
+   "title": "Beth, a terceira",
+   "where": "Derrote: Beth, a terceira. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.big_poe": {
+   "title": "Grande Poe",
+   "where": "Derrote: Grande Poe. Primeiro encontro: Campo de Hyrule (adulto, montado na Epona)."
+  },
+  "hall_of_fallen_foes.bigocto": {
+   "title": "Big Octo",
+   "where": "Derrote: Big Octo. Primeiro encontro: Barriga do Jabu-Jabu."
+  },
+  "hall_of_fallen_foes.biri": {
+   "title": "Biri",
+   "where": "Derrote: Biri. Primeiro encontro: Barriga do Jabu-Jabu."
+  },
+  "hall_of_fallen_foes.blue_bubble": {
+   "title": "Bolha Azul",
+   "where": "Derrote: Bolha Azul. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.bongo_bongo": {
+   "title": "Bongo Bongo",
+   "where": "Derrote: Bongo Bongo. Primeiro encontro: Templo das Sombras."
+  },
+  "hall_of_fallen_foes.business_scrub": {
+   "title": "Deku Scrub vendedor",
+   "where": "Derrote: Deku Scrub vendedor. Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.dark_link": {
+   "title": "Link Sombrio",
+   "where": "Derrote: Link Sombrio. Primeiro encontro: Templo da Água."
+  },
+  "hall_of_fallen_foes.dead_hand": {
+   "title": "Mão Morta",
+   "where": "Derrote: Mão Morta. Primeiro encontro: Fundo do Poço."
+  },
+  "hall_of_fallen_foes.deku_baba": {
+   "title": "Deku Baba",
+   "where": "Derrote: Deku Baba. Primeiro encontro: Floresta Kokiri."
+  },
+  "hall_of_fallen_foes.deku_scrub": {
+   "title": "Deku Scrub",
+   "where": "Derrote: Deku Scrub. Primeiro encontro: Grande Árvore Deku."
+  },
+  "hall_of_fallen_foes.dodongo": {
+   "title": "Dodongo",
+   "where": "Derrote: Dodongo. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.dodongo_baby": {
+   "title": "Bebê Dodongo",
+   "where": "Derrote: Bebê Dodongo. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.false_door_fire": {
+   "title": "Porta Falsa (Templo do Fogo)",
+   "where": "Derrote: Porta Falsa (Templo do Fogo). Primeiro encontro: Templo do Fogo."
+  },
+  "hall_of_fallen_foes.false_door_spirit": {
+   "title": "Porta Falsa (Templo do Espírito)",
+   "where": "Derrote: Porta Falsa (Templo do Espírito). Primeiro encontro: Templo do Espírito."
+  },
+  "hall_of_fallen_foes.fire_keese": {
+   "title": "Keese de Fogo",
+   "where": "Derrote: Keese de Fogo. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.flare_dancer": {
+   "title": "Dançarino das Chamas",
+   "where": "Derrote: Dançarino das Chamas. Primeiro encontro: Templo do Fogo."
+  },
+  "hall_of_fallen_foes.flat_the_younger": {
+   "title": "Flat, o mais novo",
+   "where": "Derrote: Flat, o mais novo. Primeiro encontro: Cemitério de Kakariko."
+  },
+  "hall_of_fallen_foes.floormaster": {
+   "title": "Floormaster",
+   "where": "Derrote: Floormaster. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.flying_pot": {
+   "title": "Vaso Voador",
+   "where": "Derrote: Vaso Voador. Primeiro encontro: Templo das Sombras (também no Templo do Espírito)."
+  },
+  "hall_of_fallen_foes.flying_tile": {
+   "title": "Ladrilho Voador",
+   "where": "Derrote: Ladrilho Voador. Primeiro encontro: Templo do Fogo."
+  },
+  "hall_of_fallen_foes.freezard": {
+   "title": "Freezard",
+   "where": "Derrote: Freezard. Primeiro encontro: Caverna de Gelo."
+  },
+  "hall_of_fallen_foes.ganon": {
+   "title": "Ganon",
+   "where": "Derrote: Ganon. Primeiro encontro: Castelo de Ganon."
+  },
+  "hall_of_fallen_foes.ganondorf": {
+   "title": "Ganondorf",
+   "where": "Derrote: Ganondorf. Primeiro encontro: Castelo de Ganon."
+  },
+  "hall_of_fallen_foes.gerudo_thief": {
+   "title": "Ladra Gerudo",
+   "where": "Derrote: Ladra Gerudo. Primeiro encontro: Fortaleza Gerudo."
+  },
+  "hall_of_fallen_foes.gibdo": {
+   "title": "Gibdo",
+   "where": "Derrote: Gibdo. Primeiro encontro: Fundo do Poço."
+  },
+  "hall_of_fallen_foes.gohma": {
+   "title": "Gohma",
+   "where": "Derrote: Gohma. Primeiro encontro: Grande Árvore Deku."
+  },
+  "hall_of_fallen_foes.gohma_larva": {
+   "title": "Larva de Gohma",
+   "where": "Derrote: Larva de Gohma. Primeiro encontro: Grande Árvore Deku."
+  },
+  "hall_of_fallen_foes.gold_skulltula": {
+   "title": "Skulltula Dourada",
+   "where": "Derrote: Skulltula Dourada. Primeiro encontro: Grande Árvore Deku."
+  },
+  "hall_of_fallen_foes.great_moblin": {
+   "title": "Grande Moblin",
+   "where": "Derrote: Grande Moblin. Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.green_bubble": {
+   "title": "Bolha Verde",
+   "where": "Derrote: Bolha Verde. Primeiro encontro: Templo da Floresta (também no Templo do Espírito)."
+  },
+  "hall_of_fallen_foes.green_bubble_large": {
+   "title": "Bolha Verde (Grande)",
+   "where": "Derrote: Bolha Verde (Grande). Primeiro encontro: Fundo do Poço."
+  },
+  "hall_of_fallen_foes.guay": {
+   "title": "Guay",
+   "where": "Derrote: Guay. Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.ice_keese": {
+   "title": "Keese de Gelo",
+   "where": "Derrote: Keese de Gelo. Primeiro encontro: Caverna de Gelo."
+  },
+  "hall_of_fallen_foes.iron_knuckle": {
+   "title": "Iron Knuckle",
+   "where": "Derrote: Iron Knuckle. Primeiro encontro: Templo do Espírito."
+  },
+  "hall_of_fallen_foes.iron_knuckle_castle": {
+   "title": "Iron Knuckle (Castelo)",
+   "where": "Derrote: Iron Knuckle (Castelo). Primeiro encontro: Castelo de Ganon."
+  },
+  "hall_of_fallen_foes.iron_knuckle_nabooru": {
+   "title": "Iron Knuckle (Nabooru)",
+   "where": "Derrote: Iron Knuckle (Nabooru). Primeiro encontro: Templo do Espírito."
+  },
+  "hall_of_fallen_foes.jo_second_born": {
+   "title": "Joelle, a segunda",
+   "where": "Derrote: Joelle, a segunda. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.keese": {
+   "title": "Keese",
+   "where": "Derrote: Keese. Primeiro encontro: Cemitério de Kakariko."
+  },
+  "hall_of_fallen_foes.king_dodongo": {
+   "title": "Rei Dodongo",
+   "where": "Derrote: Rei Dodongo. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.leever": {
+   "title": "Leever",
+   "where": "Derrote: Leever. Primeiro encontro: Deserto da Miragem."
+  },
+  "hall_of_fallen_foes.leever_big": {
+   "title": "Leever (Grande)",
+   "where": "Derrote: Leever (Grande). Primeiro encontro: Deserto da Miragem (raro)."
+  },
+  "hall_of_fallen_foes.like_like": {
+   "title": "Like Like",
+   "where": "Derrote: Like Like. Primeiro encontro: Templo do Fogo (também Água/Espírito)."
+  },
+  "hall_of_fallen_foes.lizalfos": {
+   "title": "Lizalfos",
+   "where": "Derrote: Lizalfos. Primeiro encontro: Caverna dos Dodongos."
+  },
+  "hall_of_fallen_foes.mad_scrub": {
+   "title": "Deku Scrub Furioso",
+   "where": "Derrote: Deku Scrub Furioso. Primeiro encontro: Bosque Perdido."
+  },
+  "hall_of_fallen_foes.meg_firstborn": {
+   "title": "Meg, a primogênita",
+   "where": "Derrote: Meg, a primogênita. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.moblin": {
+   "title": "Moblin",
+   "where": "Derrote: Moblin. Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.morpha": {
+   "title": "Morpha",
+   "where": "Derrote: Morpha. Primeiro encontro: Templo da Água."
+  },
+  "hall_of_fallen_foes.octorok": {
+   "title": "Octorok",
+   "where": "Derrote: Octorok. Primeiro encontro: Trilha da Montanha da Morte ou Lago Hylia."
+  },
+  "hall_of_fallen_foes.peahat": {
+   "title": "Peahat",
+   "where": "Derrote: Peahat. Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.peahat_larva": {
+   "title": "Larva de Peahat",
+   "where": "Derrote: Larva de Peahat. Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.phantom_ganon": {
+   "title": "Ganon Fantasma",
+   "where": "Derrote: Ganon Fantasma. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.poe_field": {
+   "title": "Poe (Campo)",
+   "where": "Derrote: Poe (Campo). Primeiro encontro: Campo de Hyrule."
+  },
+  "hall_of_fallen_foes.poe_graveyard": {
+   "title": "Poe (Cemitério)",
+   "where": "Derrote: Poe (Cemitério). Primeiro encontro: Cemitério de Kakariko."
+  },
+  "hall_of_fallen_foes.red_bubble": {
+   "title": "Bolha Vermelha",
+   "where": "Derrote: Bolha Vermelha. Primeiro encontro: Templo do Fogo."
+  },
+  "hall_of_fallen_foes.redead": {
+   "title": "ReDead",
+   "where": "Derrote: ReDead. Primeiro encontro: Cemitério de Kakariko."
+  },
+  "hall_of_fallen_foes.sharp_the_elder": {
+   "title": "Sharp, o mais velho",
+   "where": "Derrote: Sharp, o mais velho. Primeiro encontro: Cemitério de Kakariko."
+  },
+  "hall_of_fallen_foes.shellblade": {
+   "title": "Shell Blade",
+   "where": "Derrote: Shell Blade. Primeiro encontro: Templo da Água."
+  },
+  "hall_of_fallen_foes.skull_kid": {
+   "title": "Skull Kid",
+   "where": "Derrote: Skull Kid. Primeiro encontro: Bosque Perdido (luta quando adulto)."
+  },
+  "hall_of_fallen_foes.skulltula": {
+   "title": "Skulltula",
+   "where": "Derrote: Skulltula. Primeiro encontro: Grande Árvore Deku."
+  },
+  "hall_of_fallen_foes.skullwalltula": {
+   "title": "Skullwalltula",
+   "where": "Derrote: Skullwalltula. Primeiro encontro: Grande Árvore Deku."
+  },
+  "hall_of_fallen_foes.spike": {
+   "title": "Espinhoso",
+   "where": "Derrote: Espinhoso. Primeiro encontro: Templo da Água."
+  },
+  "hall_of_fallen_foes.stalchild": {
+   "title": "Stalchild",
+   "where": "Derrote: Stalchild. Primeiro encontro: Campo de Hyrule (só à noite)."
+  },
+  "hall_of_fallen_foes.stalfos_knight": {
+   "title": "Stalfos (Cavaleiro)",
+   "where": "Derrote: Stalfos (Cavaleiro). Primeiro encontro: Templo das Sombras."
+  },
+  "hall_of_fallen_foes.stalfos_warrior": {
+   "title": "Stalfos (Guerreiro)",
+   "where": "Derrote: Stalfos (Guerreiro). Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.stinger": {
+   "title": "Stinger",
+   "where": "Derrote: Stinger. Primeiro encontro: Barriga do Jabu-Jabu."
+  },
+  "hall_of_fallen_foes.tailpasaran": {
+   "title": "Tailpasaran",
+   "where": "Derrote: Tailpasaran. Primeiro encontro: Barriga do Jabu-Jabu."
+  },
+  "hall_of_fallen_foes.tektite_blue": {
+   "title": "Tektite (Azul)",
+   "where": "Derrote: Tektite (Azul). Primeiro encontro: Lago Hylia."
+  },
+  "hall_of_fallen_foes.tektite_red": {
+   "title": "Tektite (Vermelho)",
+   "where": "Derrote: Tektite (Vermelho). Primeiro encontro: Cratera da Montanha da Morte."
+  },
+  "hall_of_fallen_foes.torch_slug": {
+   "title": "Lesma-Tocha",
+   "where": "Derrote: Lesma-Tocha. Primeiro encontro: Templo do Fogo."
+  },
+  "hall_of_fallen_foes.twinrova": {
+   "title": "Twinrova",
+   "where": "Derrote: Twinrova. Primeiro encontro: Templo do Espírito."
+  },
+  "hall_of_fallen_foes.volvagia": {
+   "title": "Volvagia",
+   "where": "Derrote: Volvagia. Primeiro encontro: Templo do Fogo."
+  },
+  "hall_of_fallen_foes.wallmaster": {
+   "title": "Wallmaster",
+   "where": "Derrote: Wallmaster. Primeiro encontro: Templo da Floresta."
+  },
+  "hall_of_fallen_foes.white_bubble": {
+   "title": "Bolha Branca",
+   "where": "Derrote: Bolha Branca. Primeiro encontro: Templo do Espírito."
+  },
+  "hall_of_fallen_foes.white_wolfos": {
+   "title": "Wolfos Branco",
+   "where": "Derrote: Wolfos Branco. Primeiro encontro: Caverna de Gelo."
+  },
+  "hall_of_fallen_foes.wolfos": {
+   "title": "Wolfos",
+   "where": "Derrote: Wolfos. Primeiro encontro: missão da Pedra Espiritual do Fogo."
+  },
+  "heart_containers.heart_container_barinade": {
+   "title": "Recipiente de Coração (Barinade)",
+   "where": "Deixado por Barinade, o chefe da Barriga do Lorde Jabu-Jabu."
+  },
+  "heart_containers.heart_container_bongo": {
+   "title": "Recipiente de Coração (Bongo Bongo)",
+   "where": "Deixado por Bongo Bongo, o chefe do Templo das Sombras."
+  },
+  "heart_containers.heart_container_gohma": {
+   "title": "Recipiente de Coração (Gohma)",
+   "where": "Deixado por Gohma, o chefe da Grande Árvore Deku."
+  },
+  "heart_containers.heart_container_king_dodongo": {
+   "title": "Recipiente de Coração (Rei Dodongo)",
+   "where": "Deixado pelo Rei Dodongo, o chefe da Caverna dos Dodongos."
+  },
+  "heart_containers.heart_container_morpha": {
+   "title": "Recipiente de Coração (Morpha)",
+   "where": "Deixado por Morpha, o chefe do Templo da Água."
+  },
+  "heart_containers.heart_container_phantom_ganon": {
+   "title": "Recipiente de Coração (Ganon Fantasma)",
+   "where": "Deixado pelo Ganon Fantasma, o chefe do Templo da Floresta."
+  },
+  "heart_containers.heart_container_twinrova": {
+   "title": "Recipiente de Coração (Twinrova)",
+   "where": "Deixado por Twinrova, o chefe do Templo do Espírito."
+  },
+  "heart_containers.heart_container_volvagia": {
+   "title": "Recipiente de Coração (Volvagia)",
+   "where": "Deixado por Volvagia, o chefe do Templo do Fogo."
+  },
+  "heart_pieces.001": {
+   "title": "Homem no telhado",
+   "where": "Um homem deitado no telhado entrega o pedaço. Criança: leve um Cucco até a beirada atrás do moinho e plane até lá; adulto: suba com o Gancho."
+  },
+  "heart_pieces.002": {
+   "title": "Escavação do Dampé",
+   "where": "Criança, à noite: pague ao Dampé para cavar na terra fofa do cemitério. Continue pagando até o pedaço aparecer."
+  },
+  "heart_pieces.003": {
+   "title": "Dentro da torre de pedra",
+   "where": "Criança: empurre os caixotes da torre de pedra do rancho e engatinhe até a sala redonda atrás deles."
+  },
+  "heart_pieces.004": {
+   "title": "Baú na beirada do Cucco",
+   "where": "Num baú em uma beirada no meio da descida do vale. Plane com um Cucco quando criança, ou use o Gancho Longo quando adulto."
+  },
+  "heart_pieces.005": {
+   "title": "Atrás da cachoeira",
+   "where": "Numa beirada atrás da cachoeira perto da entrada do vale. Desça até ela pelo caminho de cima."
+  },
+  "heart_pieces.006": {
+   "title": "Lagoa de pesca (prêmio de criança)",
+   "where": "Pesque um peixe grande o bastante, quando criança, na lagoa de pesca ao lado do Lago Hylia."
+  },
+  "heart_pieces.007": {
+   "title": "Richard, o cachorro perdido",
+   "where": "Criança, à noite: ache o cachorro Richard correndo pelo beco dos fundos e leve-o para casa, até a dona."
+  },
+  "heart_pieces.008": {
+   "title": "Jogo de ocarina do Skull Kid",
+   "where": "Criança: suba no toco perto da entrada do Bosque Perdido e repita as melodias do Skull Kid. Vença três rodadas."
+  },
+  "heart_pieces.009": {
+   "title": "Canção para o Skull Kid",
+   "where": "Criança: toque a Canção da Saria para o Skull Kid sentado num toco no Bosque Perdido."
+  },
+  "heart_pieces.010": {
+   "title": "Vaso giratório",
+   "where": "Criança: acenda todas as tochas do andar de baixo da Cidade Goron e jogue uma Bomba (ou uma Flor-Bomba) dentro do grande vaso que gira."
+  },
+  "heart_pieces.011": {
+   "title": "Beirada abaixo da entrada da cratera",
+   "where": "Da entrada pelo cume, desça pela parede até uma beirada escondida. Uma criança consegue pegar antes de o calor apertar; adulto, use a Túnica Goron.",
+   "note": "Uma criança consegue pegar antes de o calor apertar; adulto, use a Túnica Goron. Não precisa do Gancho."
+  },
+  "heart_pieces.012": {
+   "title": "Telhado atrás da casa da Impa",
+   "where": "No telhado acima do curral de vacas da Impa. Criança: deixe Kaepora Gaebora levar você do cume da Montanha da Morte (ele só oferece depois que você tem o Fogo de Din); adulto: suba com o Gancho.",
+   "note": "Criança: a coruja do cume da Montanha da Morte deixa você no telhado da Impa, mas só depois do Fogo de Din. Adulto: Gancho."
+  },
+  "heart_pieces.013": {
+   "title": "Boliche de Bombchus",
+   "where": "Um dos prêmios do Boliche de Bombchus. O boliche abre depois que você derrota o Rei Dodongo.",
+   "note": "O Boliche de Bombchus só abre depois do Rei Dodongo."
+  },
+  "heart_pieces.014": {
+   "title": "Plataforma elevada",
+   "where": "No alto de um pilar perto do começo do rio. Plane com um Cucco quando criança, ou use as Botas Flutuantes quando adulto."
+  },
+  "heart_pieces.015": {
+   "title": "Beirada junto à cachoeira",
+   "where": "Numa beirada perto da cachoeira que leva ao Domínio Zora. Plane com um Cucco quando criança, ou use as Botas Flutuantes quando adulto."
+  },
+  "heart_pieces.016": {
+   "title": "Baú das tochas",
+   "where": "Acenda todas as tochas do Domínio Zora com um Galho Deku em chamas para fazer um baú aparecer."
+  },
+  "heart_pieces.017": {
+   "title": "Plataforma do Feijão Mágico",
+   "where": "Plante um Feijão Mágico na terra fofa junto ao muro do cemitério quando criança; depois, adulto, suba na planta até a plataforma com o pedaço."
+  },
+  "heart_pieces.018": {
+   "title": "Dentro do moinho",
+   "where": "Numa beirada no alto, dentro do moinho. Criança: o Bumerangue busca o pedaço; adulto: suba pelo túnel que vem do túmulo do Dampé.",
+   "note": "Criança: o Bumerangue. Adulto: pelo túmulo do Dampé (Canção do Tempo)."
+  },
+  "heart_pieces.019": {
+   "title": "Corrida do Dampé",
+   "where": "Adulto: aposte corrida com o fantasma do Dampé pelo túmulo dele em menos de um minuto. O baú no fim guarda o pedaço."
+  },
+  "heart_pieces.020": {
+   "title": "Casa das Skulltulas: 50 fichas",
+   "where": "A recompensa por levar 50 fichas de Skulltula Dourada à Casa das Skulltulas."
+  },
+  "heart_pieces.021": {
+   "title": "Telhado do laboratório",
+   "where": "No telhado do Laboratório do Lago. Adulto: suba no Feijão Mágico plantado ao lado do laboratório, ou use a Canção do Espantalho com o Gancho."
+  },
+  "heart_pieces.022": {
+   "title": "Mergulho do laboratório",
+   "where": "Chegue ao fundo do poço fundo do laboratório para o cientista. Você vai precisar da Escama de Ouro."
+  },
+  "heart_pieces.023": {
+   "title": "Acima da Caverna dos Dodongos",
+   "where": "Numa beirada acima da entrada da caverna. Plante um Feijão Mágico na terra dali quando criança e suba nele quando adulto.",
+   "note": "A terra fica atrás da pedra da Caverna dos Dodongos, que a Flor-Bomba (com o Bracelete) abre."
+  },
+  "heart_pieces.024": {
+   "title": "Pilar do feijão",
+   "where": "No alto de um pilar no meio da cratera. Plante um Feijão Mágico na terra da cratera quando criança (chegue com o Bolero do Fogo) e suba nele quando adulto."
+  },
+  "heart_pieces.025": {
+   "title": "Iceberg",
+   "where": "Adulto: pule pelo gelo flutuante até o iceberg mais distante da Fonte Zora."
+  },
+  "heart_pieces.026": {
+   "title": "Fundo da fonte",
+   "where": "Adulto: afunde até o fundo da Fonte Zora com as Botas de Ferro, vestindo a Túnica Zora."
+  },
+  "heart_pieces.027": {
+   "title": "Sapos: Canção das Tempestades",
+   "where": "Criança: toque a Canção das Tempestades para os sapos no tronco do Rio Zora."
+  },
+  "heart_pieces.028": {
+   "title": "Sapos: jogo de pegar insetos",
+   "where": "Criança: toque as seis canções dos sapos e depois vença o jogo de pegar insetos deles."
+  },
+  "heart_pieces.029": {
+   "title": "Loja dos Baús do Tesouro",
+   "where": "Criança, à noite: vença o jogo da Loja dos Baús do Tesouro. A Lente da Verdade mostra quais baús abrir."
+  },
+  "heart_pieces.030": {
+   "title": "Baú no telhado",
+   "where": "Num baú no alto de um telhado da fortaleza. Chegue com a Canção do Espantalho e o Gancho, o Gancho Longo ou as Botas Flutuantes."
+  },
+  "heart_pieces.031": {
+   "title": "Arco e flecha a cavalo",
+   "where": "Faça 1.000 pontos no arco e flecha a cavalo das Gerudo, montado na Epona."
+  },
+  "heart_pieces.032": {
+   "title": "Plataforma do feijão",
+   "where": "Plante um Feijão Mágico na terra junto ao Templo do Espírito quando criança (chegue com o Réquiem do Espírito) e suba nele quando adulto até o pedaço."
+  },
+  "heart_pieces.033": {
+   "title": "Baú do túmulo escondido",
+   "where": "Puxe uma das lápides do cemitério (criança, só à noite) e caia no túmulo. O baú fica no fim.",
+   "note": "O remake não tem a Canção do Sol. Criança só consegue puxar a lápide à noite."
+  },
+  "heart_pieces.034": {
+   "title": "Deku Scrub da senha",
+   "where": "Adulto: leia a Nota das Fadas na árvore perto da ponte levadiça do castelo para descobrir a senha. Depois, criança, exploda o chão rachado ali perto e compre o pedaço do Deku Scrub por 100 Rúpias.",
+   "note": "Leia a senha na Nota das Fadas junto ao buraco quando adulto e compre quando criança, por 100 Rúpias."
+  },
+  "heart_pieces.035": {
+   "title": "Baú na estrada do Vale Gerudo",
+   "where": "Adulto: leia a Nota das Fadas ao lado do baú sob os penhascos vermelhos perto do Vale Gerudo. Depois abra o baú quando criança.",
+   "note": "Leia a Nota das Fadas quando adulto primeiro; o baú é aberto quando criança."
+  },
+  "heart_pieces.036": {
+   "title": "Deku Scrub vendedor",
+   "where": "Criança: da entrada pelo cume, vá para a esquerda e desça até a beirada de baixo. O Deku Scrub dali vende o pedaço por 100 Rúpias.",
+   "note": "O Deku Scrub vende por 100 Rúpias (a carteira inicial guarda 200)."
+  },
+  "items.bomb_bag": {
+   "title": "Bolsa de Bombas",
+   "where": "Na Caverna dos Dodongos."
+  },
+  "items.bombchus": {
+   "title": "Bombchus",
+   "where": "Na Loja de Bombchus da Cidade do Castelo (abre à noite depois do Rei Dodongo), no Boliche de Bombchus, ou no prêmio de 40 fichas da Casa das Skulltulas.",
+   "note": "A Loja de Bombchus abre à noite, depois do Rei Dodongo."
+  },
+  "items.boomerang": {
+   "title": "Bumerangue",
+   "where": "Na Barriga do Lorde Jabu-Jabu."
+  },
+  "items.deku_nuts": {
+   "title": "Nozes Deku",
+   "where": "Pela Floresta Kokiri e na Grande Árvore Deku, ou na Loja Kokiri."
+  },
+  "items.deku_sticks": {
+   "title": "Galhos Deku",
+   "where": "Das Deku Babas em volta da Floresta Kokiri, ou na Loja Kokiri."
+  },
+  "items.dins_fire": {
+   "title": "Fogo de Din",
+   "where": "A Grande Fada do cume da Montanha da Morte entrega. É a primeira fada que você pode encontrar."
+  },
+  "items.double_magic": {
+   "title": "Magia Dupla",
+   "where": "A Grande Fada da Cratera da Montanha da Morte dobra sua magia."
+  },
+  "items.echo_gem": {
+   "title": "Gema do Eco",
+   "where": "A recompensa por 20 fichas de Skulltula Dourada na Casa das Skulltulas. Ajuda a encontrar as Skulltulas Douradas."
+  },
+  "items.fairy_bow": {
+   "title": "Arco das Fadas",
+   "where": "No Templo da Floresta."
+  },
+  "items.fairy_ocarina": {
+   "title": "Ocarina das Fadas",
+   "where": "A Saria entrega na ponte, quando você sai da Floresta Kokiri."
+  },
+  "items.fairy_slingshot": {
+   "title": "Estilingue das Fadas",
+   "where": "Na Grande Árvore Deku."
+  },
+  "items.farores_wind": {
+   "title": "Vento de Farore",
+   "where": "A Grande Fada da Fonte Zora entrega."
+  },
+  "items.fire_arrow": {
+   "title": "Flecha de Fogo",
+   "where": "Depois do Templo da Água, atire uma flecha no sol nascente da ilha do Lago Hylia."
+  },
+  "items.golden_gauntlets": {
+   "title": "Manoplas de Ouro",
+   "where": "No Castelo de Ganon, na área da prova das Sombras. A Lente da Verdade mostra o caminho."
+  },
+  "items.golden_scale": {
+   "title": "Escama de Ouro",
+   "where": "O prêmio de adulto da lagoa de pesca do Lago Hylia."
+  },
+  "items.gorons_bracelet": {
+   "title": "Bracelete Goron",
+   "where": "O Darunia entrega na Cidade Goron depois que você toca a Canção da Saria para ele.",
+   "note": "A Canção de Ninar da Zelda abre a porta do Darunia; ele dá o bracelete depois da Canção da Saria."
+  },
+  "items.hookshot": {
+   "title": "Gancho",
+   "where": "No baú do fim da corrida do Dampé pelo túmulo dele, quando adulto."
+  },
+  "items.ice_arrow": {
+   "title": "Flecha de Gelo",
+   "where": "No fim do Campo de Treinamento Gerudo."
+  },
+  "items.lenses_of_truth": {
+   "title": "Lente da Verdade",
+   "where": "No fundo do Fundo do Poço, depois de derrotar a Mão Morta."
+  },
+  "items.light_arrow": {
+   "title": "Flecha de Luz",
+   "where": "A Zelda entrega no Templo do Tempo quando você tem os Medalhões das Sombras e do Espírito."
+  },
+  "items.longshot": {
+   "title": "Gancho Longo",
+   "where": "No Templo da Água, depois do Link Sombrio."
+  },
+  "items.magic_bean": {
+   "title": "Feijão Mágico",
+   "where": "Vendido pelo Vendedor de Feijões no Rio Zora."
+  },
+  "items.megaton_hammer": {
+   "title": "Martelo Megaton",
+   "where": "No Templo do Fogo."
+  },
+  "items.nayrus_love": {
+   "title": "Amor de Nayru",
+   "where": "A Grande Fada do Colosso do Deserto entrega."
+  },
+  "items.ocarina_of_time": {
+   "title": "Ocarina do Tempo",
+   "where": "A Zelda deixa no fosso do castelo enquanto foge, quando você já tem as três Pedras Espirituais."
+  },
+  "items.silver_gauntlets": {
+   "title": "Manoplas de Prata",
+   "where": "No Templo do Espírito, achadas pelo Link criança, no lado da criança."
+  },
+  "items.silver_scale": {
+   "title": "Escama de Prata",
+   "where": "O prêmio do jogo de mergulho do Domínio Zora, quando criança."
+  },
+  "key_items.gerudo_membership_card": {
+   "title": "Cartão de Membro Gerudo",
+   "where": "Entregue na Fortaleza Gerudo depois que você liberta os quatro carpinteiros."
+  },
+  "magic_beans_planted.001": {
+   "title": "Rio Zora (junto ao vendedor de feijões)",
+   "where": "O canteiro fica bem ao lado da cabana do vendedor de feijões, no Rio Zora."
+  },
+  "magic_beans_planted.002": {
+   "title": "Floresta Kokiri (junto à loja)",
+   "where": "No lado leste da Loja Kokiri."
+  },
+  "magic_beans_planted.003": {
+   "title": "Cemitério (canto noroeste)",
+   "where": "No canto noroeste do cemitério."
+  },
+  "magic_beans_planted.004": {
+   "title": "Trilha da Montanha da Morte (pedra dos Dodongos)",
+   "where": "Atrás da pedra que bloqueia a entrada da Caverna dos Dodongos, depois que ela é explodida.",
+   "note": "A terra fica atrás da pedra na frente da Caverna dos Dodongos."
+  },
+  "magic_beans_planted.005": {
+   "title": "Bosque Perdido (junto ao Skull Kid)",
+   "where": "Logo depois da entrada pela Floresta Kokiri, no primeiro caminho: esquerda e esquerda de novo."
+  },
+  "magic_beans_planted.006": {
+   "title": "Bosque Perdido (junto ao Teatro Deku)",
+   "where": "No fundo do Bosque Perdido: direita, esquerda, direita, esquerda, esquerda a partir da entrada."
+  },
+  "magic_beans_planted.007": {
+   "title": "Lago Hylia (junto ao laboratório)",
+   "where": "Ao lado do laboratório, na margem do lago."
+  },
+  "magic_beans_planted.008": {
+   "title": "Vale Gerudo (embaixo da segunda ponte)",
+   "where": "Nade pelo lado direito da segunda ponte e siga o caminho da margem para a esquerda."
+  },
+  "magic_beans_planted.009": {
+   "title": "Cratera da Montanha da Morte (Bolero do Fogo)",
+   "where": "Ao sul, onde o Bolero do Fogo leva você para a cratera."
+  },
+  "magic_beans_planted.010": {
+   "title": "Colosso do Deserto (Templo do Espírito)",
+   "where": "No lado esquerdo da entrada do Templo do Espírito."
+  },
+  "masks.bunny_hood": {
+   "title": "Capuz de Coelho",
+   "where": "Pegue emprestado na Loja de Máscaras Felizes e venda ao homem que corre no Campo de Hyrule.",
+   "note": "Entregue a Máscara Assustadora ao menino do cemitério para liberar o Capuz de Coelho."
+  },
+  "masks.bunny_hood_sold": {
+   "title": "Capuz de Coelho vendido",
+   "where": "Venda ao homem que corre no Campo de Hyrule.",
+   "note": "Venda o Capuz de Coelho ao homem que corre no Campo de Hyrule; só depois das três Pedras Espirituais, e então a loja empresta a Máscara da Verdade."
+  },
+  "masks.fairy_kid_mask": {
+   "title": "Máscara do Menino-Fada (amiibo do Link criança)"
+  },
+  "masks.gerudo_mask": {
+   "title": "Máscara Gerudo",
+   "where": "De graça na Loja de Máscaras Felizes quando você tem a Máscara da Verdade."
+  },
+  "masks.keaton_mask": {
+   "title": "Máscara de Keaton",
+   "where": "Pegue emprestada na Loja de Máscaras Felizes e venda ao guarda do portão de Kakariko para a Montanha da Morte."
+  },
+  "masks.keaton_mask_sold": {
+   "title": "Máscara de Keaton vendida",
+   "where": "Venda ao guarda do portão de Kakariko.",
+   "note": "Venda a Máscara de Keaton ao guarda do portão de Kakariko; depois a loja empresta a Máscara de Caveira."
+  },
+  "masks.mask_of_truth": {
+   "title": "Máscara da Verdade",
+   "where": "A Loja de Máscaras Felizes empresta depois que você paga pelo Capuz de Coelho.",
+   "note": "Pegue emprestada depois de vender o Capuz de Coelho; o homem que corre só compra o capuz depois dos três chefes das masmorras de criança (as três Pedras Espirituais)."
+  },
+  "masks.princess_mask": {
+   "title": "Máscara da Princesa (amiibo da Zelda criança)"
+  },
+  "masks.skull_mask": {
+   "title": "Máscara de Caveira",
+   "where": "Pegue emprestada na Loja de Máscaras Felizes e venda ao Skull Kid no Bosque Perdido.",
+   "note": "Entregue a Máscara de Keaton ao guarda do portão de Kakariko para liberar a Máscara de Caveira."
+  },
+  "masks.skull_mask_sold": {
+   "title": "Máscara de Caveira vendida",
+   "where": "Venda ao Skull Kid no Bosque Perdido.",
+   "note": "Venda a Máscara de Caveira ao Skull Kid no Bosque Perdido; depois a loja empresta a Máscara Assustadora."
+  },
+  "masks.spooky_mask": {
+   "title": "Máscara Assustadora",
+   "where": "Pegue emprestada na Loja de Máscaras Felizes e venda ao menino do cemitério.",
+   "note": "Entregue a Máscara de Caveira ao Skull Kid no Bosque Perdido para liberar a Máscara Assustadora."
+  },
+  "masks.spooky_mask_sold": {
+   "title": "Máscara Assustadora vendida",
+   "where": "Venda ao menino do cemitério.",
+   "note": "Venda a Máscara Assustadora ao menino do cemitério; depois a loja empresta o Capuz de Coelho."
+  },
+  "masks.zora_mask": {
+   "title": "Máscara Zora",
+   "where": "De graça na Loja de Máscaras Felizes quando você tem a Máscara da Verdade."
+  },
+  "mini_bosses.big_octo": {
+   "title": "Big Octo",
+   "where": "Na Barriga do Lorde Jabu-Jabu."
+  },
+  "mini_bosses.dark_link": {
+   "title": "Link Sombrio",
+   "where": "No Templo da Água."
+  },
+  "mini_bosses.dead_hand": {
+   "title": "Mão Morta",
+   "where": "No fundo do Fundo do Poço."
+  },
+  "mini_bosses.flare_dancer": {
+   "title": "Dançarino das Chamas",
+   "where": "No Templo do Fogo."
+  },
+  "mini_bosses.gerudo_guards_carpenter_cells": {
+   "title": "Guardas Gerudo (celas dos carpinteiros)",
+   "where": "As guardas Gerudo de cada cela de carpinteiro na Fortaleza Gerudo."
+  },
+  "mini_bosses.great_moblin": {
+   "title": "Grande Moblin",
+   "where": "No Prado do Bosque Sagrado, quando adulto."
+  },
+  "mini_bosses.iron_knuckle": {
+   "title": "Iron Knuckle",
+   "where": "No Templo do Espírito."
+  },
+  "mini_bosses.iron_knuckle_nabooru": {
+   "title": "Iron Knuckle (Nabooru)",
+   "where": "No Templo do Espírito: o Iron Knuckle que na verdade é a Nabooru."
+  },
+  "mini_bosses.poe_sisters": {
+   "title": "Irmãs Poe",
+   "where": "No Templo da Floresta: as quatro irmãs que roubaram as chamas das tochas."
+  },
+  "mini_bosses.white_wolfos": {
+   "title": "Wolfos Branco",
+   "where": "Na Caverna de Gelo, guardando as Botas de Ferro."
+  },
+  "room_keys.bottom_of_the_well_1": {
+   "title": "Chave pequena 1 do Fundo do Poço",
+   "where": "A chave pequena do Fundo do Poço que tem a sua própria flag de coleta."
+  },
+  "room_keys.fire_temple_1": {
+   "title": "Chave pequena 1 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_2": {
+   "title": "Chave pequena 2 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_3": {
+   "title": "Chave pequena 3 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_4": {
+   "title": "Chave pequena 4 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_5": {
+   "title": "Chave pequena 5 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_6": {
+   "title": "Chave pequena 6 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_7": {
+   "title": "Chave pequena 7 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.fire_temple_8": {
+   "title": "Chave pequena 8 do Templo do Fogo",
+   "where": "Uma chave pequena numa sala do Templo do Fogo."
+  },
+  "room_keys.forest_temple_1": {
+   "title": "Chave pequena 1 do Templo da Floresta",
+   "where": "Uma chave pequena numa sala do Templo da Floresta."
+  },
+  "room_keys.forest_temple_2": {
+   "title": "Chave pequena 2 do Templo da Floresta",
+   "where": "Uma chave pequena numa sala do Templo da Floresta."
+  },
+  "room_keys.forest_temple_3": {
+   "title": "Chave pequena 3 do Templo da Floresta",
+   "where": "Uma chave pequena numa sala do Templo da Floresta."
+  },
+  "room_keys.forest_temple_4": {
+   "title": "Chave pequena 4 do Templo da Floresta",
+   "where": "Uma chave pequena numa sala do Templo da Floresta."
+  },
+  "room_keys.forest_temple_5": {
+   "title": "Chave pequena 5 do Templo da Floresta",
+   "where": "Uma chave pequena numa sala do Templo da Floresta."
+  },
+  "room_keys.gerudo_fortress_1": {
+   "title": "Chave pequena 1 da Fortaleza Gerudo",
+   "where": "Uma chave pequena numa sala da Fortaleza Gerudo."
+  },
+  "room_keys.gerudo_fortress_2": {
+   "title": "Chave pequena 2 da Fortaleza Gerudo",
+   "where": "Uma chave pequena numa sala da Fortaleza Gerudo."
+  },
+  "room_keys.gerudo_fortress_3": {
+   "title": "Chave pequena 3 da Fortaleza Gerudo",
+   "where": "Uma chave pequena numa sala da Fortaleza Gerudo."
+  },
+  "room_keys.gerudo_fortress_4": {
+   "title": "Chave pequena 4 da Fortaleza Gerudo",
+   "where": "Uma chave pequena numa sala da Fortaleza Gerudo."
+  },
+  "room_keys.water_temple_1": {
+   "title": "Chave pequena 1 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "room_keys.water_temple_2": {
+   "title": "Chave pequena 2 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "room_keys.water_temple_3": {
+   "title": "Chave pequena 3 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "room_keys.water_temple_4": {
+   "title": "Chave pequena 4 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "room_keys.water_temple_5": {
+   "title": "Chave pequena 5 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "room_keys.water_temple_6": {
+   "title": "Chave pequena 6 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "room_keys.water_temple_7": {
+   "title": "Chave pequena 7 do Templo da Água",
+   "where": "Uma chave pequena numa sala do Templo da Água."
+  },
+  "side_quests.broken_windmill_dry_well": {
+   "title": "Moinho quebrado, poço seco",
+   "where": "Em Kakariko: aprenda a Canção das Tempestades no moinho quando adulto e toque lá quando criança para drenar o poço."
+  },
+  "side_quests.from_a_pocket_egg_comes": {
+   "title": "De um Ovo de Bolso nasce…",
+   "where": "A sequência de trocas do adulto, do Ovo de Bolso da Moça dos Cuccos até a Espada do Biggoron."
+  },
+  "side_quests.happy_mask_shopkeeper": {
+   "title": "Dono da Loja de Máscaras Felizes",
+   "where": "Na Cidade do Castelo: pegue máscaras emprestadas na Loja de Máscaras Felizes, venda aos compradores e pague a loja."
+  },
+  "side_quests.malons_friend": {
+   "title": "Amigo da Malon",
+   "where": "No Rancho Lon Lon: aprenda a Canção da Epona com a Malon quando criança e, adulto, ganhe a Epona do Ingo."
+  },
+  "side_quests.stir_the_scarecrows_soul": {
+   "title": "Desperte a alma do Espantalho!",
+   "where": "No Lago Hylia: ensine uma melodia ao espantalho quando criança e repita para ele quando adulto."
+  },
+  "side_quests.to_the_great_fairy": {
+   "title": "Rumo à Grande Fada",
+   "where": "Encontre a Grande Fada do cume da Montanha da Morte e receba a magia e o Fogo de Din."
+  },
+  "skulltula_rewards.100_tokens_gold_rupee_200_rupees_repeatable": {
+   "title": "100 fichas: Rúpia de Ouro (200 Rúpias, repetível)",
+   "where": "Na Casa das Skulltulas em Kakariko, quando as 100 fichas estiverem entregues. Volte quando quiser para mais Rúpias."
+  },
+  "skulltula_rewards.10_tokens_adults_wallet": {
+   "title": "10 fichas: Carteira de Adulto",
+   "where": "Na Casa das Skulltulas em Kakariko, por 10 fichas."
+  },
+  "skulltula_rewards.20_tokens_echo_gem": {
+   "title": "20 fichas: Gema do Eco",
+   "where": "Na Casa das Skulltulas em Kakariko, por 20 fichas."
+  },
+  "skulltula_rewards.30_tokens_giants_wallet": {
+   "title": "30 fichas: Carteira de Gigante",
+   "where": "Na Casa das Skulltulas em Kakariko, por 30 fichas."
+  },
+  "skulltula_rewards.40_tokens_bombchus_20": {
+   "title": "40 fichas: Bombchus (20)",
+   "where": "Na Casa das Skulltulas em Kakariko, por 40 fichas."
+  },
+  "skulltula_rewards.50_tokens_piece_of_heart": {
+   "title": "50 fichas: Pedaço de Coração",
+   "where": "Na Casa das Skulltulas em Kakariko, por 50 fichas."
+  },
+  "songs.bolero_of_fire": {
+   "title": "Bolero do Fogo",
+   "where": "O Sheik ensina na Cratera da Montanha da Morte."
+  },
+  "songs.eponas_song": {
+   "title": "Canção da Epona",
+   "where": "A Malon ensina no Rancho Lon Lon depois que o Talon volta para casa.",
+   "note": "O Talon precisa estar de volta no rancho: pegue o Ovo Estranho com a Malon no Castelo de Hyrule, deixe chocar e acorde o Talon lá com o Cucco."
+  },
+  "songs.minuet_of_forest": {
+   "title": "Minueto da Floresta",
+   "where": "O Sheik ensina no Prado do Bosque Sagrado."
+  },
+  "songs.nocturne_of_shadow": {
+   "title": "Noturno das Sombras",
+   "where": "O Sheik ensina na Vila Kakariko depois dos Templos da Floresta, do Fogo e da Água."
+  },
+  "songs.prelude_of_light": {
+   "title": "Prelúdio da Luz",
+   "where": "O Sheik ensina no Templo do Tempo depois do Templo da Floresta."
+  },
+  "songs.requiem_of_spirit": {
+   "title": "Réquiem do Espírito",
+   "where": "O Sheik ensina na entrada do Templo do Espírito, no Colosso do Deserto."
+  },
+  "songs.sarias_song": {
+   "title": "Canção da Saria",
+   "where": "A Saria ensina no Prado do Bosque Sagrado, depois que você conhece a Zelda."
+  },
+  "songs.scarecrows_song": {
+   "title": "Canção do Espantalho",
+   "where": "Toque uma melodia sua para o espantalho do Lago Hylia quando criança e repita para ele quando adulto."
+  },
+  "songs.serenade_of_water": {
+   "title": "Serenata da Água",
+   "where": "O Sheik ensina no fim da Caverna de Gelo."
+  },
+  "songs.song_of_storms": {
+   "title": "Canção das Tempestades",
+   "where": "O homem do moinho de Kakariko ensina quando você é adulto."
+  },
+  "songs.song_of_time": {
+   "title": "Canção do Tempo",
+   "where": "A Zelda ensina no fosso do castelo enquanto foge, quando você já tem as três Pedras Espirituais."
+  },
+  "songs.suns_song": {
+   "title": "Canção do Sol",
+   "where": "Gravada na parede no fim do Túmulo da Família Real, no cemitério. A Canção de Ninar da Zelda abre o túmulo."
+  },
+  "songs.zeldas_lullaby": {
+   "title": "Canção de Ninar da Zelda",
+   "where": "A Impa ensina no pátio do Castelo de Hyrule, depois que você conhece a Princesa Zelda."
+  },
+  "stones_medallions.fire_medallion": {
+   "title": "Medalhão do Fogo",
+   "where": "O Darunia entrega depois que você derrota Volvagia."
+  },
+  "stones_medallions.forest_medallion": {
+   "title": "Medalhão da Floresta",
+   "where": "A Saria entrega depois que você derrota o Ganon Fantasma."
+  },
+  "stones_medallions.gorons_ruby": {
+   "title": "Rubi Goron",
+   "where": "O Darunia entrega depois que você derrota o Rei Dodongo."
+  },
+  "stones_medallions.kokiris_emerald": {
+   "title": "Esmeralda Kokiri",
+   "where": "A Grande Árvore Deku entrega depois que você derrota Gohma."
+  },
+  "stones_medallions.light_medallion": {
+   "title": "Medalhão da Luz",
+   "where": "O Rauru entrega na Câmara dos Sábios quando você vira adulto pela primeira vez."
+  },
+  "stones_medallions.shadow_medallion": {
+   "title": "Medalhão das Sombras",
+   "where": "A Impa entrega depois que você derrota Bongo Bongo."
+  },
+  "stones_medallions.spirit_medallion": {
+   "title": "Medalhão do Espírito",
+   "where": "A Nabooru entrega depois que você derrota Twinrova."
+  },
+  "stones_medallions.water_medallion": {
+   "title": "Medalhão da Água",
+   "where": "A Ruto entrega depois que você derrota Morpha."
+  },
+  "stones_medallions.zoras_sapphire": {
+   "title": "Safira Zora",
+   "where": "A Princesa Ruto entrega depois que você derrota Barinade."
+  }
+ }
+}

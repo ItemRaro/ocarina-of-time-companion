@@ -1,0 +1,2472 @@
+{
+  "version": 1,
+  "notes": "Requirements for 'can get now'. Modelled on the remake: the original game's logic (via OoT Randomizer) with the remake's changes as documented by Clawshot (MIT) and the guides it cites; entries marked unsure are matched to a spot by description only, or not yet confirmed. Expressions use and/or/parentheses, child/adult, and Name>=N for numbers. Location keys are '<category>#<checklist number>'. Edit freely: the app re-reads this file at start.",
+  "start": {
+    "child": "Kokiri Forest",
+    "adult": "Temple of Time"
+  },
+  "canBeAdult": "MasterSword",
+  "items": {
+    "KokiriSword": {
+      "name": "IsGet.Weapon_Sword_Kokiri"
+    },
+    "MasterSword": {
+      "name": "IsGet.Weapon_Sword_Master"
+    },
+    "DekuShield": {
+      "name": "IsGet.Weapon_Shield_Deku"
+    },
+    "HylianShield": {
+      "name": "IsGet.Weapon_Shield_Hylian"
+    },
+    "MirrorShield": {
+      "name": "IsGet.Weapon_Shield_Mirror"
+    },
+    "GoronTunic": {
+      "name": "IsGet.Armor_Adult_Goron"
+    },
+    "ZoraTunic": {
+      "name": "IsGet.Armor_Adult_Zora"
+    },
+    "IronBoots": {
+      "name": "IsGet.Armor_Adult_HeavyBoot"
+    },
+    "HoverBoots": {
+      "name": "IsGet.Armor_Adult_HoverBoot"
+    },
+    "Slingshot": {
+      "name": "IsGet.Weapon_Range_SlingShot"
+    },
+    "Bow": {
+      "name": "IsGet.Weapon_Range_Bow"
+    },
+    "FireArrowsItem": {
+      "name": "IsGet.Item_Arrow_Fire"
+    },
+    "IceArrowsItem": {
+      "name": "IsGet.Item_Arrow_Ice"
+    },
+    "LightArrowsItem": {
+      "name": "IsGet.Item_Arrow_Light"
+    },
+    "Boomerang": {
+      "name": "IsGet.Item_Boomerang"
+    },
+    "HookshotItem": {
+      "name": "IsGet.Item_Hookshot"
+    },
+    "Longshot": {
+      "name": "IsGet.Item_Longshot"
+    },
+    "Hammer": {
+      "name": "IsGet.Item_Hammer"
+    },
+    "GoronsBracelet": {
+      "name": "IsGet.Armor_Child_Gauntlet_Goron"
+    },
+    "SilverGauntlets": {
+      "name": "IsGet.Armor_Adult_Gauntlet_Silver"
+    },
+    "GoldenGauntlets": {
+      "name": "IsGet.Armor_Adult_Gauntlet_Gold"
+    },
+    "Bombs": {
+      "name": "IsGet.Item_BombBag_Small"
+    },
+    "Bombchus": {
+      "name": "IsGet.Item_Bombchu"
+    },
+    "Sticks": {
+      "name": "IsGet.Item_DekuStick"
+    },
+    "Nuts": {
+      "name": "IsGet.Item_DekuNut"
+    },
+    "DinsFireItem": {
+      "name": "IsGet.Item_DinFire"
+    },
+    "FaroresWind": {
+      "name": "IsGet.Item_FaroreWind"
+    },
+    "NayrusLove": {
+      "name": "IsGet.Item_NayruLove"
+    },
+    "MagicMeter": {
+      "name": "PlayerStatus.MPMax",
+      "gte": 1
+    },
+    "LensItem": {
+      "name": "IsGet.Armor_GlassTruth"
+    },
+    "SilverScale": {
+      "name": "IsGet.Item_Scale_Silver"
+    },
+    "GoldenScale": {
+      "name": "IsGet.Item_Scale_Gold"
+    },
+    "MagicBean": {
+      "name": "IsGet.Item_MagicBean"
+    },
+    "BeanPlanted_ZoraRiver": {
+      "key": "0x5EEA40A6",
+      "eq": true
+    },
+    "BeanPlanted_KokiriForest": {
+      "key": "0xB55ACADD",
+      "eq": true
+    },
+    "BeanPlanted_Graveyard": {
+      "key": "0x274B7E3D",
+      "eq": true
+    },
+    "BeanPlanted_DeathMountainTrail": {
+      "key": "0xF2CEBA92",
+      "eq": true
+    },
+    "BeanPlanted_LostWoodsSkullKid": {
+      "key": "0x610EB13C",
+      "eq": true
+    },
+    "BeanPlanted_LostWoodsTheater": {
+      "key": "0x5EBF7C8B",
+      "eq": true
+    },
+    "BeanPlanted_LakeHylia": {
+      "key": "0xB0377637",
+      "eq": true
+    },
+    "BeanPlanted_GerudoValley": {
+      "key": "0x50A1775E",
+      "eq": true
+    },
+    "BeanPlanted_DeathMountainCrater": {
+      "key": "0x562FAB76",
+      "eq": true
+    },
+    "BeanPlanted_DesertColossus": {
+      "name": "IsGet.Item_MagicBean"
+    },
+    "BeanInPouch": {
+      "name": "PouchData.Item_MagicBean.StockNum",
+      "gte": 1
+    },
+    "Bottle": {
+      "sum": [
+        "PouchData.BottleA.StockNum",
+        "PouchData.BottleB.StockNum",
+        "PouchData.BottleC.StockNum",
+        "PouchData.BottleD.StockNum",
+        "PouchData.BottleE.StockNum"
+      ],
+      "gte": 1
+    },
+    "FairyOcarina": {
+      "name": "IsGet.Item_Ocarina_Fairy"
+    },
+    "OcarinaOfTime": {
+      "name": "IsGet.Item_Ocarina_Time"
+    },
+    "WeirdEgg": {
+      "name": "IsGet.Item_WeirdEgg"
+    },
+    "ZeldasLetter": {
+      "name": "IsGet.Item_ZeldaLetter"
+    },
+    "GerudoCard": {
+      "name": "IsGet.Item_Token_Gerudo"
+    },
+    "ClaimCheck": {
+      "name": "IsGet.Item_ClaimCheck"
+    },
+    "KeatonMask": {
+      "name": "IsGet.Armor_Child_Mask_Keaton"
+    },
+    "SkullMask": {
+      "name": "IsGet.Armor_Child_Mask_Skull"
+    },
+    "SpookyMask": {
+      "name": "IsGet.Armor_Child_Mask_Spooky"
+    },
+    "BunnyHood": {
+      "name": "IsGet.Armor_Child_Mask_Bunny"
+    },
+    "MaskOfTruth": {
+      "name": "IsGet.Armor_Child_Mask_Truth"
+    },
+    "KeatonHeld": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Keaton" },
+        { "name": "PouchData.Armor_Child_Mask_Keaton.StockNum", "eq": 1 }
+      ]
+    },
+    "SkullHeld": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Skull" },
+        { "name": "PouchData.Armor_Child_Mask_Skull.StockNum", "eq": 1 }
+      ]
+    },
+    "SpookyHeld": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Spooky" },
+        { "name": "PouchData.Armor_Child_Mask_Spooky.StockNum", "eq": 1 }
+      ]
+    },
+    "BunnyHeld": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Bunny" },
+        { "name": "PouchData.Armor_Child_Mask_Bunny.StockNum", "eq": 1 }
+      ]
+    },
+    "KeatonSold": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Keaton" },
+        { "name": "PouchData.Armor_Child_Mask_Keaton.StockNum", "eq": 0 }
+      ]
+    },
+    "SkullSold": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Skull" },
+        { "name": "PouchData.Armor_Child_Mask_Skull.StockNum", "eq": 0 }
+      ]
+    },
+    "SpookySold": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Spooky" },
+        { "name": "PouchData.Armor_Child_Mask_Spooky.StockNum", "eq": 0 }
+      ]
+    },
+    "BunnySold": {
+      "all": [
+        { "name": "IsGet.Armor_Child_Mask_Bunny" },
+        { "name": "PouchData.Armor_Child_Mask_Bunny.StockNum", "eq": 0 }
+      ]
+    },
+    "GoronBombBagDone": {
+      "name": "GoronCity_GetBombBag_fromGoron006"
+    },
+    "BowlingPrizeDone": {
+      "name": "MiniGame_BombchuBowling_ClearFirstTime"
+    },
+    "TheaterSkullDone": {
+      "name": "LostWood_ScrubForestStage_SkullMaskEventLaunched"
+    },
+    "TheaterTruthDone": {
+      "name": "LostWood_ScrubForestStage_TrueMaskEventLaunched"
+    },
+    "HorsebackArcheryQuiverDone": {
+      "name": "MiniGame_HorseBackArchery_Get_Quiver"
+    },
+    "LostWoodsStickScrubDone": {
+      "name": "LostWood_Enemy_Scrub_Business_DekuStickPouch_01"
+    },
+    "LostWoodsNutScrubDone": {
+      "name": "Lostwood_Enemy_Scrub_Business_DekuNutsPouch_01"
+    },
+    "MarketGalleryDone": {
+      "name": "MiniGame_HitTarget_HrlCity_Get_BulletBag"
+    },
+    "KakGalleryDone": {
+      "name": "MiniGame_HitTarget_Kakariko_Get_Quiver"
+    },
+    "Song_ZeldasLullaby": {
+      "name": "IsGet.Item_Melody_ZeldaLullaby"
+    },
+    "Song_EponasSong": {
+      "name": "IsGet.Item_Melody_EponaSong"
+    },
+    "Song_SariasSong": {
+      "name": "IsGet.Item_Melody_SariaSong"
+    },
+    "Song_SunsSong": {
+      "name": "IsGet.Item_Melody_SunSong"
+    },
+    "Song_SongOfTime": {
+      "name": "IsGet.Item_Melody_TimeSong"
+    },
+    "Song_SongOfStorms": {
+      "name": "IsGet.Item_Melody_StormSong"
+    },
+    "Song_Minuet": {
+      "name": "IsGet.Item_Melody_ForestMinuet"
+    },
+    "Song_Bolero": {
+      "name": "IsGet.Item_Melody_FireBolero"
+    },
+    "Song_Serenade": {
+      "name": "IsGet.Item_Melody_WaterSerenade"
+    },
+    "Song_Requiem": {
+      "name": "IsGet.Item_Melody_SpiritRequiem"
+    },
+    "Song_Nocturne": {
+      "name": "IsGet.Item_Melody_ShadowNocturne"
+    },
+    "Song_Prelude": {
+      "name": "IsGet.Item_Melody_LightPrelude"
+    },
+    "Song_Scarecrow": {
+      "name": "IsGet.Item_Melody_ScarecrowSong"
+    },
+    "KokirisEmerald": {
+      "name": "IsGet.Item_Stone_Forest"
+    },
+    "GoronsRuby": {
+      "name": "IsGet.Item_Stone_Fire"
+    },
+    "ZorasSapphire": {
+      "name": "IsGet.Item_Stone_Water"
+    },
+    "ForestMedallion": {
+      "name": "IsGet.Item_Medal_Forest"
+    },
+    "FireMedallion": {
+      "name": "IsGet.Item_Medal_Fire"
+    },
+    "WaterMedallion": {
+      "name": "IsGet.Item_Medal_Water"
+    },
+    "ShadowMedallion": {
+      "name": "IsGet.Item_Medal_Shadow"
+    },
+    "SpiritMedallion": {
+      "name": "IsGet.Item_Medal_Spirit"
+    },
+    "LightMedallion": {
+      "name": "IsGet.Item_Medal_Light"
+    },
+    "DekuTreeCleared": {
+      "name": "HavePlayedEvent.Dm_Deku_BossOut"
+    },
+    "WaterTempleCleared": {
+      "name": "HavePlayedEvent.Dm_WaterTemple_BossOut"
+    },
+    "KingZoraMoved": {
+      "any": [
+        {
+          "name": "IsGet.Item_Stone_Water"
+        },
+        {
+          "name": "HavePlayedEvent.Dm_InsideJabu_Jabu_BossIn"
+        }
+      ]
+    },
+    "EponaOwned": {
+      "name": "Step_Get_Epona",
+      "in": [
+        "AfterWonGambleRace",
+        "Complete"
+      ]
+    },
+    "WellDrained": {
+      "key": "0x7A5B9537",
+      "in": [
+        "step03",
+        "BeforeBossRoom",
+        "step04",
+        "step05",
+        "Complete"
+      ]
+    },
+    "TalonAwake": {
+      "name": "Talon_AfterWakeUp"
+    },
+    "BulletBagMedium": {
+      "name": "IsGet.Item_BulletBag_Medium"
+    },
+    "BulletBagLarge": {
+      "name": "IsGet.Item_BulletBag_Large"
+    },
+    "BombBagMedium": {
+      "name": "IsGet.Item_BombBag_Medium"
+    },
+    "BombBagLarge": {
+      "name": "IsGet.Item_BombBag_Large"
+    },
+    "QuiverMedium": {
+      "name": "IsGet.Item_Quiver_Medium"
+    },
+    "QuiverLarge": {
+      "name": "IsGet.Item_Quiver_Large"
+    },
+    "StickBagMedium": {
+      "name": "IsGet.Item_StickBag_Medium"
+    },
+    "StickBagLarge": {
+      "name": "IsGet.Item_StickBag_Large"
+    },
+    "NutBagMedium": {
+      "name": "IsGet.Item_NutBag_Medium"
+    },
+    "NutBagLarge": {
+      "name": "IsGet.Item_NutBag_Large"
+    },
+    "LostWoodsTargetDone": {
+      "name": "LostWood_HitTargetOfDekuScrub_FirstClear"
+    },
+    "RutosLetter": {
+      "name": "IsGet.Item_Bottle_Letter"
+    },
+    "RutoLetterHeld": {
+      "name": "Get_StoneOfWater_GetRutoLetter"
+    },
+    "RutosLetterShown": {
+      "any": [
+        { "name": "Get_StoneOfWater_TalkedZoraAboutRutoLetter" },
+        { "name": "HavePlayedEvent.Get_StoneOfWater_JabuJabuEat" }
+      ]
+    },
+    "SevenCuccosReturned": {
+      "any": [
+        { "name": "MiniGame_CatchCucco_IsCompleted" },
+        {
+          "count": [
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 0 },
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 1 },
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 2 },
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 3 },
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 4 },
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 5 },
+            { "name": "MiniGame_CatchCucco_PutsInFence", "index": 6 }
+          ],
+          "gte": 7
+        }
+      ]
+    },
+    "FivePoesSold": {
+      "name": "GhostShop_CouponNum",
+      "gte": 500
+    },
+    "AdultWallet": {
+      "any": [
+        {
+          "name": "IsGet.Item_Wallet_Medium"
+        },
+        {
+          "name": "IsGet.Item_Wallet_Large"
+        }
+      ]
+    }
+  },
+  "numbers": {
+    "Tokens": {
+      "name": "PouchData.Item_Token_Gold.StockNum"
+    }
+  },
+  "macros": {
+    "Ocarina": "FairyOcarina or OcarinaOfTime",
+    "Hookshot": "HookshotItem or Longshot",
+    "Explosives": "Bombs or Bombchus",
+    "BlastOrSmash": "Explosives or (adult and Hammer)",
+    "Strength1": "GoronsBracelet or SilverGauntlets or GoldenGauntlets",
+    "Strength2": "SilverGauntlets or GoldenGauntlets",
+    "Strength3": "GoldenGauntlets",
+    "DinsFire": "DinsFireItem and MagicMeter",
+    "FireArrows": "FireArrowsItem and Bow and MagicMeter",
+    "LightArrows": "LightArrowsItem and Bow and MagicMeter",
+    "Lens": "LensItem and MagicMeter",
+    "FireSource": "DinsFire or (adult and FireArrows)",
+    "Sticks_or_Fire": "(child and Sticks) or FireSource",
+    "ChildWeapon": "KokiriSword or Sticks",
+    "Projectile": "(child and (Slingshot or Boomerang)) or (adult and (Bow or Hookshot))",
+    "RangedGrab": "(child and Boomerang) or (adult and Hookshot)",
+    "AnyWeapon": "adult or ChildWeapon or Slingshot or Boomerang",
+    "Bugs": "Bottle",
+    "AllStones": "KokirisEmerald and GoronsRuby and ZorasSapphire",
+    "AllMedallions": "ForestMedallion and FireMedallion and WaterMedallion and ShadowMedallion and SpiritMedallion and LightMedallion",
+    "ZeldasLullaby": "Ocarina and Song_ZeldasLullaby",
+    "EponasSong": "Ocarina and Song_EponasSong",
+    "SariasSong": "Ocarina and Song_SariasSong",
+    "SunsSong": "Ocarina and Song_SunsSong",
+    "SongOfTime": "Ocarina and Song_SongOfTime",
+    "SongOfStorms": "Ocarina and Song_SongOfStorms",
+    "Minuet": "Ocarina and Song_Minuet",
+    "Bolero": "Ocarina and Song_Bolero",
+    "Serenade": "Ocarina and Song_Serenade",
+    "Requiem": "Ocarina and Song_Requiem",
+    "Nocturne": "Ocarina and Song_Nocturne",
+    "Prelude": "Ocarina and Song_Prelude",
+    "ScarecrowSong": "Ocarina and Song_Scarecrow",
+    "Epona": "EponaOwned and EponasSong",
+    "FrogSongs": "ZeldasLullaby and EponasSong and SariasSong and SunsSong and SongOfTime and SongOfStorms",
+    "WaterTempleGear": "IronBoots and ZoraTunic and Hookshot",
+    "FireTempleGear": "GoronTunic",
+    "ShadowTempleGear": "Lens and HoverBoots and Hookshot",
+    "SpiritAdultSide": "Strength2 and Hookshot",
+    "GtgGear": "Hookshot and Explosives and Bow and Lens and GoronTunic",
+    "LeaveForest": "adult or DekuTreeCleared",
+    "KillSkulltula": "adult or KokiriSword or Sticks or Slingshot or Boomerang or Explosives or DinsFire",
+    "StunScrub": "adult or KokiriSword or Sticks or Nuts or Slingshot or Boomerang or Explosives or DekuShield",
+    "MetZelda": "Song_ZeldasLullaby or ZeldasLetter",
+    "DodongoDone": "Strength1 and (Explosives or Slingshot)",
+    "ForestDone": "Bow and Strength1",
+    "FireDone": "Hammer and SongOfTime and Explosives",
+    "WaterDone": "WaterTempleGear and ZeldasLullaby and Longshot and Explosives and Strength1 and Bow",
+    "ShadowDone": "ShadowTempleGear and ZeldasLullaby and Bombs",
+    "SpiritDone": "MirrorShield and SpiritAdultSide and Explosives"
+  },
+  "labels": {
+    "KokiriSword": "Kokiri Sword",
+    "MasterSword": "Master Sword",
+    "DekuShield": "Deku Shield",
+    "HylianShield": "Hylian Shield",
+    "MirrorShield": "Mirror Shield",
+    "GoronTunic": "Goron Tunic",
+    "ZoraTunic": "Zora Tunic",
+    "IronBoots": "Iron Boots",
+    "HoverBoots": "Hover Boots",
+    "Slingshot": "Fairy Slingshot",
+    "Bow": "Fairy Bow",
+    "FireArrowsItem": "Fire Arrows",
+    "IceArrowsItem": "Ice Arrows",
+    "LightArrowsItem": "Light Arrows",
+    "Boomerang": "Boomerang",
+    "HookshotItem": "Hookshot",
+    "Longshot": "Longshot",
+    "Hammer": "Megaton Hammer",
+    "GoronsBracelet": "Goron's Bracelet",
+    "SilverGauntlets": "Silver Gauntlets",
+    "GoldenGauntlets": "Golden Gauntlets",
+    "Bombs": "Bomb Bag",
+    "Bombchus": "Bombchus",
+    "Sticks": "Deku Sticks",
+    "Nuts": "Deku Nuts",
+    "DinsFireItem": "Din's Fire",
+    "FaroresWind": "Farore's Wind",
+    "NayrusLove": "Nayru's Love",
+    "MagicMeter": "magic",
+    "LensItem": "Lenses of Truth",
+    "SilverScale": "Silver Scale",
+    "GoldenScale": "Golden Scale",
+    "MagicBean": "Magic Beans",
+    "BeanPlanted_ZoraRiver": "a Magic Bean planted in Zora's River (as a child)",
+    "BeanPlanted_KokiriForest": "a Magic Bean planted in Kokiri Forest (as a child)",
+    "BeanPlanted_Graveyard": "a Magic Bean planted in the Graveyard (as a child)",
+    "BeanPlanted_DeathMountainTrail": "a Magic Bean planted in Death Mountain Trail (as a child)",
+    "BeanPlanted_LostWoodsSkullKid": "a Magic Bean planted in the Lost Woods (by the Skull Kid) (as a child)",
+    "BeanPlanted_LostWoodsTheater": "a Magic Bean planted in the Lost Woods (by the Deku Theater) (as a child)",
+    "BeanPlanted_LakeHylia": "a Magic Bean planted in Lake Hylia (as a child)",
+    "BeanPlanted_GerudoValley": "a Magic Bean planted in Gerudo Valley (as a child)",
+    "BeanPlanted_DeathMountainCrater": "a Magic Bean planted in Death Mountain Crater (as a child)",
+    "BeanPlanted_DesertColossus": "a Magic Bean planted in Desert Colossus (as a child)",
+    "BeanInPouch": "a Magic Bean in your pouch",
+    "Bottle": "a bottle",
+    "FairyOcarina": "Fairy Ocarina",
+    "OcarinaOfTime": "Ocarina of Time",
+    "WeirdEgg": "Weird Egg",
+    "ZeldasLetter": "Zelda's Letter",
+    "GerudoCard": "Gerudo Membership Card",
+    "ClaimCheck": "Claim Check",
+    "KeatonMask": "Keaton Mask",
+    "SkullMask": "Skull Mask",
+    "SpookyMask": "Spooky Mask",
+    "BunnyHood": "Bunny Hood",
+    "MaskOfTruth": "Mask of Truth",
+    "KeatonHeld": "Keaton Mask (in hand, can be turned in)",
+    "SkullHeld": "Skull Mask (in hand, can be turned in)",
+    "SpookyHeld": "Spooky Mask (in hand, can be turned in)",
+    "BunnyHeld": "Bunny Hood (in hand, can be sold)",
+    "Song_ZeldasLullaby": "Zelda's Lullaby",
+    "Song_EponasSong": "Epona's Song",
+    "Song_SariasSong": "Saria's Song",
+    "Song_SunsSong": "Sun's Song",
+    "Song_SongOfTime": "Song of Time",
+    "Song_SongOfStorms": "Song of Storms",
+    "Song_Minuet": "Minuet of Forest",
+    "Song_Bolero": "Bolero of Fire",
+    "Song_Serenade": "Serenade of Water",
+    "Song_Requiem": "Requiem of Spirit",
+    "Song_Nocturne": "Nocturne of Shadow",
+    "Song_Prelude": "Prelude of Light",
+    "Song_Scarecrow": "Scarecrow's Song",
+    "KokirisEmerald": "Kokiri's Emerald",
+    "GoronsRuby": "Goron's Ruby",
+    "ZorasSapphire": "Zora's Sapphire",
+    "ForestMedallion": "Forest Medallion",
+    "FireMedallion": "Fire Medallion",
+    "WaterMedallion": "Water Medallion",
+    "ShadowMedallion": "Shadow Medallion",
+    "SpiritMedallion": "Spirit Medallion",
+    "LightMedallion": "Light Medallion",
+    "DekuTreeCleared": "the Great Deku Tree cleared",
+    "WaterTempleCleared": "the Water Temple cleared",
+    "KingZoraMoved": "King Zora moved (show him Ruto's Letter)",
+    "EponaOwned": "Epona",
+    "WellDrained": "Kakariko's well drained",
+    "TalonAwake": "Talon woken up",
+    "BulletBagMedium": "Bigger Deku Seed Bag",
+    "BulletBagLarge": "Biggest Deku Seed Bag",
+    "BombBagMedium": "Bigger Bomb Bag",
+    "BombBagLarge": "Biggest Bomb Bag",
+    "QuiverMedium": "Bigger Quiver",
+    "QuiverLarge": "Biggest Quiver",
+    "StickBagMedium": "Deku Stick capacity 20",
+    "StickBagLarge": "Deku Stick capacity 30",
+    "NutBagMedium": "Deku Nut capacity 30",
+    "NutBagLarge": "Deku Nut capacity 40",
+    "LostWoodsTargetDone": "the Lost Woods target game",
+    "HorsebackArcheryQuiverDone": "the horseback archery quiver",
+    "LostWoodsStickScrubDone": "the Lost Woods stick scrub",
+    "KeatonSold": "Keaton Mask sold",
+    "SkullSold": "Skull Mask sold",
+    "SpookySold": "Spooky Mask sold",
+    "BunnySold": "Bunny Hood sold",
+    "GoronBombBagDone": "the rolling Goron's prize",
+    "BowlingPrizeDone": "the Bombchu Bowling prize",
+    "TheaterSkullDone": "the Deku Theater (Skull Mask)",
+    "TheaterTruthDone": "the Deku Theater (Mask of Truth)",
+    "LostWoodsNutScrubDone": "the Lost Woods grotto scrub",
+    "MarketGalleryDone": "the Market shooting gallery prize",
+    "KakGalleryDone": "the Kakariko shooting gallery prize",
+    "RutosLetter": "Ruto's Letter",
+    "RutoLetterHeld": "Ruto's Letter (in hand)",
+    "RutosLetterShown": "Ruto's Letter shown",
+    "SevenCuccosReturned": "All seven Cuccos returned",
+    "FivePoesSold": "Five Big Poes sold",
+    "AdultWallet": "Adult's Wallet",
+    "Tokens": "{n} Gold Skulltula tokens",
+    "Ocarina": "an ocarina",
+    "Hookshot": "Hookshot",
+    "Explosives": "Bombs or Bombchus",
+    "BlastOrSmash": "Bombs or the Megaton Hammer",
+    "Strength1": "Goron's Bracelet",
+    "Strength2": "Silver Gauntlets",
+    "Strength3": "Golden Gauntlets",
+    "DinsFire": "Din's Fire",
+    "FireArrows": "Fire Arrows",
+    "LightArrows": "Light Arrows",
+    "Lens": "Lenses of Truth",
+    "FireSource": "Din's Fire or Fire Arrows",
+    "Sticks_or_Fire": "Deku Sticks or Din's Fire",
+    "ChildWeapon": "Kokiri Sword or Deku Sticks",
+    "Projectile": "a ranged weapon",
+    "RangedGrab": "Boomerang or Hookshot",
+    "AnyWeapon": "a weapon",
+    "Bugs": "a bottle (for bugs)",
+    "AllStones": "all three Spiritual Stones",
+    "AllMedallions": "all six Medallions",
+    "ZeldasLullaby": "Zelda's Lullaby",
+    "EponasSong": "Epona's Song",
+    "SariasSong": "Saria's Song",
+    "SunsSong": "Sun's Song",
+    "SongOfTime": "Song of Time",
+    "SongOfStorms": "Song of Storms",
+    "Minuet": "Minuet of Forest",
+    "Bolero": "Bolero of Fire",
+    "Serenade": "Serenade of Water",
+    "Requiem": "Requiem of Spirit",
+    "Nocturne": "Nocturne of Shadow",
+    "Prelude": "Prelude of Light",
+    "ScarecrowSong": "Scarecrow's Song",
+    "Epona": "Epona",
+    "FrogSongs": "the six songs the frogs want",
+    "WaterTempleGear": "Iron Boots, Zora Tunic and Hookshot",
+    "FireTempleGear": "Goron Tunic",
+    "ShadowTempleGear": "Lenses of Truth, Hover Boots and Hookshot",
+    "SpiritAdultSide": "Silver Gauntlets and Hookshot",
+    "GtgGear": "Hookshot, Bombs, Fairy Bow, Lenses of Truth and Goron Tunic",
+    "LeaveForest": "the Great Deku Tree cleared",
+    "KillSkulltula": "a weapon",
+    "StunScrub": "a weapon or Deku Nuts",
+    "MetZelda": "meeting Zelda",
+    "DodongoDone": "Dodongo's Cavern cleared",
+    "ForestDone": "the Forest Temple cleared",
+    "FireDone": "the Fire Temple cleared",
+    "WaterDone": "the Water Temple cleared",
+    "ShadowDone": "the Shadow Temple cleared",
+    "SpiritDone": "the Spirit Temple cleared"
+  },
+  "regionAliases": {
+    "Hyrule Field (near Gerudo Valley)": "Hyrule Field",
+    "Hyrule Castle (outside Ganon's Castle)": "Hyrule Castle",
+    "Lake Hylia (Lakeside Laboratory)": "Lake Hylia",
+    "Haunted Wasteland (Mirage Desert)": "Haunted Wasteland"
+  },
+  "regions": {
+    "Kokiri Forest": {
+      "exits": {
+        "Lost Woods": "true",
+        "Hyrule Field": "adult or DekuTreeCleared",
+        "Great Deku Tree": "child and KokiriSword and (DekuShield or HylianShield)"
+      }
+    },
+    "Great Deku Tree": {
+      "exits": {
+        "Kokiri Forest": "true"
+      }
+    },
+    "Lost Woods": {
+      "exits": {
+        "Kokiri Forest": "true",
+        "Sacred Forest Meadow": "adult or MetZelda",
+        "Hyrule Field": "LeaveForest",
+        "Goron City": "LeaveForest and (BlastOrSmash or DinsFire)",
+        "Zora's River": "LeaveForest and SilverScale"
+      }
+    },
+    "Sacred Forest Meadow": {
+      "exits": {
+        "Lost Woods": "true",
+        "Forest Temple": "adult and Hookshot"
+      }
+    },
+    "Forest Temple": {
+      "exits": {
+        "Sacred Forest Meadow": "true"
+      }
+    },
+    "Hyrule Field": {
+      "exits": {
+        "Kokiri Forest": "true",
+        "Lost Woods": "true",
+        "Hyrule Castle Town": "true",
+        "Lon Lon Ranch": "true",
+        "Kakariko Village": "true",
+        "Zora's River": "BlastOrSmash",
+        "Lake Hylia": "true",
+        "Gerudo Valley": "true"
+      }
+    },
+    "Lon Lon Ranch": {
+      "exits": {
+        "Hyrule Field": "true"
+      }
+    },
+    "Hyrule Castle Town": {
+      "exits": {
+        "Hyrule Field": "true",
+        "Temple of Time": "true",
+        "Hyrule Castle": "true"
+      }
+    },
+    "Temple of Time": {
+      "exits": {
+        "Hyrule Castle Town": "true"
+      }
+    },
+    "Hyrule Castle": {
+      "exits": {
+        "Hyrule Castle Town": "true",
+        "Ganon's Castle": "adult and ShadowMedallion and SpiritMedallion"
+      }
+    },
+    "Ganon's Castle": {
+      "exits": {
+        "Hyrule Castle": "true"
+      }
+    },
+    "Kakariko Village": {
+      "exits": {
+        "Hyrule Field": "true",
+        "Graveyard": "true",
+        "Death Mountain Trail": "adult or ZeldasLetter",
+        "Bottom of the Well": "child and (WellDrained or SongOfStorms)"
+      }
+    },
+    "Bottom of the Well": {
+      "exits": {
+        "Kakariko Village": "true"
+      }
+    },
+    "Graveyard": {
+      "exits": {
+        "Kakariko Village": "true",
+        "Shadow Temple": "adult and Nocturne and DinsFire"
+      }
+    },
+    "Shadow Temple": {
+      "exits": {
+        "Graveyard": "true"
+      }
+    },
+    "Death Mountain Trail": {
+      "exits": {
+        "Kakariko Village": "true",
+        "Goron City": "true",
+        "Dodongo's Cavern": "adult or Strength1",
+        "Death Mountain Crater": "BlastOrSmash"
+      }
+    },
+    "Dodongo's Cavern": {
+      "exits": {
+        "Death Mountain Trail": "true"
+      }
+    },
+    "Goron City": {
+      "exits": {
+        "Death Mountain Trail": "true",
+        "Lost Woods": "BlastOrSmash or DinsFire",
+        "Death Mountain Crater": "adult and (Explosives or Bow or Strength1)"
+      }
+    },
+    "Death Mountain Crater": {
+      "exits": {
+        "Death Mountain Trail": "true",
+        "Goron City": "true",
+        "Fire Temple": "adult and FireTempleGear and (Hookshot or HoverBoots)"
+      }
+    },
+    "Fire Temple": {
+      "exits": {
+        "Death Mountain Crater": "true"
+      }
+    },
+    "Zora's River": {
+      "exits": {
+        "Hyrule Field": "true",
+        "Lost Woods": "true",
+        "Zora's Domain": "ZeldasLullaby"
+      }
+    },
+    "Zora's Domain": {
+      "exits": {
+        "Zora's River": "true",
+        "Zora's Fountain": "KingZoraMoved or (child and RutosLetter)",
+        "Lake Hylia": "(child and SilverScale) or (adult and WaterTempleCleared and (SilverScale or IronBoots))"
+      }
+    },
+    "Zora's Fountain": {
+      "exits": {
+        "Zora's Domain": "true",
+        "Lord Jabu-Jabu's Belly": "child and Bottle and (Slingshot or Boomerang)",
+        "Ice Cavern": "adult"
+      }
+    },
+    "Lord Jabu-Jabu's Belly": {
+      "exits": {
+        "Zora's Fountain": "true"
+      }
+    },
+    "Ice Cavern": {
+      "exits": {
+        "Zora's Fountain": "true"
+      }
+    },
+    "Lake Hylia": {
+      "exits": {
+        "Hyrule Field": "true",
+        "Water Temple": "adult and WaterTempleGear"
+      }
+    },
+    "Water Temple": {
+      "exits": {
+        "Lake Hylia": "true"
+      }
+    },
+    "Gerudo Valley": {
+      "exits": {
+        "Hyrule Field": "true",
+        "Lake Hylia": "true",
+        "Gerudo Fortress": "adult and (Epona or Longshot or GerudoCard)"
+      }
+    },
+    "Gerudo Fortress": {
+      "exits": {
+        "Gerudo Valley": "true",
+        "Gerudo Training Ground": "GerudoCard",
+        "Haunted Wasteland": "GerudoCard and (HoverBoots or Longshot)"
+      }
+    },
+    "Gerudo Training Ground": {
+      "exits": {
+        "Gerudo Fortress": "true"
+      }
+    },
+    "Haunted Wasteland": {
+      "exits": {
+        "Gerudo Fortress": "true",
+        "Desert Colossus": "true"
+      }
+    },
+    "Desert Colossus": {
+      "exits": {
+        "Haunted Wasteland": "true",
+        "Spirit Temple": "true"
+      }
+    },
+    "Spirit Temple": {
+      "exits": {
+        "Desert Colossus": "true"
+      }
+    }
+  },
+  "warps": [
+    {
+      "to": "Sacred Forest Meadow",
+      "needs": "Minuet"
+    },
+    {
+      "to": "Death Mountain Crater",
+      "needs": "Bolero"
+    },
+    {
+      "to": "Lake Hylia",
+      "needs": "Serenade"
+    },
+    {
+      "to": "Desert Colossus",
+      "needs": "Requiem"
+    },
+    {
+      "to": "Graveyard",
+      "needs": "Nocturne"
+    },
+    {
+      "to": "Temple of Time",
+      "needs": "Prelude"
+    }
+  ],
+  "locations": {
+    "magic_beans_planted#1": {
+      "region": "Zora's River",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#2": {
+      "region": "Kokiri Forest",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#3": {
+      "region": "Graveyard",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#4": {
+      "region": "Death Mountain Trail",
+      "age": "child",
+      "needs": "BeanInPouch and (GoronsBracelet or Explosives)",
+      "note": "The soil is behind the boulder in front of Dodongo's Cavern."
+    },
+    "magic_beans_planted#5": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#6": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#7": {
+      "region": "Lake Hylia",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#8": {
+      "region": "Gerudo Valley",
+      "age": "child",
+      "needs": "BeanInPouch"
+    },
+    "magic_beans_planted#9": {
+      "region": "Death Mountain Crater",
+      "age": "child",
+      "needs": "BeanInPouch and Bolero"
+    },
+    "magic_beans_planted#10": {
+      "region": "Desert Colossus",
+      "age": "child",
+      "needs": "BeanInPouch and Requiem"
+    },
+    "heart_pieces#1": {
+      "needs": "child or Hookshot"
+    },
+    "heart_pieces#2": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "heart_pieces#3": {
+      "age": "child"
+    },
+    "heart_pieces#4": {
+      "needs": "child or Longshot"
+    },
+    "heart_pieces#5": {},
+    "heart_pieces#6": {
+      "age": "child"
+    },
+    "heart_pieces#7": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "heart_pieces#8": {
+      "age": "child",
+      "needs": "Ocarina"
+    },
+    "heart_pieces#9": {
+      "age": "child",
+      "needs": "SariasSong"
+    },
+    "heart_pieces#10": {
+      "age": "child",
+      "needs": "(Bombs or Strength1) and (Sticks or DinsFire)"
+    },
+    "heart_pieces#11": {
+      "needs": "child or GoronTunic",
+      "note": "A child can grab it before the heat gets too much; as adult, wear the Goron Tunic. No Hookshot needed."
+    },
+    "heart_pieces#12": {
+      "needs": "(child and DinsFireItem and BlastOrSmash) or (adult and Hookshot)",
+      "note": "Child: the owl at the Death Mountain summit drops you on Impa's roof, but only once you have Din's Fire. Adult: Hookshot."
+    },
+    "heart_pieces#13": {
+      "age": "child",
+      "needs": "Bombs and GoronsRuby",
+      "note": "The Bombchu Bowling Alley opens only after King Dodongo."
+    },
+    "heart_pieces#14": {
+      "needs": "child or HoverBoots"
+    },
+    "heart_pieces#15": {
+      "needs": "child or HoverBoots"
+    },
+    "heart_pieces#16": {
+      "age": "child",
+      "needs": "Sticks"
+    },
+    "heart_pieces#17": {
+      "age": "adult",
+      "needs": "BeanPlanted_Graveyard or Longshot"
+    },
+    "heart_pieces#18": {
+      "needs": "(child and Boomerang) or (adult and SongOfTime)",
+      "note": "Child: the Boomerang. Adult: through Dampé's grave (Song of Time)."
+    },
+    "heart_pieces#19": {
+      "age": "adult"
+    },
+    "heart_pieces#20": {
+      "needs": "Tokens>=50"
+    },
+    "heart_pieces#21": {
+      "age": "adult",
+      "needs": "BeanPlanted_LakeHylia or (ScarecrowSong and Hookshot)"
+    },
+    "heart_pieces#22": {
+      "needs": "GoldenScale"
+    },
+    "heart_pieces#23": {
+      "age": "adult",
+      "needs": "BeanPlanted_DeathMountainTrail",
+      "note": "The soil is behind the Dodongo's Cavern boulder, which the bracelet's bomb flower opens."
+    },
+    "heart_pieces#24": {
+      "age": "adult",
+      "needs": "Bolero and BeanPlanted_DeathMountainCrater"
+    },
+    "heart_pieces#25": {
+      "age": "adult"
+    },
+    "heart_pieces#26": {
+      "age": "adult",
+      "needs": "IronBoots and ZoraTunic"
+    },
+    "heart_pieces#27": {
+      "age": "child",
+      "needs": "SongOfStorms"
+    },
+    "heart_pieces#28": {
+      "age": "child",
+      "needs": "FrogSongs"
+    },
+    "heart_pieces#29": {
+      "age": "child",
+      "needs": "Lens and MetZelda",
+      "night": true
+    },
+    "heart_pieces#30": {
+      "age": "adult",
+      "needs": "HoverBoots or (ScarecrowSong and Hookshot) or Longshot"
+    },
+    "heart_pieces#31": {
+      "age": "adult",
+      "needs": "Epona and Bow and GerudoCard"
+    },
+    "heart_pieces#32": {
+      "age": "adult",
+      "needs": "Requiem and BeanPlanted_DesertColossus"
+    },
+    "heart_pieces#33": {
+      "needs": "adult or MetZelda",
+      "note": "No Sun's Song in the remake. As a child the grave can only be pulled at night."
+    },
+    "heart_pieces#34": {
+      "age": "child",
+      "needs": "MasterSword and Explosives and StunScrub",
+      "note": "Read the password on the Fairy Note by the hole as adult, then buy it as a child for 100 Rupees."
+    },
+    "heart_pieces#35": {
+      "age": "child",
+      "needs": "MasterSword",
+      "note": "Read the Fairy Note as adult first; the chest is opened as a child."
+    },
+    "heart_pieces#36": {
+      "age": "child",
+      "needs": "StunScrub",
+      "note": "The scrub sells it for 100 Rupees (the starting wallet holds 200)."
+    },
+    "heart_containers#1": {
+      "age": "child",
+      "needs": "Slingshot"
+    },
+    "heart_containers#2": {
+      "age": "child",
+      "needs": "DodongoDone"
+    },
+    "heart_containers#3": {
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "heart_containers#4": {
+      "age": "adult",
+      "needs": "ForestDone"
+    },
+    "heart_containers#5": {
+      "age": "adult",
+      "needs": "FireDone"
+    },
+    "heart_containers#6": {
+      "age": "adult",
+      "needs": "WaterDone"
+    },
+    "heart_containers#7": {
+      "age": "adult",
+      "needs": "ShadowDone"
+    },
+    "heart_containers#8": {
+      "age": "adult",
+      "needs": "SpiritDone"
+    },
+    "gold_skulltulas#1": {
+      "age": "child"
+    },
+    "gold_skulltulas#2": {
+      "age": "child",
+      "needs": "Slingshot or Boomerang or DinsFire"
+    },
+    "gold_skulltulas#3": {
+      "age": "child"
+    },
+    "gold_skulltulas#4": {
+      "age": "child",
+      "needs": "Sticks_or_Fire",
+      "note": "Burn the web. In the remake no Deku Tree Skulltula needs bombs, and all of them can be collected on the first visit."
+    },
+    "gold_skulltulas#5": {
+      "age": "child"
+    },
+    "gold_skulltulas#6": {
+      "age": "child"
+    },
+    "gold_skulltulas#7": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "gold_skulltulas#8": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "gold_skulltulas#9": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "gold_skulltulas#10": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda and (Slingshot or Bombchus)"
+    },
+    "gold_skulltulas#11": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#12": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "gold_skulltulas#13": {
+      "age": "child"
+    },
+    "gold_skulltulas#14": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#15": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#16": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda"
+    },
+    "gold_skulltulas#17": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#18": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#19": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#20": {
+      "age": "child",
+      "needs": "Bugs and (Strength1 or Explosives)",
+      "note": "The soil is behind the boulder that the bracelet's bomb flower opens."
+    },
+    "gold_skulltulas#21": {
+      "needs": "Projectile"
+    },
+    "gold_skulltulas#22": {
+      "needs": "Explosives"
+    },
+    "gold_skulltulas#23": {
+      "needs": "Explosives"
+    },
+    "gold_skulltulas#24": {
+      "needs": "Explosives"
+    },
+    "gold_skulltulas#25": {
+      "age": "child"
+    },
+    "gold_skulltulas#26": {
+      "needs": "BlastOrSmash"
+    },
+    "gold_skulltulas#27": {
+      "age": "child",
+      "needs": "Explosives"
+    },
+    "gold_skulltulas#28": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#29": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda and (Slingshot or Boomerang)"
+    },
+    "gold_skulltulas#30": {
+      "age": "child"
+    },
+    "gold_skulltulas#31": {
+      "age": "child"
+    },
+    "gold_skulltulas#32": {
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "gold_skulltulas#33": {
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "gold_skulltulas#34": {
+      "age": "child"
+    },
+    "gold_skulltulas#35": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda and Boomerang"
+    },
+    "gold_skulltulas#36": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda and Boomerang"
+    },
+    "gold_skulltulas#37": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda and Boomerang",
+      "note": "Out of reach on the house wall: the Boomerang brings the token back."
+    },
+    "gold_skulltulas#38": {
+      "night": true,
+      "needs": "(child and Boomerang and MetZelda) or (adult and Hookshot)"
+    },
+    "gold_skulltulas#39": {
+      "needs": "Explosives and RangedGrab"
+    },
+    "gold_skulltulas#40": {
+      "age": "child",
+      "night": true,
+      "needs": "MetZelda and Boomerang"
+    },
+    "gold_skulltulas#41": {
+      "night": true,
+      "needs": "MetZelda and Boomerang"
+    },
+    "gold_skulltulas#42": {},
+    "gold_skulltulas#43": {
+      "age": "adult",
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#44": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#45": {
+      "age": "adult",
+      "night": true,
+      "needs": "BeanPlanted_LostWoodsTheater"
+    },
+    "gold_skulltulas#46": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#47": {
+      "age": "adult"
+    },
+    "gold_skulltulas#48": {
+      "age": "adult",
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#49": {
+      "age": "adult",
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#50": {
+      "age": "adult",
+      "needs": "Bow"
+    },
+    "gold_skulltulas#51": {
+      "age": "adult",
+      "needs": "ScarecrowSong and Hookshot"
+    },
+    "gold_skulltulas#52": {
+      "age": "adult",
+      "needs": "(ScarecrowSong and Hookshot) or Longshot"
+    },
+    "gold_skulltulas#53": {
+      "age": "adult",
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#54": {
+      "age": "child",
+      "needs": "Bugs and Bolero"
+    },
+    "gold_skulltulas#55": {
+      "age": "adult",
+      "needs": "SongOfTime"
+    },
+    "gold_skulltulas#56": {
+      "age": "adult",
+      "needs": "Explosives and Strength1"
+    },
+    "gold_skulltulas#57": {
+      "age": "adult",
+      "needs": "Hammer and Explosives and Strength1"
+    },
+    "gold_skulltulas#58": {
+      "age": "adult",
+      "needs": "Strength1 and ScarecrowSong and Hookshot"
+    },
+    "gold_skulltulas#59": {
+      "age": "adult",
+      "needs": "Strength1 and ScarecrowSong and Hookshot"
+    },
+    "gold_skulltulas#60": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hammer"
+    },
+    "gold_skulltulas#61": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hammer"
+    },
+    "gold_skulltulas#62": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#63": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#64": {
+      "age": "adult",
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#65": {
+      "age": "adult",
+      "needs": "Bottle and Hookshot"
+    },
+    "gold_skulltulas#66": {
+      "age": "adult",
+      "needs": "Bottle and Hookshot"
+    },
+    "gold_skulltulas#67": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#68": {
+      "age": "adult",
+      "needs": "IronBoots and Hookshot"
+    },
+    "gold_skulltulas#69": {
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby and Longshot"
+    },
+    "gold_skulltulas#70": {
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby and Longshot"
+    },
+    "gold_skulltulas#71": {
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby and Longshot and Explosives and Strength1"
+    },
+    "gold_skulltulas#72": {
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby"
+    },
+    "gold_skulltulas#73": {
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby and Explosives"
+    },
+    "gold_skulltulas#74": {
+      "age": "adult",
+      "night": true,
+      "needs": "Longshot"
+    },
+    "gold_skulltulas#75": {
+      "age": "child",
+      "needs": "SongOfStorms and Explosives and Boomerang"
+    },
+    "gold_skulltulas#76": {
+      "age": "child",
+      "needs": "Lens and Boomerang"
+    },
+    "gold_skulltulas#77": {
+      "age": "child",
+      "needs": "Lens and Boomerang"
+    },
+    "gold_skulltulas#78": {
+      "age": "child",
+      "needs": "Lens and Boomerang"
+    },
+    "gold_skulltulas#79": {
+      "age": "adult",
+      "needs": "ShadowTempleGear"
+    },
+    "gold_skulltulas#80": {
+      "age": "adult",
+      "needs": "ShadowTempleGear"
+    },
+    "gold_skulltulas#81": {
+      "age": "adult",
+      "needs": "ShadowTempleGear and Longshot"
+    },
+    "gold_skulltulas#82": {
+      "age": "adult",
+      "needs": "ShadowTempleGear and ScarecrowSong and Longshot"
+    },
+    "gold_skulltulas#83": {
+      "age": "adult",
+      "needs": "ShadowTempleGear and ZeldasLullaby and Bombs"
+    },
+    "gold_skulltulas#84": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#85": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#86": {
+      "age": "adult",
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#87": {
+      "night": true,
+      "needs": "(adult and Longshot) or (child and Boomerang and MetZelda)"
+    },
+    "gold_skulltulas#88": {
+      "age": "child",
+      "needs": "Bugs"
+    },
+    "gold_skulltulas#89": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot and GerudoCard"
+    },
+    "gold_skulltulas#90": {
+      "age": "adult",
+      "night": true,
+      "needs": "BeanPlanted_DesertColossus or Longshot"
+    },
+    "gold_skulltulas#91": {
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "gold_skulltulas#92": {
+      "needs": "(child and Boomerang and Explosives) or (adult and SpiritAdultSide)"
+    },
+    "gold_skulltulas#93": {
+      "needs": "(child and Explosives) or (adult and SpiritAdultSide)"
+    },
+    "gold_skulltulas#94": {
+      "age": "adult",
+      "needs": "SpiritAdultSide and SongOfTime"
+    },
+    "gold_skulltulas#95": {
+      "age": "adult",
+      "needs": "SpiritAdultSide and ScarecrowSong and Longshot"
+    },
+    "gold_skulltulas#96": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#97": {
+      "age": "adult",
+      "night": true,
+      "needs": "Hookshot"
+    },
+    "gold_skulltulas#98": {
+      "age": "child"
+    },
+    "gold_skulltulas#99": {
+      "needs": "Explosives and MasterSword",
+      "age": "adult",
+      "note": "Kill the Skulltula in the marsh grotto as a child; as adult, break the crate for the token."
+    },
+    "gold_skulltulas#100": {
+      "needs": "Strength2 and Lens and Hookshot",
+      "age": "adult",
+      "night": true
+    },
+    "songs#1": {
+      "region": "Hyrule Castle",
+      "age": "child",
+      "needs": "WeirdEgg"
+    },
+    "songs#2": {
+      "region": "Graveyard",
+      "needs": "ZeldasLullaby"
+    },
+    "songs#3": {
+      "region": "Lon Lon Ranch",
+      "age": "child",
+      "needs": "Ocarina and TalonAwake",
+      "note": "Talon has to be back at the ranch first: get the Weird Egg from Malon at Hyrule Castle, let it hatch, and wake Talon there with the Cucco."
+    },
+    "songs#4": {
+      "region": "Sacred Forest Meadow",
+      "age": "child",
+      "needs": "ZeldasLullaby"
+    },
+    "songs#5": {
+      "region": "Hyrule Field",
+      "age": "child",
+      "needs": "AllStones"
+    },
+    "songs#6": {
+      "region": "Kakariko Village",
+      "age": "adult",
+      "needs": "Ocarina"
+    },
+    "songs#7": {
+      "region": "Sacred Forest Meadow",
+      "age": "adult"
+    },
+    "songs#8": {
+      "region": "Temple of Time",
+      "age": "adult",
+      "needs": "ForestMedallion"
+    },
+    "songs#9": {
+      "region": "Death Mountain Crater",
+      "age": "adult",
+      "needs": "Hookshot or HoverBoots"
+    },
+    "songs#10": {
+      "region": "Ice Cavern",
+      "age": "adult",
+      "needs": "Bottle"
+    },
+    "songs#11": {
+      "region": "Kakariko Village",
+      "age": "adult",
+      "needs": "ForestMedallion and FireMedallion and WaterMedallion"
+    },
+    "songs#12": {
+      "region": "Desert Colossus",
+      "age": "adult"
+    },
+    "songs#13": {
+      "region": "Lake Hylia",
+      "age": "adult",
+      "needs": "Ocarina"
+    },
+    "equipment#1": {
+      "region": "Kokiri Forest",
+      "age": "child"
+    },
+    "equipment#2": {
+      "region": "Temple of Time",
+      "age": "child",
+      "needs": "AllStones and SongOfTime"
+    },
+    "equipment#3": {
+      "region": "Goron City",
+      "age": "adult",
+      "needs": "AdultWallet"
+    },
+    "equipment#4": {
+      "region": "Death Mountain Trail",
+      "age": "adult",
+      "needs": "ClaimCheck"
+    },
+    "equipment#5": {
+      "region": "Kokiri Forest",
+      "age": "child"
+    },
+    "equipment#6": {
+      "region": "Hyrule Castle Town"
+    },
+    "equipment#7": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "SpiritAdultSide"
+    },
+    "equipment#8": {
+      "region": "Kokiri Forest"
+    },
+    "equipment#9": {
+      "region": "Goron City",
+      "age": "adult",
+      "needs": "Explosives or Bow or Strength1"
+    },
+    "equipment#10": {
+      "region": "Zora's Domain",
+      "age": "adult",
+      "needs": "Bottle and KingZoraMoved"
+    },
+    "equipment#11": {
+      "region": "Ice Cavern",
+      "age": "adult",
+      "needs": "Bottle"
+    },
+    "equipment#12": {
+      "region": "Shadow Temple",
+      "age": "adult",
+      "needs": "Lens"
+    },
+    "items#1": {
+      "region": "Great Deku Tree",
+      "age": "child"
+    },
+    "items#2": {
+      "region": "Forest Temple",
+      "age": "adult",
+      "needs": "Hookshot and Strength1"
+    },
+    "items#3": {
+      "region": "Lake Hylia",
+      "age": "adult",
+      "needs": "Bow and WaterTempleCleared"
+    },
+    "items#4": {
+      "region": "Gerudo Training Ground",
+      "age": "adult",
+      "needs": "GtgGear"
+    },
+    "items#5": {
+      "region": "Temple of Time",
+      "age": "adult",
+      "needs": "ShadowMedallion and SpiritMedallion"
+    },
+    "items#6": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child"
+    },
+    "items#7": {
+      "region": "Graveyard",
+      "age": "adult"
+    },
+    "items#8": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby"
+    },
+    "items#9": {
+      "region": "Fire Temple",
+      "age": "adult",
+      "needs": "Strength1 and Explosives"
+    },
+    "items#10": {
+      "region": "Goron City",
+      "age": "child",
+      "needs": "ZeldasLullaby and SariasSong",
+      "note": "Zelda's Lullaby opens Darunia's door; he gives the bracelet after you play Saria's Song."
+    },
+    "items#11": {
+      "region": "Spirit Temple",
+      "age": "child"
+    },
+    "items#12": {
+      "region": "Ganon's Castle",
+      "age": "adult",
+      "needs": "Lens and (Longshot or Bow)"
+    },
+    "items#13": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "Strength1 and Slingshot"
+    },
+    "items#14": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "GoronsRuby and MetZelda",
+      "night": true,
+      "note": "The Bombchu Shop opens at night, after King Dodongo."
+    },
+    "items#15": {
+      "region": "Kokiri Forest"
+    },
+    "items#16": {
+      "region": "Kokiri Forest"
+    },
+    "items#17": {
+      "region": "Death Mountain Trail",
+      "needs": "ZeldasLullaby and BlastOrSmash"
+    },
+    "items#18": {
+      "region": "Zora's Fountain",
+      "needs": "ZeldasLullaby and Explosives and DinsFireItem"
+    },
+    "items#19": {
+      "region": "Desert Colossus",
+      "needs": "ZeldasLullaby and BlastOrSmash and DinsFireItem and AdultWallet"
+    },
+    "items#20": {
+      "region": "Death Mountain Crater",
+      "age": "adult",
+      "needs": "ZeldasLullaby and Hammer and DinsFireItem"
+    },
+    "items#21": {
+      "region": "Bottom of the Well",
+      "age": "child",
+      "needs": "ChildWeapon"
+    },
+    "items#22": {
+      "region": "Zora's Domain",
+      "age": "child"
+    },
+    "items#23": {
+      "region": "Lake Hylia",
+      "age": "adult"
+    },
+    "items#24": {
+      "region": "Kakariko Village",
+      "needs": "Tokens>=20"
+    },
+    "items#25": {
+      "region": "Kokiri Forest",
+      "age": "child",
+      "needs": "DekuTreeCleared"
+    },
+    "items#26": {
+      "region": "Hyrule Field",
+      "age": "child",
+      "needs": "AllStones"
+    },
+    "items#27": {
+      "region": "Zora's River",
+      "age": "child"
+    },
+    "key_items#1": {
+      "region": "Gerudo Fortress",
+      "age": "adult"
+    },
+    "masks#1": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "ZeldasLetter"
+    },
+    "masks#2": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "KeatonSold",
+      "note": "Turn in the Keaton Mask to the Kakariko gate guard to get the Skull Mask."
+    },
+    "masks#3": {
+      "region": "Graveyard",
+      "age": "child",
+      "needs": "SkullSold",
+      "note": "Turn in the Skull Mask to the Skull Kid in the Lost Woods to get the Spooky Mask."
+    },
+    "masks#4": {
+      "region": "Hyrule Field",
+      "age": "child",
+      "needs": "SpookySold",
+      "note": "Turn in the Spooky Mask to the Graveyard boy to get the Bunny Hood."
+    },
+    "masks#5": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "BunnySold",
+      "note": "Borrow it once the Bunny Hood is sold; the running man only buys the Bunny Hood after all three child dungeon bosses are beaten (all three Spiritual Stones)."
+    },
+    "masks#6": {
+      "region": "Kakariko Village",
+      "age": "child",
+      "needs": "KeatonHeld",
+      "note": "Sell the Keaton Mask to the guard at Kakariko's gate; the shop lends the Skull Mask after."
+    },
+    "masks#7": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "SkullHeld",
+      "note": "Sell the Skull Mask to the Skull Kid in the Lost Woods; the shop lends the Spooky Mask after."
+    },
+    "masks#8": {
+      "region": "Graveyard",
+      "age": "child",
+      "needs": "SpookyHeld",
+      "note": "Sell the Spooky Mask to the boy in the Graveyard; the shop lends the Bunny Hood after."
+    },
+    "masks#9": {
+      "region": "Hyrule Field",
+      "age": "child",
+      "needs": "BunnyHeld and AllStones",
+      "note": "Sell the Bunny Hood to the running man in Hyrule Field; only after all three Spiritual Stones, and the shop lends the Mask of Truth after."
+    },
+    "masks#10": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "BunnySold"
+    },
+    "masks#11": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "BunnySold"
+    },
+    "bottles#1": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "note": "Available as soon as you reach Castle Town; no other requirement."
+    },
+    "bottles#2": {
+      "region": "Kakariko Village",
+      "age": "child",
+      "needs": "SevenCuccosReturned",
+      "note": "The Cucco Lady gives the bottle once all seven Cuccos are back in her pen."
+    },
+    "bottles#3": {
+      "region": "Lon Lon Ranch",
+      "age": "child",
+      "needs": "TalonAwake",
+      "note": "Talon has to be back at the ranch first: get the Weird Egg from Malon at Hyrule Castle, let it hatch, and wake Talon there with the Cucco."
+    },
+    "bottles#4": {
+      "region": "Lake Hylia",
+      "age": "child",
+      "needs": "SilverScale and RutosLetterShown",
+      "note": "The letter has to be shown to King Zora first (in Zora's Domain)."
+    },
+    "bottles#5": {
+      "region": "Hyrule Castle Town",
+      "age": "adult",
+      "needs": "Bottle and Epona and Bow and FivePoesSold",
+      "note": "The Poe Collector gives the bottle once five Big Poes are sold (500 points)."
+    },
+    "bottles#6": {
+      "region": "Zora's Domain",
+      "age": "child",
+      "needs": "RutoLetterHeld",
+      "note": "Show Ruto's Letter to King Zora; he moves his throne to the Fountain."
+    },
+    "bottles#7": {
+      "region": "Kakariko Village",
+      "age": "child",
+      "note": "Bring all seven Cuccos back to the pen at the Cucco Lady's house."
+    },
+    "bottles#8": {
+      "region": "Hyrule Castle Town",
+      "age": "adult",
+      "needs": "Bottle",
+      "note": "Sell five Big Poes to the Poe Collector (500 points); each Poe's soul is bottled and sold in the same action."
+    },
+    "great_fairies#1": {
+      "region": "Death Mountain Trail",
+      "needs": "ZeldasLullaby and BlastOrSmash"
+    },
+    "great_fairies#2": {
+      "region": "Hyrule Castle",
+      "age": "child",
+      "needs": "ZeldasLullaby and Explosives and DinsFireItem",
+      "note": "Appears only once you have Din's Fire. 50 Rupees."
+    },
+    "great_fairies#3": {
+      "region": "Zora's Fountain",
+      "needs": "ZeldasLullaby and Explosives and DinsFireItem",
+      "note": "Appears only once you have Din's Fire. 100 Rupees."
+    },
+    "great_fairies#4": {
+      "region": "Death Mountain Crater",
+      "age": "adult",
+      "needs": "ZeldasLullaby and Hammer and DinsFireItem",
+      "note": "Appears only once you have Din's Fire. 200 Rupees."
+    },
+    "great_fairies#5": {
+      "region": "Desert Colossus",
+      "needs": "ZeldasLullaby and BlastOrSmash and DinsFireItem and AdultWallet",
+      "note": "Appears only once you have Din's Fire. 300 Rupees: more than the starting wallet holds."
+    },
+    "great_fairies#6": {
+      "region": "Hyrule Castle",
+      "age": "adult",
+      "needs": "ZeldasLullaby and Strength3 and DinsFireItem and AdultWallet",
+      "note": "Appears only once you have Din's Fire. 500 Rupees: needs the Adult's Wallet."
+    },
+    "capacity#1": {
+      "region": "Kokiri Forest"
+    },
+    "capacity#2": {
+      "region": "Kakariko Village",
+      "needs": "Tokens>=10"
+    },
+    "capacity#3": {
+      "region": "Kakariko Village",
+      "needs": "Tokens>=30"
+    },
+    "capacity#4": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "Strength1 and Slingshot"
+    },
+    "capacity#5": {
+      "region": "Goron City",
+      "age": "child",
+      "needs": "Explosives"
+    },
+    "capacity#6": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "Bombs and GoronsRuby"
+    },
+    "capacity#7": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "Slingshot"
+    },
+    "capacity#8": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "Slingshot"
+    },
+    "capacity#9": {
+      "region": "Kakariko Village",
+      "age": "adult",
+      "needs": "Bow"
+    },
+    "capacity#10": {
+      "region": "Gerudo Fortress",
+      "age": "adult",
+      "needs": "GerudoCard and Epona and Bow"
+    },
+    "capacity#11": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "StunScrub"
+    },
+    "capacity#12": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "SkullMask"
+    },
+    "capacity#13": {
+      "region": "Sacred Forest Meadow",
+      "age": "child",
+      "needs": "SongOfStorms and StunScrub"
+    },
+    "capacity#14": {
+      "region": "Lost Woods",
+      "age": "child",
+      "needs": "MaskOfTruth"
+    },
+    "dungeon_items#1": {
+      "region": "Great Deku Tree",
+      "age": "child"
+    },
+    "dungeon_items#2": {
+      "region": "Great Deku Tree",
+      "age": "child"
+    },
+    "dungeon_items#3": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "Explosives"
+    },
+    "dungeon_items#4": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "Explosives"
+    },
+    "dungeon_items#5": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "dungeon_items#6": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "dungeon_items#7": {
+      "region": "Forest Temple",
+      "age": "adult"
+    },
+    "dungeon_items#8": {
+      "region": "Forest Temple",
+      "age": "adult",
+      "needs": "Bow",
+      "unsure": true
+    },
+    "dungeon_items#9": {
+      "region": "Fire Temple",
+      "age": "adult"
+    },
+    "dungeon_items#10": {
+      "region": "Fire Temple",
+      "age": "adult",
+      "needs": "Bow",
+      "unsure": true
+    },
+    "dungeon_items#11": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby",
+      "unsure": true
+    },
+    "dungeon_items#12": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "Hookshot and Explosives",
+      "unsure": true
+    },
+    "dungeon_items#13": {
+      "region": "Shadow Temple",
+      "age": "adult",
+      "needs": "Hookshot and Lens",
+      "unsure": true
+    },
+    "dungeon_items#14": {
+      "region": "Shadow Temple",
+      "age": "adult",
+      "needs": "Hookshot and Lens and Explosives",
+      "unsure": true
+    },
+    "dungeon_items#15": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "Sticks",
+      "unsure": true
+    },
+    "dungeon_items#16": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "Strength2 and Explosives and ZeldasLullaby and (Hookshot or Longshot)",
+      "unsure": true
+    },
+    "dungeon_items#17": {
+      "region": "Ice Cavern",
+      "age": "adult",
+      "needs": "Bottle"
+    },
+    "dungeon_items#18": {
+      "region": "Ice Cavern",
+      "age": "adult",
+      "needs": "Bottle"
+    },
+    "dungeon_items#19": {
+      "region": "Bottom of the Well",
+      "age": "child",
+      "needs": "ChildWeapon"
+    },
+    "dungeon_items#20": {
+      "region": "Bottom of the Well",
+      "age": "child",
+      "needs": "ChildWeapon"
+    },
+    "stones_medallions#1": {
+      "region": "Great Deku Tree",
+      "age": "child",
+      "needs": "Slingshot"
+    },
+    "stones_medallions#2": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "DodongoDone"
+    },
+    "stones_medallions#3": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "stones_medallions#4": {
+      "region": "Temple of Time",
+      "age": "adult"
+    },
+    "stones_medallions#5": {
+      "region": "Forest Temple",
+      "age": "adult",
+      "needs": "ForestDone"
+    },
+    "stones_medallions#6": {
+      "region": "Fire Temple",
+      "age": "adult",
+      "needs": "FireDone"
+    },
+    "stones_medallions#7": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "WaterDone"
+    },
+    "stones_medallions#8": {
+      "region": "Shadow Temple",
+      "age": "adult",
+      "needs": "ShadowDone"
+    },
+    "stones_medallions#9": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "SpiritDone"
+    },
+    "dungeons#1": {
+      "region": "Great Deku Tree",
+      "age": "child",
+      "needs": "Slingshot"
+    },
+    "dungeons#2": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "DodongoDone"
+    },
+    "dungeons#3": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "dungeons#4": {
+      "region": "Forest Temple",
+      "age": "adult",
+      "needs": "ForestDone"
+    },
+    "dungeons#5": {
+      "region": "Fire Temple",
+      "age": "adult",
+      "needs": "FireDone"
+    },
+    "dungeons#6": {
+      "region": "Ice Cavern",
+      "age": "adult",
+      "needs": "Bottle"
+    },
+    "dungeons#7": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "WaterDone"
+    },
+    "dungeons#8": {
+      "region": "Bottom of the Well",
+      "age": "child",
+      "needs": "ChildWeapon"
+    },
+    "dungeons#9": {
+      "region": "Shadow Temple",
+      "age": "adult",
+      "needs": "ShadowDone"
+    },
+    "dungeons#10": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "SpiritDone"
+    },
+    "dungeons#11": {
+      "region": "Gerudo Training Ground",
+      "age": "adult",
+      "needs": "GtgGear"
+    },
+    "dungeons#12": {
+      "region": "Ganon's Castle",
+      "age": "adult",
+      "needs": "LightArrows and Lens and FireArrows"
+    },
+    "bosses#1": {
+      "region": "Great Deku Tree",
+      "age": "child",
+      "needs": "Slingshot"
+    },
+    "bosses#2": {
+      "region": "Dodongo's Cavern",
+      "age": "child",
+      "needs": "DodongoDone"
+    },
+    "bosses#3": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "bosses#4": {
+      "region": "Forest Temple",
+      "age": "adult",
+      "needs": "ForestDone"
+    },
+    "bosses#5": {
+      "region": "Fire Temple",
+      "age": "adult",
+      "needs": "FireDone"
+    },
+    "bosses#6": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "WaterDone"
+    },
+    "bosses#7": {
+      "region": "Shadow Temple",
+      "age": "adult",
+      "needs": "ShadowDone"
+    },
+    "bosses#8": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "SpiritDone"
+    },
+    "bosses#9": {
+      "region": "Ganon's Castle",
+      "age": "adult",
+      "needs": "LightArrows and Lens and FireArrows"
+    },
+    "bosses#10": {
+      "region": "Ganon's Castle",
+      "age": "adult",
+      "needs": "LightArrows and Lens and FireArrows"
+    },
+    "mini_bosses#1": {
+      "region": "Lord Jabu-Jabu's Belly",
+      "age": "child",
+      "needs": "Boomerang"
+    },
+    "mini_bosses#2": {
+      "region": "Sacred Forest Meadow",
+      "age": "adult"
+    },
+    "mini_bosses#3": {
+      "region": "Forest Temple",
+      "age": "adult",
+      "needs": "ForestDone"
+    },
+    "mini_bosses#4": {
+      "region": "Fire Temple",
+      "age": "adult",
+      "needs": "Explosives and Strength1"
+    },
+    "mini_bosses#5": {
+      "region": "Ice Cavern",
+      "age": "adult",
+      "needs": "Bottle"
+    },
+    "mini_bosses#6": {
+      "region": "Water Temple",
+      "age": "adult",
+      "needs": "WaterTempleGear and ZeldasLullaby"
+    },
+    "mini_bosses#7": {
+      "region": "Bottom of the Well",
+      "age": "child",
+      "needs": "ChildWeapon"
+    },
+    "mini_bosses#8": {
+      "region": "Gerudo Fortress",
+      "age": "adult"
+    },
+    "mini_bosses#9": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "SpiritAdultSide"
+    },
+    "mini_bosses#10": {
+      "region": "Spirit Temple",
+      "age": "adult",
+      "needs": "SpiritAdultSide and MirrorShield"
+    },
+    "side_quests#1": {
+      "region": "Lon Lon Ranch",
+      "age": "adult",
+      "needs": "EponasSong"
+    },
+    "side_quests#2": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "BunnySold or (BunnyHeld and AllStones)"
+    },
+    "side_quests#3": {
+      "region": "Death Mountain Trail",
+      "needs": "ZeldasLullaby and BlastOrSmash"
+    },
+    "side_quests#4": {
+      "region": "Lake Hylia",
+      "age": "adult",
+      "needs": "Ocarina"
+    },
+    "side_quests#5": {
+      "region": "Death Mountain Trail",
+      "age": "adult",
+      "needs": "ClaimCheck"
+    },
+    "side_quests#6": {
+      "region": "Kakariko Village",
+      "age": "child",
+      "needs": "SongOfStorms"
+    }
+  },
+  "categoryNeeds": {
+    "gold_skulltulas": "KillSkulltula"
+  },
+  "progressive": {
+    "seed_bag": {
+      "rows": [
+        "capacity#7",
+        "capacity#8"
+      ],
+      "have": [
+        "BulletBagMedium",
+        "BulletBagLarge"
+      ],
+      "sources": [
+        {
+          "name": "the Lost Woods target game",
+          "region": "Lost Woods",
+          "age": "child",
+          "needs": "Slingshot",
+          "done": "LostWoodsTargetDone"
+        },
+        {
+          "name": "the Market shooting gallery",
+          "done": "MarketGalleryDone",
+          "region": "Hyrule Castle Town",
+          "age": "child",
+          "needs": "Slingshot"
+        }
+      ]
+    },
+    "bomb_bag": {
+      "rows": [
+        "capacity#5",
+        "capacity#6"
+      ],
+      "have": [
+        "BombBagMedium",
+        "BombBagLarge"
+      ],
+      "sources": [
+        {
+          "name": "the rolling Goron in Goron City",
+          "done": "GoronBombBagDone",
+          "region": "Goron City",
+          "age": "child",
+          "needs": "Explosives"
+        },
+        {
+          "name": "Bombchu Bowling",
+          "done": "BowlingPrizeDone",
+          "region": "Hyrule Castle Town",
+          "age": "child",
+          "needs": "Bombs and GoronsRuby"
+        }
+      ]
+    },
+    "quiver": {
+      "rows": [
+        "capacity#9",
+        "capacity#10"
+      ],
+      "have": [
+        "QuiverMedium",
+        "QuiverLarge"
+      ],
+      "sources": [
+        {
+          "name": "the Kakariko shooting gallery",
+          "done": "KakGalleryDone",
+          "region": "Kakariko Village",
+          "age": "adult",
+          "needs": "Bow"
+        },
+        {
+          "name": "horseback archery at Gerudo Fortress",
+          "done": "HorsebackArcheryQuiverDone",
+          "region": "Gerudo Fortress",
+          "age": "adult",
+          "needs": "GerudoCard and Epona and Bow"
+        }
+      ]
+    },
+    "sticks": {
+      "rows": [
+        "capacity#11",
+        "capacity#12"
+      ],
+      "have": [
+        "StickBagMedium",
+        "StickBagLarge"
+      ],
+      "sources": [
+        {
+          "name": "the Lost Woods scrub",
+          "done": "LostWoodsStickScrubDone",
+          "region": "Lost Woods",
+          "age": "child",
+          "needs": "StunScrub"
+        },
+        {
+          "name": "the Deku Theater (Skull Mask)",
+          "done": "TheaterSkullDone",
+          "region": "Lost Woods",
+          "age": "child",
+          "needs": "SkullMask"
+        }
+      ]
+    },
+    "nuts": {
+      "rows": [
+        "capacity#13",
+        "capacity#14"
+      ],
+      "have": [
+        "NutBagMedium",
+        "NutBagLarge"
+      ],
+      "sources": [
+        {
+          "name": "the Lost Woods grotto scrub",
+          "region": "Lost Woods",
+          "age": "child",
+          "needs": "StunScrub and BlastOrSmash",
+          "done": "LostWoodsNutScrubDone"
+        },
+        {
+          "name": "the Deku Theater (Mask of Truth)",
+          "done": "TheaterTruthDone",
+          "region": "Lost Woods",
+          "age": "child",
+          "needs": "MaskOfTruth"
+        }
+      ]
+    }
+  }
+}

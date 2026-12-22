@@ -9,6 +9,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"log"
 	"os"
 	"sort"
 	"strconv"
@@ -27,6 +28,12 @@ func openProcMem(pid int) (*procMem, error) {
 	return &procMem{f}, nil
 }
 
+// processExe: the program a process runs now ("" if it can't be told).
+func processExe(pid int) string {
+	exe, _ := os.Readlink(fmt.Sprintf("/proc/%d/exe", pid))
+	return exe
+}
+
 func (m *procMem) Read(addr uint64, n int) []byte {
 	if n <= 0 || addr > 1<<62 {
 		return nil
@@ -39,7 +46,11 @@ func (m *procMem) Read(addr uint64, n int) []byte {
 	return b
 }
 
-func (m *procMem) Close() { m.f.Close() }
+func (m *procMem) Close() {
+	if err := m.f.Close(); err != nil {
+		log.Printf("closing the game's memory: %v", err)
+	}
+}
 
 type region struct{ lo, hi uint64 }
 
@@ -50,7 +61,7 @@ func readableRegions(pid int, minSize uint64) []region {
 	if err != nil {
 		return nil
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }() // read-only: nothing to lose on close
 	var out []region
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {

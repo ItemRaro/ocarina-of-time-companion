@@ -308,11 +308,12 @@ func ReadLive(mem Mem, t *LiveTables, ref *GameData) *LiveRead {
 				out.Stage, _ = v.(string)
 			}
 		}
-		if r.Type == "Bool" {
+		switch r.Type {
+		case "Bool":
 			for i := 0; i < r.Count; i++ {
 				fp.WriteByte(b[i*L.Stride+L.ValueOffset])
 			}
-		} else if r.Type == "Enum" || r.Type == "String64" {
+		case "Enum", "String64":
 			for _, i := range r.Index {
 				fp.Write(b[i*L.Stride+L.ValueOffset : i*L.Stride+L.ValueOffset+4])
 			}
@@ -344,7 +345,7 @@ func ReadLive(mem Mem, t *LiveTables, ref *GameData) *LiveRead {
 	// Progress only grows: nearly everything set in the save must still be set
 	// (at the title screen or in another file, most of it isn't).
 	out.Matches = kept >= 0.9 && lost <= 3
-	out.Fingerprint = string(fp.Bytes())
+	out.Fingerprint = fp.String()
 	return out
 }
 

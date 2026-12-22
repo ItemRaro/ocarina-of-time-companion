@@ -7,6 +7,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,8 +66,37 @@ func ResolveGame(path string) (string, error) {
 	return filepath.Join(path, found[0]), nil
 }
 
-func (l *Launcher) Launch(gamePath string) error {
+// GameCommand: how the game is started. prefix goes in front of the program,
+// like a Steam launch option: wrappers and variables ("game-performance",
+// "gamemoderun mangohud", "DXVK_HUD=1 game-performance"), shell-parsed, with
+// %command% standing for the program when it isn't at the end.
+func GameCommand(program, prefix string) (*exec.Cmd, error) {
+	prefix = strings.TrimSpace(prefix)
+	if prefix == "" {
+		return exec.Command(program), nil
+	}
+	if strings.ContainsAny(prefix, "\n\r") {
+		return nil, errors.New("the launch prefix must be one line")
+	}
+	line := prefix + ` "$@"`
+	if strings.Contains(prefix, "%command%") {
+		line = strings.ReplaceAll(prefix, "%command%", `"$@"`)
+	}
+	// env runs the first word (a variable is set, a wrapper is started), and
+	// exec keeps the game a descendant without an extra shell around it.
+	script := "exec env " + line
+	if err := exec.Command("/bin/sh", "-n", "-c", script).Run(); err != nil {
+		return nil, fmt.Errorf("the launch prefix isn't valid shell: %s", prefix)
+	}
+	return exec.Command("/bin/sh", "-c", script, "oot-game", program), nil
+}
+
+func (l *Launcher) Launch(gamePath, prefix string) error {
 	program, err := ResolveGame(gamePath)
+	if err != nil {
+		return err
+	}
+	cmd, err := GameCommand(program, prefix)
 	if err != nil {
 		return err
 	}
@@ -75,13 +105,19 @@ func (l *Launcher) Launch(gamePath string) error {
 	if l.cmd != nil {
 		return errors.New("the game is already running")
 	}
-	cmd := exec.Command(program)
 	cmd.Dir = filepath.Dir(program)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if l.logPath != "" {
 		if f, err := os.OpenFile(l.logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); err == nil {
 			cmd.Stdout, cmd.Stderr = f, f
-			defer f.Close() // the child keeps its own copy
+			if _, err := fmt.Fprintf(f, "oot-companion: starting %q\n", cmd.Args); err != nil {
+				log.Printf("game log: %v", err)
+			}
+			defer func() { // the child keeps its own copy
+				if err := f.Close(); err != nil {
+					log.Printf("game log: %v", err)
+				}
+			}()
 		}
 	}
 	if err := cmd.Start(); err != nil {

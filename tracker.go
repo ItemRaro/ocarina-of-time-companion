@@ -11,10 +11,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 )
 
-//go:embed data/checklist.json data/save-mapping.json data/descriptions.json data/extra.json
+//go:embed data/checklist.json data/save-mapping.json data/descriptions.json data/extra.json data/logic.json data/area-colors.json
 var dataFS embed.FS
 
 type checklistItem struct {
@@ -24,6 +25,10 @@ type checklistItem struct {
 	Chapter         string `json:"chapter"`
 	SameAs          string `json:"sameAs"`
 	CountsToward100 *bool  `json:"countsToward100"`
+	IconID          string `json:"iconId"`
+	Age             string `json:"age"`   // extra.json: child, adult, both
+	Where           string `json:"where"` // extra.json: how to find it
+	Title           string `json:"-"`     // the name without the area
 }
 
 type checklistCategory struct {
@@ -49,6 +54,10 @@ type Checklist struct {
 	MaxHearts  Rule
 	HeartsHeld Rule
 	Tokens     Rule
+	// static, for the page
+	Catalog     []CatalogCategory
+	CatalogJSON []byte
+	LabelsJSON  []byte // requirement ids -> English names
 }
 
 func LoadChecklist() (*Checklist, error) {
@@ -73,9 +82,10 @@ func LoadChecklist() (*Checklist, error) {
 			Where string `json:"where"`
 		} `json:"rows"`
 	}
+	var lg logicData
 	for name, target := range map[string]any{
 		"data/checklist.json": &cl, "data/extra.json": &extra,
-		"data/save-mapping.json": &mapping, "data/descriptions.json": &desc,
+		"data/save-mapping.json": &mapping, "data/descriptions.json": &desc, "data/logic.json": &lg,
 	} {
 		b, err := dataFS.ReadFile(name)
 		if err == nil {
@@ -90,7 +100,15 @@ func LoadChecklist() (*Checklist, error) {
 	c.Categories = append(cl.Categories, extra.Categories...)
 	for ci := range c.Categories {
 		for ii, it := range c.Categories[ci].Items {
+			title := it.Name
+			if i := strings.Index(title, ": "); i > 0 && it.Chapter != "" && title[:i] == it.Chapter {
+				title = title[i+2:]
+			}
+			c.Categories[ci].Items[ii].Title = title
 			if d, ok := desc.Rows[it.ID]; ok {
+				if d.Title != "" {
+					c.Categories[ci].Items[ii].Title = d.Title
+				}
 				c.Where[it.ID] = d.Where
 				if d.Title != "" {
 					if it.Chapter != "" {
@@ -102,27 +120,29 @@ func LoadChecklist() (*Checklist, error) {
 			}
 		}
 	}
+	c.buildCatalog(&lg)
 	return c, nil
 }
 
 // ---------- what the page gets ----------
 
+// ItemView: a row's progress. Names, texts and the rest are in the catalog.
 type ItemView struct {
 	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Where  string `json:"where,omitempty"`
+	Name   string `json:"-"`
+	Where  string `json:"-"`
 	State  string `json:"state"` // yes, no, unknown, unmapped (no rule: ticked by hand)
 	Manual bool   `json:"manual,omitempty"`
 	Done   bool   `json:"done"`
-	Guess  bool   `json:"guess,omitempty"` // the rule is only a guess in the mapping
+	Guess  bool   `json:"-"` // the rule is only a guess in the mapping (in the catalog)
 }
 
 type CategoryView struct {
 	ID              string     `json:"id"`
-	Label           string     `json:"label"`
+	Label           string     `json:"-"`
 	Kind            string     `json:"kind"`
-	CountsToward100 bool       `json:"countsToward100"`
-	Note            string     `json:"note,omitempty"`
+	CountsToward100 bool       `json:"-"`
+	Note            string     `json:"-"`
 	Done            int        `json:"done"`
 	Total           int        `json:"total"`
 	Value           *int       `json:"value,omitempty"` // counters: the game's own count

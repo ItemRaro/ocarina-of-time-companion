@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	tickEvery      = 500 * time.Millisecond
-	sweepPause     = 10 * time.Second
+	tickEvery      = 500 * time.Millisecond // saves and the game's process; memory only when due
+	retryEvery     = 30 * time.Second       // tables not found / other file: look again this soon at most
 	maxChanges     = 60
 	findBudgetPerT = 2 * sweepHalf * 2 // bytes of memory a tick may scan while searching
 )
@@ -32,9 +32,13 @@ type Change struct {
 }
 
 type LiveStatus struct {
-	State  string `json:"state"` // off, starting, searching, waiting, live, no-access, exited
+	State  string `json:"state"`          // off, searching, waiting, live, no-access, exited
+	Code   string `json:"code,omitempty"` // which message (the page translates it)
 	Detail string `json:"detail,omitempty"`
 	PID    int    `json:"pid,omitempty"`
+	Every  int    `json:"every,omitempty"`    // seconds between memory reads
+	Last   int64  `json:"lastRead,omitempty"` // unix ms of the last memory read
+	Next   int64  `json:"nextRead,omitempty"` // unix ms of the next one
 }
 
 type Snapshot struct {
@@ -50,6 +54,7 @@ type Snapshot struct {
 	Categories []CategoryView `json:"categories"`
 	Changes    []Change       `json:"changes"`
 	Version    string         `json:"version"`
+	Now        int64          `json:"now"` // unix ms, so pages on other machines can count down
 }
 
 type Engine struct {
@@ -69,11 +74,15 @@ type Engine struct {
 	ref       *GameData
 	current   *GameData
 	memPID    int
+	memExe    string // the program the pid ran when its memory was opened
 	mem       *procMem
 	tables    *LiveTables
 	sweep     []sweepWindow
 	sweepAt   int
-	pausedTil time.Time
+	nextRead  time.Time
+	lastRead  time.Time
+	lastLive  LiveStatus
+	readNow   chan struct{}
 	lastPrint string
 	stage     string
 	// liveChanged: what the page shows moved since the last publish
@@ -84,7 +93,8 @@ type Engine struct {
 }
 
 func NewEngine(cfg *ConfigStore, cl *Checklist, manual *ManualStore, l *Launcher) *Engine {
-	e := &Engine{cfg: cfg, checklist: cl, manual: manual, launcher: l, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1)}
+	e := &Engine{cfg: cfg, checklist: cl, manual: manual, launcher: l, subs: map[chan []byte]bool{}, dirty: make(chan struct{}, 1),
+		readNow: make(chan struct{}, 1)}
 	e.keyLabels = cl.keyLabels()
 	return e
 }
@@ -95,6 +105,15 @@ func (e *Engine) Poke() {
 	case e.dirty <- struct{}{}:
 	default:
 	}
+}
+
+// ReadNow: read the game's memory on the next tick instead of waiting.
+func (e *Engine) ReadNow() {
+	select {
+	case e.readNow <- struct{}{}:
+	default:
+	}
+	e.Poke()
 }
 
 func (e *Engine) Run() {
@@ -112,6 +131,16 @@ func (e *Engine) Run() {
 }
 
 func (e *Engine) tick(force bool) {
+	select {
+	case <-e.readNow:
+		e.nextRead = time.Time{}
+	default:
+	}
+	select {
+	case <-e.dirty: // a hand tick or new setting arrived between ticks
+		force = true
+	default:
+	}
 	changed := e.followSave()
 	status := e.followLive()
 	if e.liveChanged {
@@ -245,8 +274,8 @@ func (e *Engine) closeMem() {
 	if e.mem != nil {
 		e.mem.Close()
 	}
-	e.mem, e.memPID, e.tables, e.sweep = nil, 0, nil, nil
-	e.lastPrint = ""
+	e.mem, e.memPID, e.memExe, e.tables, e.sweep = nil, 0, "", nil, nil
+	e.lastPrint, e.lastLive, e.lastRead = "", LiveStatus{}, time.Time{}
 }
 
 func (e *Engine) followLive() LiveStatus {
@@ -254,44 +283,79 @@ func (e *Engine) followLive() LiveStatus {
 	if root == 0 {
 		e.dropLive()
 		if exited != "" {
-			return LiveStatus{State: "exited", Detail: exited}
+			return LiveStatus{State: "exited", Code: "exited", Detail: exited}
 		}
-		return LiveStatus{State: "off", Detail: "Start the game from here to follow it live; until then the page follows your saves."}
+		return LiveStatus{State: "off", Code: "off", Detail: "Start the game from here to follow it live; until then the page follows your saves."}
 	}
 	pid := biggestProcess(root)
-	if pid != e.memPID {
+	// /proc/<pid>/mem keeps the address space it was opened on: when the
+	// process execs another program (an AppImage or script handing over to
+	// the game), open it again.
+	exe := processExe(pid)
+	if pid != e.memPID || exe != e.memExe {
 		e.dropLive()
 		m, err := openProcMem(pid)
 		if err != nil {
-			return LiveStatus{State: "no-access", PID: pid, Detail: "Can't read the game's memory: " + err.Error()}
+			return LiveStatus{State: "no-access", Code: "no-access", PID: pid, Detail: err.Error()}
 		}
-		e.mem, e.memPID = m, pid
+		e.mem, e.memPID, e.memExe = m, pid, exe
+		e.nextRead = time.Time{} // a new game: read right away
 	}
 	if e.ref == nil {
-		return LiveStatus{State: "waiting", PID: pid, Detail: "No save yet: save once in the game (the save tells the companion where to look)."}
+		return LiveStatus{State: "waiting", Code: "no-save", PID: pid, Detail: "No save yet: save once in the game (the save tells the companion where to look)."}
 	}
-	if e.tables == nil {
-		if time.Now().Before(e.pausedTil) {
-			return LiveStatus{State: "waiting", PID: pid, Detail: "Progress tables not found yet. Load your file in the game."}
+	every := e.cfg.Get().Every()
+	now := time.Now()
+	if e.sweep == nil && now.Before(e.nextRead) {
+		return e.timed(e.lastLive, every) // not due: what the last read said
+	}
+	st := e.readLive(pid)
+	if st.State == "searching" {
+		e.nextRead = time.Time{} // keep looking on the next ticks
+	} else {
+		e.lastRead = now
+		wait := every
+		if st.State != "live" {
+			wait = min(every, retryEvery)
 		}
+		e.nextRead = now.Add(wait)
+	}
+	e.lastLive = st
+	return e.timed(st, every)
+}
+
+func (e *Engine) timed(st LiveStatus, every time.Duration) LiveStatus {
+	st.Every = int(every / time.Second)
+	if !e.lastRead.IsZero() {
+		st.Last = e.lastRead.UnixMilli()
+	}
+	if !e.nextRead.IsZero() && st.State != "searching" {
+		st.Next = e.nextRead.UnixMilli()
+	}
+	return st
+}
+
+// readLive: one read of the game's memory (or one slice of the search for it).
+func (e *Engine) readLive(pid int) LiveStatus {
+	if e.tables == nil {
 		if !e.find() {
 			if e.sweep == nil {
-				return LiveStatus{State: "waiting", PID: pid, Detail: "Progress tables not found yet. Load your file in the game."}
+				return LiveStatus{State: "waiting", Code: "no-tables", PID: pid, Detail: "Progress tables not found yet. Load your file in the game."}
 			}
-			return LiveStatus{State: "searching", PID: pid, Detail: fmt.Sprintf("Looking for the progress tables (%d/%d)", e.sweepAt, len(e.sweep))}
+			return LiveStatus{State: "searching", Code: "searching", PID: pid, Detail: fmt.Sprintf("%d/%d", e.sweepAt, len(e.sweep))}
 		}
 	}
 	r := ReadLive(e.mem, e.tables, e.ref)
 	if r == nil {
 		e.tables = nil // moved (new file loaded, area reload): look again
-		return LiveStatus{State: "searching", PID: pid, Detail: "The tables moved; looking again"}
+		return LiveStatus{State: "searching", Code: "moved", PID: pid, Detail: "The tables moved; looking again"}
 	}
 	if !r.Matches {
 		if e.current != e.ref {
 			e.current = e.ref
 			e.liveChanged = true
 		}
-		return LiveStatus{State: "waiting", PID: pid, Detail: "The game isn't in the file of the newest save (title screen or another file): showing the save."}
+		return LiveStatus{State: "waiting", Code: "other-file", PID: pid, Detail: "The game isn't in the file of the newest save (title screen or another file): showing the save."}
 	}
 	if r.Fingerprint != e.lastPrint {
 		prev := e.current
@@ -303,7 +367,7 @@ func (e *Engine) followLive() LiveStatus {
 		}
 		e.liveChanged = true
 	}
-	return LiveStatus{State: "live", PID: pid}
+	return LiveStatus{State: "live", Code: "live", PID: pid}
 }
 
 func (e *Engine) dropLive() {
@@ -336,8 +400,7 @@ func (e *Engine) find() bool {
 		budget -= w.half * 2
 	}
 	if e.sweepAt >= len(e.sweep) {
-		e.sweep = nil
-		e.pausedTil = time.Now().Add(sweepPause)
+		e.sweep = nil // searched everything: wait for the next read
 	}
 	return false
 }
@@ -441,7 +504,8 @@ func (c *Checklist) keyLabels() map[string]string {
 func (e *Engine) publish(status LiveStatus) {
 	cats, sum := e.checklist.Evaluate(e.current, e.manual.Snapshot())
 	s := Snapshot{Source: "none", Live: status, Summary: sum, Categories: cats, Changes: e.changes,
-		Game: e.cfg.Get().GamePath, CanLaunch: e.cfg.Get().GamePath != "", Version: version, SaveDir: e.saveDir()}
+		Game: e.cfg.Get().GamePath, CanLaunch: e.cfg.Get().GamePath != "", Version: version, SaveDir: e.saveDir(),
+		Now: time.Now().UnixMilli()}
 	if s.Changes == nil {
 		s.Changes = []Change{}
 	}
@@ -486,6 +550,13 @@ func (e *Engine) Unsubscribe(ch chan []byte) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	delete(e.subs, ch)
+}
+
+// Snapshot: the last published state.
+func (e *Engine) Snapshot() Snapshot {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.snapshot
 }
 
 func (e *Engine) Current() []byte {
