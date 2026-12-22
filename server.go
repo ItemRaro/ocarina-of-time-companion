@@ -4,10 +4,14 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -20,7 +24,10 @@ type Server struct {
 	cfg           *ConfigStore
 	launcher      *Launcher
 	manual        *ManualStore
-	remoteControl bool // let other machines launch the game and change settings
+	media         *MediaStore
+	checklist     *Checklist
+	stateDir      string // the player's own translation fixes live here too
+	remoteControl bool   // let other machines launch the game and change settings
 }
 
 func (s *Server) Handler() http.Handler {
@@ -30,10 +37,23 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/events", s.events)
 	mux.HandleFunc("POST /api/manual", s.setManual)
+	mux.HandleFunc("GET /api/catalog", s.catalog)
+	mux.HandleFunc("POST /api/refresh", s.refresh)
+	mux.HandleFunc("GET /api/media", s.getMedia)
+	mux.HandleFunc("POST /api/media", s.setMedia)
+	mux.HandleFunc("GET /i18n/{file}", s.translation)
 	mux.HandleFunc("POST /api/launch", s.local(s.launch))
 	mux.HandleFunc("GET /api/config", s.getConfig)
 	mux.HandleFunc("POST /api/config", s.local(s.setConfig))
 	return mux
+}
+
+// sendJSON: a JSON reply. A failed write means the page went away; logged.
+func sendJSON(w http.ResponseWriter, b []byte) {
+	w.Header().Set("Content-Type", "application/json")
+	if _, err := w.Write(b); err != nil {
+		log.Printf("reply: %v", err)
+	}
 }
 
 // local: control actions only from this machine, unless -remote-control.
@@ -49,8 +69,7 @@ func (s *Server) local(h http.HandlerFunc) http.HandlerFunc {
 }
 
 func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Write(s.engine.Current())
+	sendJSON(w, s.engine.Current())
 }
 
 // events: Server-Sent Events, one "state" message per change.
@@ -111,7 +130,7 @@ func (s *Server) setManual(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) launch(w http.ResponseWriter, _ *http.Request) {
-	if err := s.launcher.Launch(s.cfg.Get().GamePath); err != nil {
+	if err := s.launcher.Launch(s.cfg.Get().GamePath, s.cfg.Get().GamePrefix); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -120,9 +139,94 @@ func (s *Server) launch(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (s *Server) catalog(w http.ResponseWriter, _ *http.Request) {
+	colors, _ := dataFS.ReadFile("data/area-colors.json")
+	sendJSON(w, fmt.Appendf(nil, `{"categories":%s,"labels":%s,"areaColors":%s,"version":%q}`, s.checklist.CatalogJSON, s.checklist.LabelsJSON, colors, version))
+}
+
+// refresh: read the game's memory now (read-only, so any page may ask).
+func (s *Server) refresh(w http.ResponseWriter, _ *http.Request) {
+	s.engine.ReadNow()
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) getMedia(w http.ResponseWriter, _ *http.Request) {
+	sendJSON(w, s.media.JSON())
+}
+
+func (s *Server) setMedia(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID     string `json:"id"`
+		URL    string `json:"url"`
+		Remove bool   `json:"remove"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<10)).Decode(&req); err != nil || !strings.Contains(req.ID, ".") || len(req.ID) > 120 {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	var err error
+	if req.Remove {
+		err = s.media.Remove(req.ID, req.URL)
+	} else {
+		var link string
+		if link, err = CleanMediaURL(req.URL); err == nil {
+			err = s.media.Add(req.ID, link)
+		}
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	s.getMedia(w, r)
+}
+
+// translation: the page's texts in one language (web/i18n/<lang>.json), with
+// the player's own fixes from <config dir>/<lang>.json on top, so the names
+// can be made to match the game's.
+func (s *Server) translation(w http.ResponseWriter, r *http.Request) {
+	file := r.PathValue("file")
+	if !langFile.MatchString(file) {
+		http.NotFound(w, r)
+		return
+	}
+	base, err := webFS.ReadFile("web/i18n/" + file)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	out := base
+	if own, err := os.ReadFile(filepath.Join(s.stateDir, file)); err == nil && s.stateDir != "" {
+		var a, b map[string]any
+		if json.Unmarshal(base, &a) == nil && json.Unmarshal(own, &b) == nil {
+			out, _ = json.Marshal(mergeJSON(a, b))
+		} else {
+			log.Printf("%s: not valid JSON, ignored", filepath.Join(s.stateDir, file))
+		}
+	}
+	w.Header().Set("Cache-Control", "no-cache")
+	sendJSON(w, out)
+}
+
+var langFile = regexp.MustCompile(`^[a-zA-Z]{2}(-[a-zA-Z]{2})?\.json$`)
+
+func mergeJSON(a, b map[string]any) map[string]any {
+	for k, v := range b {
+		if bm, ok := v.(map[string]any); ok {
+			if am, ok := a[k].(map[string]any); ok {
+				a[k] = mergeJSON(am, bm)
+				continue
+			}
+		}
+		a[k] = v
+	}
+	return a
+}
+
 type configView struct {
 	GamePath   string `json:"gamePath"`
 	SaveDir    string `json:"saveDir"`
+	LiveEvery  string `json:"liveEvery"`
+	GamePrefix string `json:"gamePrefix"`
 	FoundSaves string `json:"foundSaves"`
 	Program    string `json:"program"`
 	ProgramErr string `json:"programError,omitempty"`
@@ -131,23 +235,34 @@ type configView struct {
 
 func (s *Server) getConfig(w http.ResponseWriter, r *http.Request) {
 	c := s.cfg.Get()
-	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, FoundSaves: autoSaveDir(c.GamePath)}
+	v := configView{GamePath: c.GamePath, SaveDir: c.SaveDir, LiveEvery: c.Every().String(), GamePrefix: c.GamePrefix, FoundSaves: autoSaveDir(c.GamePath)}
 	if p, err := ResolveGame(c.GamePath); err == nil {
 		v.Program = p
+		if _, err := GameCommand(p, c.GamePrefix); err != nil {
+			v.ProgramErr = err.Error()
+		} else if c.GamePrefix != "" {
+			v.Program = c.GamePrefix + " " + p
+		}
 	} else if c.GamePath != "" {
 		v.ProgramErr = err.Error()
 	}
 	host, _, _ := net.SplitHostPort(r.RemoteAddr)
 	ip := net.ParseIP(host)
 	v.CanControl = s.remoteControl || (ip != nil && ip.IsLoopback())
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(v)
+	b, err := json.Marshal(v)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	sendJSON(w, b)
 }
 
 func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		GamePath *string `json:"gamePath"`
-		SaveDir  *string `json:"saveDir"`
+		GamePath   *string `json:"gamePath"`
+		SaveDir    *string `json:"saveDir"`
+		LiveEvery  *string `json:"liveEvery"`
+		GamePrefix *string `json:"gamePrefix"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
@@ -159,7 +274,25 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if req.GamePrefix != nil {
+		if _, err := GameCommand("/bin/true", *req.GamePrefix); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+	if req.LiveEvery != nil {
+		if _, err := ParseEvery(*req.LiveEvery); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
 	s.cfg.Update(func(c *Config) {
+		if req.LiveEvery != nil {
+			c.LiveEvery = strings.TrimSpace(*req.LiveEvery)
+		}
+		if req.GamePrefix != nil {
+			c.GamePrefix = strings.TrimSpace(*req.GamePrefix)
+		}
 		if req.GamePath != nil {
 			c.GamePath = strings.TrimSpace(*req.GamePath)
 		}
@@ -171,6 +304,10 @@ func (s *Server) setConfig(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	s.engine.Poke()
+	if req.LiveEvery != nil {
+		s.engine.ReadNow() // read now, then at the new pace
+	} else {
+		s.engine.Poke()
+	}
 	s.getConfig(w, r)
 }

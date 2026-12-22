@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -39,6 +40,7 @@ func fakeGame(path string) {
 					mem = make([]byte, 32<<20) // its own big block, like the game's heap
 				}
 				copy(mem[8<<20:], t)
+				clear(t) // one copy of the tables, like the game: no stale twin in the heap
 			}
 		}
 		runtime.KeepAlive(mem)
@@ -272,18 +274,43 @@ func TestProcMemReadsOnlyWhatItMayRead(t *testing.T) {
 	}
 }
 
+// must: test setup that has to work.
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// killTree: the launched game and everything it started.
+func killTree(t *testing.T, pid int) {
+	t.Helper()
+	for _, p := range descendants(pid) {
+		if proc, err := os.FindProcess(p); err == nil {
+			if err := proc.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
+				t.Logf("kill %d: %v", p, err)
+			}
+		}
+	}
+}
+
+func closeBody(t *testing.T, r *http.Response) {
+	t.Helper()
+	must(t, r.Body.Close())
+}
+
 func TestResolveGame(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := ResolveGame(dir); err == nil {
 		t.Fatal("empty folder resolved")
 	}
-	os.WriteFile(filepath.Join(dir, "hookshot_log.txt"), nil, 0o644)
-	os.WriteFile(filepath.Join(dir, "Hookshot-v3.0.2-x86_64.AppImage"), nil, 0o755)
-	os.WriteFile(filepath.Join(dir, "hookshot"), nil, 0o755)
+	must(t, os.WriteFile(filepath.Join(dir, "hookshot_log.txt"), nil, 0o644))
+	must(t, os.WriteFile(filepath.Join(dir, "Hookshot-v3.0.2-x86_64.AppImage"), nil, 0o755))
+	must(t, os.WriteFile(filepath.Join(dir, "hookshot"), nil, 0o755))
 	if p, err := ResolveGame(dir); err != nil || filepath.Base(p) != "hookshot" {
 		t.Fatalf("resolved %q, %v", p, err)
 	}
-	os.WriteFile(filepath.Join(dir, "notexec"), nil, 0o644)
+	must(t, os.WriteFile(filepath.Join(dir, "notexec"), nil, 0o644))
 	if _, err := ResolveGame(filepath.Join(dir, "notexec")); err == nil {
 		t.Fatal("a non-executable file resolved")
 	}
@@ -312,7 +339,7 @@ func writeJSON(t *testing.T, path string, v any) {
 	if err := os.WriteFile(path+".tmp", b, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	os.Rename(path+".tmp", path)
+	must(t, os.Rename(path+".tmp", path))
 }
 
 // The whole thing: the companion starts the "game" (this test binary as a fake
@@ -322,18 +349,25 @@ func TestEndToEnd(t *testing.T) {
 	root := t.TempDir()
 	save := checkedSave()
 	slot := filepath.Join(root, "save", "0123456789abcdef", "slot_00")
-	os.MkdirAll(slot, 0o755)
-	os.WriteFile(filepath.Join(slot, "progress.sav"), save.Encode(), 0o644)
+	must(t, os.MkdirAll(slot, 0o755))
+	must(t, os.WriteFile(filepath.Join(slot, "progress.sav"), save.Encode(), 0o644))
 	stateFile := filepath.Join(root, "live.json")
 	writeJSON(t, stateFile, save)
 	gameDir := filepath.Join(root, "game")
-	os.MkdirAll(gameDir, 0o755)
+	must(t, os.MkdirAll(gameDir, 0o755))
 	self, _ := os.Executable()
-	script := fmt.Sprintf("#!/bin/sh\nexport OOTC_FAKE_GAME=%q\nexec %q -test.run=^$\n", stateFile, self)
-	os.WriteFile(filepath.Join(gameDir, "hookshot"), []byte(script), 0o755)
+	// Like an AppImage wrapper: a moment as a shell, then exec into the game
+	// (the companion has to open the memory again after the exec).
+	script := fmt.Sprintf("#!/bin/sh\nexport OOTC_FAKE_GAME=%q\ni=0; while [ $i -lt 400000 ]; do i=$((i+1)); done\nexec %q -test.run=^$\n", stateFile, self)
+	must(t, os.WriteFile(filepath.Join(gameDir, "hookshot"), []byte(script), 0o755))
 
 	cfg := LoadConfig(filepath.Join(root, "config", "config.json"))
-	cfg.Update(func(c *Config) { c.GamePath = gameDir; c.SaveDir = filepath.Dir(slot) })
+	cfg.Update(func(c *Config) {
+		c.GamePath = gameDir
+		c.SaveDir = filepath.Dir(slot)
+		c.LiveEvery = "1h"
+		c.GamePrefix = "OOTC_VIA_PREFIX=1" // through sh + env + exec, like a wrapper
+	})
 	cl, err := LoadChecklist()
 	if err != nil {
 		t.Fatal(err)
@@ -347,18 +381,15 @@ func TestEndToEnd(t *testing.T) {
 		t.Fatalf("before the game: %+v", s.Live)
 	}
 
-	srv := httptest.NewServer((&Server{engine: e, cfg: cfg, launcher: launcher, manual: manual}).Handler())
+	srv := httptest.NewServer((&Server{engine: e, cfg: cfg, launcher: launcher, manual: manual, checklist: cl,
+		media: OpenMedia(filepath.Join(root, "config", "media.json")), stateDir: filepath.Join(root, "config")}).Handler())
 	defer srv.Close()
 	if r, err := http.Post(srv.URL+"/api/launch", "application/json", nil); err != nil || r.StatusCode != 204 {
 		t.Fatalf("launch: %v %v", r, err)
 	}
 	defer func() {
 		if pid, _ := launcher.Running(); pid != 0 {
-			for _, p := range descendants(pid) {
-				if proc, err := os.FindProcess(p); err == nil {
-					proc.Kill()
-				}
-			}
+			killTree(t, pid)
 		}
 	}()
 	s = waitFor(t, e, "live", func(s Snapshot) bool { return s.Live.State == "live" })
@@ -368,12 +399,34 @@ func TestEndToEnd(t *testing.T) {
 	if _, it := find(t, s.Categories, "heart_pieces.001"); it.Done {
 		t.Fatal("heart piece done before it was picked up")
 	}
+	if s.Live.Every != 3600 || s.Live.Next-s.Live.Last != 3600_000 {
+		t.Fatalf("read schedule: %+v", s.Live)
+	}
 
-	// Picked up in the game; the save doesn't know yet
+	// Picked up in the game; the save doesn't know yet. Memory is read once an
+	// hour here: not seen until the next read is due or asked for.
 	save.Bools[Murmur3(heartPiece)] = true
 	writeJSON(t, stateFile, save)
+	time.Sleep(300 * time.Millisecond) // the fake game copies it into its memory
+	for range 5 {
+		e.tick(false)
+		time.Sleep(50 * time.Millisecond)
+	}
+	s = Snapshot{}
+	must(t, json.Unmarshal(e.Current(), &s))
+	if _, it := find(t, s.Categories, "heart_pieces.001"); it.Done {
+		t.Fatal("memory read before it was due")
+	}
+	// "Read now" (the fake game may still be copying it under -race: ask again until seen)
 	s = waitFor(t, e, "the live pickup", func(s Snapshot) bool {
 		_, it := find(t, s.Categories, "heart_pieces.001")
+		if !it.Done {
+			r, err := http.Post(srv.URL+"/api/refresh", "", nil)
+			if err != nil || r.StatusCode != 204 {
+				t.Fatalf("refresh: %v %v", r, err)
+			}
+			closeBody(t, r)
+		}
 		return it.Done
 	})
 	if s.Source != "live" || len(s.Changes) == 0 || !strings.Contains(s.Changes[0].Label, "Heart Pieces") {
@@ -383,8 +436,8 @@ func TestEndToEnd(t *testing.T) {
 	// The page: state, SSE, hand ticks
 	r, _ := http.Get(srv.URL + "/api/state")
 	var got Snapshot
-	json.NewDecoder(r.Body).Decode(&got)
-	r.Body.Close()
+	must(t, json.NewDecoder(r.Body).Decode(&got))
+	closeBody(t, r)
 	if got.Source != "live" {
 		t.Fatalf("api/state: %+v", got.Live)
 	}
@@ -393,7 +446,7 @@ func TestEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	line, _ := bufio.NewReader(resp.Body).ReadString('\n')
-	resp.Body.Close()
+	closeBody(t, resp)
 	if !strings.HasPrefix(line, "data: {") {
 		t.Fatalf("SSE: %q", line)
 	}
@@ -404,18 +457,26 @@ func TestEndToEnd(t *testing.T) {
 	if b, _ := os.ReadFile(filepath.Join(root, "config", "manual.json")); !strings.Contains(string(b), "grottos.zr_open") {
 		t.Fatal("hand tick not kept")
 	}
-	page, _ := http.Get(srv.URL + "/")
-	if page.StatusCode != 200 {
-		t.Fatal("no page")
+	for _, path := range []string{"/", "/api/catalog", "/i18n/pt-BR.json", "/icons/heart_piece.svg", "/api/media"} {
+		page, err := http.Get(srv.URL + path)
+		if err != nil || page.StatusCode != 200 {
+			t.Fatalf("GET %s: %v %v", path, page, err)
+		}
+		closeBody(t, page)
+	}
+	if r, _ := http.Post(srv.URL+"/api/media", "application/json", strings.NewReader(`{"id":"grottos.zr_open","url":"javascript:alert(1)"}`)); r.StatusCode != 400 {
+		t.Fatalf("a script link was kept: %d", r.StatusCode)
+	}
+	if r, _ := http.Post(srv.URL+"/api/media", "application/json", strings.NewReader(`{"id":"grottos.zr_open","url":"https://youtu.be/abc?t=30"}`)); r.StatusCode != 200 {
+		t.Fatalf("media: %d", r.StatusCode)
+	}
+	if b, _ := os.ReadFile(filepath.Join(root, "config", "media.json")); !strings.Contains(string(b), "youtu.be/abc") {
+		t.Fatal("media link not kept")
 	}
 
 	// The game closes: back to the save
 	pid, _ := launcher.Running()
-	for _, p := range descendants(pid) {
-		if proc, err := os.FindProcess(p); err == nil {
-			proc.Kill()
-		}
-	}
+	killTree(t, pid)
 	s = waitFor(t, e, "the save after the game", func(s Snapshot) bool { return s.Live.State == "exited" })
 	if s.Source != "save" {
 		t.Fatalf("after exit: %+v", s.Live)
@@ -440,5 +501,156 @@ func TestControlOnlyFromThisMachine(t *testing.T) {
 	h(httptest.NewRecorder(), req)
 	if !called {
 		t.Fatal("this machine couldn't")
+	}
+}
+
+func TestCatalog(t *testing.T) {
+	cl, err := LoadChecklist()
+	if err != nil {
+		t.Fatal(err)
+	}
+	items := map[string]CatalogItem{}
+	cats := map[string]CatalogCategory{}
+	for _, c := range cl.Catalog {
+		cats[c.ID] = c
+		for _, it := range c.Items {
+			if it.Title == "" || it.Icon == "" || (it.Age != "child" && it.Age != "adult" && it.Age != "both") {
+				t.Errorf("%s: %+v", it.ID, it)
+			}
+			items[it.ID] = it
+		}
+	}
+	if _, ok := cats["my_play_data_angler"]; ok {
+		t.Error("an empty play-data counter got a card")
+	}
+	if !cats["grottos"].Important || cats["grottos"].Icon != "grotto" || cats["songs"].Important {
+		t.Error("important cards wrong")
+	}
+	hp := items["heart_pieces.001"]
+	if hp.Age != "both" || hp.Area == "" || hp.Where == "" || strings.Contains(hp.Title, ": ") {
+		t.Errorf("heart piece 1: %+v", hp)
+	}
+	bean := items["magic_beans_planted.001"]
+	if bean.Age != "child" || bean.Area != "Zora's River" || len(bean.Route) < 2 || bean.Route[0] != "Kokiri Forest" || bean.Route[len(bean.Route)-1] != "Zora's River" {
+		t.Errorf("bean 1: %+v", bean)
+	}
+	if it := items["grottos.colossus_scrubs"]; it.Age != "adult" || it.Where == "" || !it.Hand || it.Warp != "Requiem" {
+		t.Errorf("colossus grotto: %+v", it)
+	}
+	if it := items["adult_trade.001"]; it.ID != "" && it.Age != "adult" {
+		t.Errorf("adult trade: %+v", it)
+	}
+	ages := map[string]int{}
+	for _, it := range items {
+		ages[it.Age]++
+	}
+	if ages["child"] < 50 || ages["adult"] < 50 {
+		t.Errorf("ages: %v", ages)
+	}
+	// The Portuguese texts cover every card and row name
+	b, err := webFS.ReadFile("web/i18n/pt-BR.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pt struct {
+		Categories map[string]map[string]string `json:"categories"`
+		Items      map[string]map[string]string `json:"items"`
+		Areas      map[string]string            `json:"areas"`
+		Labels     map[string]string            `json:"labels"`
+	}
+	if err := json.Unmarshal(b, &pt); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cl.Catalog {
+		if pt.Categories[c.ID]["label"] == "" {
+			t.Errorf("pt-BR: no label for card %s", c.ID)
+		}
+		for _, it := range c.Items {
+			if pt.Items[it.ID]["title"] == "" {
+				t.Errorf("pt-BR: no title for %s", it.ID)
+			}
+			if it.Where != "" && pt.Items[it.ID]["where"] == "" {
+				t.Errorf("pt-BR: no where for %s", it.ID)
+			}
+			if it.Note != "" && pt.Items[it.ID]["note"] == "" {
+				t.Errorf("pt-BR: no note for %s", it.ID)
+			}
+			if it.Area != "" && pt.Areas[it.Area] == "" {
+				t.Errorf("pt-BR: no area %q", it.Area)
+			}
+			for _, r := range it.Route {
+				if pt.Areas[r] == "" {
+					t.Errorf("pt-BR: no area %q", r)
+				}
+			}
+		}
+	}
+}
+
+func TestGameCommand(t *testing.T) {
+	dir := t.TempDir()
+	game := filepath.Join(dir, "hookshot")
+	must(t, os.WriteFile(game, []byte("#!/bin/sh\necho \"$GREETING $*\"\n"), 0o755))
+	wrapper := filepath.Join(dir, "wrap")
+	must(t, os.WriteFile(wrapper, []byte("#!/bin/sh\nexport GREETING=wrapped\nexec \"$@\" --from-wrapper\n"), 0o755))
+	for prefix, want := range map[string]string{
+		"":                                      " ",
+		"GREETING=hi":                           "hi ",
+		wrapper:                                 "wrapped --from-wrapper",
+		"GREETING=x " + wrapper:                 "wrapped --from-wrapper",
+		"GREETING='a b' %command% --fullscreen": "a b --fullscreen",
+	} {
+		cmd, err := GameCommand(game, prefix)
+		if err != nil {
+			t.Fatalf("%q: %v", prefix, err)
+		}
+		out, err := cmd.Output()
+		if err != nil || string(out) != want+"\n" {
+			t.Errorf("%q: got %q (%v), want %q", prefix, out, err, want)
+		}
+	}
+	for _, bad := range []string{"'unclosed", "a\nb"} {
+		if _, err := GameCommand(game, bad); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+}
+
+func TestParseEvery(t *testing.T) {
+	for in, want := range map[string]time.Duration{"": 0, "5m": 5 * time.Minute, "5": 5 * time.Minute, "30s": 30 * time.Second, "0.5": 30 * time.Second} {
+		if got, err := ParseEvery(in); err != nil || got != want {
+			t.Errorf("%q = %v, %v", in, got, err)
+		}
+	}
+	for _, bad := range []string{"100ms", "soon", "-5m"} {
+		if _, err := ParseEvery(bad); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+	if (Config{}).Every() != time.Second {
+		t.Error("default is not near real time")
+	}
+}
+
+func TestTranslationOverride(t *testing.T) {
+	dir := t.TempDir()
+	must(t, os.WriteFile(filepath.Join(dir, "pt-BR.json"), []byte(`{"areas":{"Kokiri Forest":"Floresta dos Kokiri"}}`), 0o644))
+	srv := httptest.NewServer((&Server{stateDir: dir}).Handler())
+	defer srv.Close()
+	r, err := http.Get(srv.URL + "/i18n/pt-BR.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Areas map[string]string `json:"areas"`
+		UI    map[string]any    `json:"ui"`
+	}
+	must(t, json.NewDecoder(r.Body).Decode(&got))
+	closeBody(t, r)
+	if got.Areas["Kokiri Forest"] != "Floresta dos Kokiri" || got.Areas["Lost Woods"] == "" || len(got.UI) == 0 {
+		t.Fatalf("merged: %v", got.Areas["Kokiri Forest"])
+	}
+	if r, _ := http.Get(srv.URL + "/i18n/..%2fconfig.json"); r.StatusCode != 404 {
+		t.Fatal("path escape")
 	}
 }

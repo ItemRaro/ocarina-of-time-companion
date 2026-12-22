@@ -11,147 +11,205 @@
         {
           "id": "grottos.kf_storms",
           "name": "Kokiri Forest: Song of Storms grotto (behind the boulders)",
-          "chapter": "Kokiri Forest"
+          "chapter": "Kokiri Forest",
+          "age": "both",
+          "where": "Play the Song of Storms by the boulders on the path to the Lost Woods: a hole opens. Chest with rupees inside."
         },
         {
           "id": "grottos.lw_near_shortcuts",
           "name": "Lost Woods: grotto under the rock near the Goron City shortcut",
-          "chapter": "Lost Woods"
+          "chapter": "Lost Woods",
+          "age": "both",
+          "where": "Lift the rock (or bomb it) near the tunnel to Goron City in the Lost Woods; a hole with a chest is under it."
         },
         {
           "id": "grottos.lw_scrubs",
           "name": "Lost Woods: Deku Scrub grotto near the meadow bridge",
-          "chapter": "Lost Woods"
+          "chapter": "Lost Woods",
+          "age": "both",
+          "where": "Near the bridge leading to the Sacred Forest Meadow, bomb or lift the rock: Deku Scrubs sell items inside."
         },
         {
           "id": "grottos.sfm_wolfos",
           "name": "Sacred Forest Meadow: Wolfos grotto",
-          "chapter": "Sacred Forest Meadow"
+          "chapter": "Sacred Forest Meadow",
+          "age": "both",
+          "where": "At the entrance of the Sacred Forest Meadow, find the hole in the grass and drop in; defeat the Wolfos to open the way."
         },
         {
           "id": "grottos.sfm_fairy",
           "name": "Sacred Forest Meadow: fairy fountain grotto",
-          "chapter": "Sacred Forest Meadow"
+          "chapter": "Sacred Forest Meadow",
+          "age": "both",
+          "where": "In the Sacred Forest Meadow, near the start of the maze, lift the rock to find the fairy fountain grotto."
         },
         {
           "id": "grottos.sfm_storms",
           "name": "Sacred Forest Meadow: Song of Storms grotto (Deku Scrubs)",
-          "chapter": "Sacred Forest Meadow"
+          "chapter": "Sacred Forest Meadow",
+          "age": "both",
+          "where": "Inside the Sacred Forest Meadow maze, play the Song of Storms near the stone by the Deku Scrubs: a grotto opens."
         },
         {
           "id": "grottos.hf_near_market",
           "name": "Hyrule Field: grotto under the boulder near the Market",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "In Hyrule Field near the Market drawbridge, bomb the boulder by the path; a chest is inside."
         },
         {
           "id": "grottos.hf_open",
           "name": "Hyrule Field: open grotto near Kakariko",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "An open hole in Hyrule Field on the way to Kakariko, near the path: just drop in."
         },
         {
           "id": "grottos.hf_southeast",
           "name": "Hyrule Field: southeast boulder grotto",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "Southeast of Hyrule Field, near the path to Lake Hylia, bomb the lone boulder to open a grotto with a chest."
         },
         {
           "id": "grottos.hf_tektite",
           "name": "Hyrule Field: Tektite grotto (underwater heart piece)",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "In Hyrule Field near the river, by the trees west of Kakariko's stairs: bomb the circle of rocks. A Tektite guards a deep pool with a heart piece at the bottom (Iron Boots or a good scale)."
         },
         {
           "id": "grottos.hf_near_kak_skulltula",
           "name": "Hyrule Field: grotto near Kakariko with a Gold Skulltula",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "Near the path to Kakariko, bomb the rock by the lone tree: inside, a Gold Skulltula behind the web (Boomerang or Hookshot)."
         },
         {
           "id": "grottos.hf_webbed",
           "name": "Hyrule Field: webbed grotto near Gerudo Valley (Gold Skulltula, cow)",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "Near the entrance to Gerudo Valley, bomb the rock at the cliff: burn the web inside (Deku Stick lit by a torch, Din's Fire or Fire Arrows). A cow and a Gold Skulltula wait inside."
         },
         {
           "id": "grottos.hf_fairy",
           "name": "Hyrule Field: fairy fountain grotto",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "In Hyrule Field, inside the circle of trees between the Market and Lon Lon Ranch, bomb the rock: a fairy fountain."
         },
         {
           "id": "grottos.hf_scrub_lake",
           "name": "Hyrule Field: Deku Scrub grotto near Lake Hylia",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "In the corner of Hyrule Field by Lake Hylia, inside the fence of trees: bomb the rock to find a Deku Scrub that sells a heart piece."
         },
         {
           "id": "grottos.llr_scrubs",
           "name": "Lon Lon Ranch: Deku Scrub grotto",
-          "chapter": "Lon Lon Ranch"
+          "chapter": "Lon Lon Ranch",
+          "age": "both",
+          "where": "Inside Lon Lon Ranch, near the tower on the left of the entrance, find the rock with a hole under it: Deku Scrubs."
         },
         {
           "id": "grottos.kak_open",
           "name": "Kakariko Village: open grotto",
-          "chapter": "Kakariko Village"
+          "chapter": "Kakariko Village",
+          "age": "both",
+          "where": "In Kakariko Village, by the boulders behind the Potion Shop: the hole is open."
         },
         {
           "id": "grottos.kak_redead",
           "name": "Kakariko Village: Redead grotto",
-          "chapter": "Kakariko Village"
+          "chapter": "Kakariko Village",
+          "age": "both",
+          "where": "Bomb the rock behind the building under construction in Kakariko: a grotto with Redeads and a chest."
         },
         {
           "id": "grottos.hc_storms",
           "name": "Hyrule Castle: Song of Storms fairy grotto",
-          "chapter": "Hyrule Castle"
+          "chapter": "Hyrule Castle",
+          "age": "child",
+          "where": "As a child, outside Hyrule Castle: play the Song of Storms by the lone tree near the moat. A fairy fountain grotto opens."
         },
         {
           "id": "grottos.dmt_storms",
           "name": "Death Mountain Trail: Song of Storms grotto (cow)",
-          "chapter": "Death Mountain Trail"
+          "chapter": "Death Mountain Trail",
+          "age": "both",
+          "where": "On Death Mountain Trail, by the circle of rocks near the top path: play the Song of Storms to reveal the grotto with a cow."
         },
         {
           "id": "grottos.dmc_upper",
           "name": "Death Mountain Crater: upper grotto",
-          "chapter": "Death Mountain Crater"
+          "chapter": "Death Mountain Crater",
+          "age": "adult",
+          "where": "In Death Mountain Crater, by the entrance from the trail: bomb the rock to the side. Wear the Goron Tunic."
         },
         {
           "id": "grottos.dmc_scrubs",
           "name": "Death Mountain Crater: Deku Scrub grotto (hammer)",
-          "chapter": "Death Mountain Crater"
+          "chapter": "Death Mountain Crater",
+          "age": "adult",
+          "where": "In Death Mountain Crater, smash the boulder near the bridge with the Megaton Hammer: Deku Scrubs."
         },
         {
           "id": "grottos.gc_scrubs",
           "name": "Goron City: Deku Scrub grotto (lava room)",
-          "chapter": "Goron City"
+          "chapter": "Goron City",
+          "age": "adult",
+          "where": "In Goron City, the lava room (with the shop's Goron): smash the boulder with the Megaton Hammer or Silver Gauntlets."
         },
         {
           "id": "grottos.zr_open",
           "name": "Zora's River: open grotto",
-          "chapter": "Zora's River"
+          "chapter": "Zora's River",
+          "age": "both",
+          "where": "On Zora's River, on the upper ledge near the start of the river: an open hole."
         },
         {
           "id": "grottos.zr_storms",
           "name": "Zora's River: Song of Storms grotto",
-          "chapter": "Zora's River"
+          "chapter": "Zora's River",
+          "age": "both",
+          "where": "On Zora's River, play the Song of Storms near the rock on the upper ledge by the bridge: a grotto with Deku Scrubs."
         },
         {
           "id": "grottos.zr_fairy",
           "name": "Zora's River: fairy fountain under the boulder",
-          "chapter": "Zora's River"
+          "chapter": "Zora's River",
+          "age": "both",
+          "where": "On Zora's River, on the high ledge across from the first waterfall: lift the boulder to find a fairy fountain."
         },
         {
           "id": "grottos.lh_scrubs",
           "name": "Lake Hylia: Deku Scrub grotto",
-          "chapter": "Lake Hylia"
+          "chapter": "Lake Hylia",
+          "age": "both",
+          "where": "Lake Hylia: behind the Lakeside Laboratory, by the lone tree, lift the gravestone-shaped stone: Deku Scrubs."
         },
         {
           "id": "grottos.gv_octorok",
           "name": "Gerudo Valley: Octorok grotto (Song of Storms)",
-          "chapter": "Gerudo Valley"
+          "chapter": "Gerudo Valley",
+          "age": "adult",
+          "where": "Gerudo Valley, by the river under the bridge: play the Song of Storms near the stone circle; an Octorok inside."
         },
         {
           "id": "grottos.gv_scrubs",
           "name": "Gerudo Valley: Deku Scrub grotto",
-          "chapter": "Gerudo Valley"
+          "chapter": "Gerudo Valley",
+          "age": "adult",
+          "where": "Gerudo Valley, behind the carpenters' tent: lift the silver rock (Silver Gauntlets): Deku Scrubs."
         },
         {
           "id": "grottos.colossus_scrubs",
           "name": "Desert Colossus: Deku Scrub grotto",
-          "chapter": "Desert Colossus"
+          "chapter": "Desert Colossus",
+          "age": "adult",
+          "where": "Desert Colossus: lift the silver rock near the spirit temple entrance (Silver Gauntlets): Deku Scrubs."
         }
       ]
     },
@@ -165,32 +223,44 @@
         {
           "id": "fairy_fountains.sfm",
           "name": "Sacred Forest Meadow: grotto fountain",
-          "chapter": "Sacred Forest Meadow"
+          "chapter": "Sacred Forest Meadow",
+          "age": "both",
+          "where": "Sacred Forest Meadow: lift the rock near the start of the maze; fairies heal you."
         },
         {
           "id": "fairy_fountains.hf",
           "name": "Hyrule Field: grotto fountain",
-          "chapter": "Hyrule Field"
+          "chapter": "Hyrule Field",
+          "age": "both",
+          "where": "Hyrule Field: inside the circle of trees between the Market and Lon Lon Ranch, bomb the rock."
         },
         {
           "id": "fairy_fountains.hc",
           "name": "Hyrule Castle: Song of Storms grotto fountain",
-          "chapter": "Hyrule Castle"
+          "chapter": "Hyrule Castle",
+          "age": "child",
+          "where": "As a child: outside Hyrule Castle, play the Song of Storms by the lone tree near the moat."
         },
         {
           "id": "fairy_fountains.zr_boulder",
           "name": "Zora's River: fountain under the boulder",
-          "chapter": "Zora's River"
+          "chapter": "Zora's River",
+          "age": "both",
+          "where": "Zora's River: lift the boulder on the high ledge across from the first waterfall."
         },
         {
           "id": "fairy_fountains.zr_storms",
           "name": "Zora's River: Song of Storms grotto fountain",
-          "chapter": "Zora's River"
+          "chapter": "Zora's River",
+          "age": "both",
+          "where": "Zora's River: play the Song of Storms by the rock on the upper ledge."
         },
         {
           "id": "fairy_fountains.desert",
           "name": "Desert Colossus: oasis fountain (Song of Storms)",
-          "chapter": "Desert Colossus"
+          "chapter": "Desert Colossus",
+          "age": "both",
+          "where": "Desert Colossus: play the Song of Storms in the dry oasis; fairies and water come back."
         }
       ]
     }

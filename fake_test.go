@@ -159,7 +159,9 @@ func (s *fakeSave) Encode() []byte {
 // Returns the block and the offset of the Bool records.
 func (s *fakeSave) Tables() ([]byte, int) {
 	le := binary.LittleEndian
-	var mem []byte
+	// One allocation, never grown: append reallocations would leave stale
+	// partial copies of the tables in the fake game's heap for the search to find.
+	mem := make([]byte, 0, 4<<20)
 	pad := func(n int) { mem = append(mem, make([]byte, n)...) }
 	pad(4096)
 	boolAt := 0
@@ -208,6 +210,9 @@ func (s *fakeSave) Tables() ([]byte, int) {
 		mem = append(mem, e...)
 	}
 	pad(4096)
+	if cap(mem) != 4<<20 {
+		panic("fake tables outgrew their block")
+	}
 	return mem, boolAt
 }
 
